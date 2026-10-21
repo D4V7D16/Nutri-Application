@@ -12,13 +12,12 @@
   "description": "",
   "dependencies": {
     "express": "^5.3.0",
-    "pg": "^8.23.1"
+    "mysql2": "^3.24.6"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.5",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.2",
-    "@types/pg": "^8.23.1",
     "typescript": "^7.0.2"
   }
 }
