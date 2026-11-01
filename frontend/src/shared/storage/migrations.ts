@@ -1,0 +1,29 @@
+import { createRepository, listKeysWithPrefix, removeKeys } from './localStorageRepository'
+import { LEGACY_STORAGE_ENTITIES, STORAGE_ENTITIES, userScopedKeyPrefix, type StorageEntity } from './storageKeys'
+
+interface Migration {
+  version: number
+  dropUserScopedEntities: readonly StorageEntity[]
+}
+
+const LEGACY_SCHEMA_VERSION = 1
+
+const MIGRATIONS: readonly Migration[] = [
+  { version: 2, dropUserScopedEntities: [LEGACY_STORAGE_ENTITIES.diagnoses, STORAGE_ENTITIES.measurements] },
+]
+
+export const CURRENT_SCHEMA_VERSION = Math.max(LEGACY_SCHEMA_VERSION, ...MIGRATIONS.map((migration) => migration.version))
+
+const schemaVersionRepository = createRepository<number>(STORAGE_ENTITIES.schemaVersion, () => LEGACY_SCHEMA_VERSION)
+
+function applyMigration(migration: Migration): void {
+  migration.dropUserScopedEntities.forEach((entity) => removeKeys(listKeysWithPrefix(userScopedKeyPrefix(entity))))
+}
+
+// Drops per-user data whose shape is no longer compatible; users and the session are never touched.
+export function runStorageMigrations(): void {
+  const storedVersion = schemaVersionRepository.read()
+  if (storedVersion >= CURRENT_SCHEMA_VERSION) return
+  MIGRATIONS.filter((migration) => migration.version > storedVersion).forEach(applyMigration)
+  schemaVersionRepository.write(CURRENT_SCHEMA_VERSION)
+}
