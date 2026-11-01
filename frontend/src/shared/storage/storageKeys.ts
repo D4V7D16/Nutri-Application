@@ -1,0 +1,36 @@
+export const STORAGE_NAMESPACE = 'nutrivida'
+
+export const STORAGE_ENTITIES = {
+  schemaVersion: 'schema_version',
+  users: 'users',
+  session: 'session',
+  healthConditions: 'health_conditions',
+  healthSetup: 'health_setup',
+  measurements: 'measurements',
+  goals: 'goals',
+  warnings: 'warnings',
+  pantryItems: 'pantry_items',
+  mealPlans: 'meal_plans',
+  dailyLogs: 'daily_logs',
+  alertPreferences: 'alert_preferences',
+} as const
+
+export const LEGACY_STORAGE_ENTITIES = {
+  diagnoses: 'diagnoses',
+} as const
+
+export type StorageEntity =
+  | (typeof STORAGE_ENTITIES)[keyof typeof STORAGE_ENTITIES]
+  | (typeof LEGACY_STORAGE_ENTITIES)[keyof typeof LEGACY_STORAGE_ENTITIES]
+
+export function storageKey(entity: StorageEntity): string {
+  return `${STORAGE_NAMESPACE}:${entity}`
+}
+
+export function userScopedStorageKey(entity: StorageEntity, userId: string): string {
+  return `${storageKey(entity)}:${userId}`
+}
+
+export function userScopedKeyPrefix(entity: StorageEntity): string {
+  return `${storageKey(entity)}:`
+}
