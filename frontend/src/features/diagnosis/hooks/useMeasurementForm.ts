@@ -3,7 +3,7 @@ import { useMeasurements } from '@/features/measurements'
 import { todayIsoDate } from '@/shared/lib/date'
 import { useToast } from '@/shared/ui'
 import { DIAGNOSIS_MESSAGES, MEASUREMENT_ERROR_MESSAGES } from '../constants'
-import { toMeasurementDraft, toMeasurementForm, validateMeasurementForm } from '../lib/measurementForm'
+import { toBmiPreview, toMeasurementDraft, toMeasurementForm, validateMeasurementForm } from '../lib/measurementForm'
 import type { MeasurementForm } from '../types'
 
 // Prefills with the latest measurement; every save appends a new one so the history is preserved.
@@ -25,5 +25,5 @@ export function useMeasurementForm(userId: string, onSaved: () => void) {
     onSaved()
   }
 
-  return { form, latest, setField, submit }
+  return { form, latest, bmiPreview: toBmiPreview(form, latest), setField, submit }
 }

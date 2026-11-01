@@ -13,7 +13,7 @@ interface MeasurementTabProps {
 }
 
 export function MeasurementTab({ userId, mode, onStepSaved }: MeasurementTabProps) {
-  const { form, latest, setField, submit } = useMeasurementForm(userId, onStepSaved)
+  const { form, latest, bmiPreview, setField, submit } = useMeasurementForm(userId, onStepSaved)
 
   return (
     <div className="grid">
@@ -44,7 +44,7 @@ export function MeasurementTab({ userId, mode, onStepSaved }: MeasurementTabProp
           value={form.heightCm}
           onValueChange={(value) => setField('heightCm', value)}
         />
-        <BmiSummary measurement={latest} />
+        <BmiSummary preview={bmiPreview} />
       </Card>
       <Card>
         <CardHeader title="♧ Nivel de actividad física" />

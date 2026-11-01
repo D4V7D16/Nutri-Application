@@ -72,6 +72,12 @@ export interface MeasurementForm {
 
 export type MeasurementFormError = 'invalid_weight' | 'invalid_height' | 'missing_activity'
 
+export interface BmiPreview {
+  weightKg: number
+  heightCm: number
+  measuredAt: string | null
+}
+
 export type GoalType = 'lose_weight' | 'maintain' | 'gain_muscle'
 
 export type GoalStatus = 'active' | 'achieved' | 'abandoned'

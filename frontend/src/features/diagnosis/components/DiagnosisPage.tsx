@@ -33,7 +33,7 @@ export function DiagnosisPage() {
   return (
     <section>
       <PageHeader
-        eyebrow="Configuración inicial · HU-06 a HU-08"
+        eyebrow="Configuración inicial"
         title="Mi diagnóstico"
         subtitle="Cuéntanos sobre tu salud, tus medidas y tu objetivo para adaptar tus recomendaciones."
         aside={<Pill>{`${completedCount} de ${SETUP_TAB_ORDER.length} completos`}</Pill>}
