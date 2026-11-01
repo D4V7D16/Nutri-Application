@@ -1,0 +1,38 @@
+import { createBrowserRouter, Navigate } from 'react-router'
+import { LoginPage, RedirectIfAuthenticated, RequireAuth } from '@/features/auth'
+import { DiagnosisPage } from '@/features/diagnosis'
+import { PantryPage } from '@/features/pantry'
+import { PlanPage } from '@/features/plan'
+import { ProfilePage } from '@/features/profile'
+import { ProgressPage } from '@/features/progress'
+import { ROUTES } from '@/shared/config/routes'
+import { AppShell } from './layouts/AppShell'
+import { RootLayout } from './layouts/RootLayout'
+
+export const router = createBrowserRouter([
+    {
+        element: <RootLayout />,
+        children: [
+        {
+            element: <RedirectIfAuthenticated />,
+            children: [{ path: ROUTES.login, element: <LoginPage /> }],
+        },
+        {
+            element: <RequireAuth />,
+            children: [
+            {
+                element: <AppShell />,
+                children: [
+                { path: ROUTES.plan, element: <PlanPage /> },
+                { path: ROUTES.pantry, element: <PantryPage /> },
+                { path: ROUTES.diagnosis, element: <DiagnosisPage /> },
+                { path: ROUTES.progress, element: <ProgressPage /> },
+                { path: ROUTES.profile, element: <ProfilePage /> },
+                ],
+            },
+            ],
+        },
+        { path: '*', element: <Navigate to={ROUTES.plan} replace /> },
+        ],
+    },
+])

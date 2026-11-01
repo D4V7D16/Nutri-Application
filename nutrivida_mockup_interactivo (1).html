@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NutriVida — Prototipo interactivo</title>
+    <style>
+        :root {
+            --green: #116b25;
+            --green2: #2f8136;
+            --mint: #a4f39c;
+            --bg: #f4f6f2;
+            --ink: #202820;
+            --muted: #667166;
+            --line: #e8ece6;
+            --white: #fff;
+            --soft: #eef3ed
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 14px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif
+        }
+
+        button,
+        input,
+        select {
+            font: inherit
+        }
+
+        button {
+            cursor: pointer;
+            border: 0
+        }
+
+        .app {
+            min-height: 100vh
+        }
+
+        .topbar {
+            height: 66px;
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 clamp(16px, 4vw, 48px);
+            position: sticky;
+            top: 0;
+            z-index: 5
+        }
+
+        .brand {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-weight: 800;
+            font-size: 18px
+        }
+
+        .logo {
+            background: var(--green);
+            color: #fff;
+            width: 35px;
+            height: 35px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 20px
+        }
+
+        .top-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            color: var(--muted)
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--green);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-weight: 700
+        }
+
+        .layout {
+            max-width: 1260px;
+            margin: auto;
+            padding: 28px 22px 100px;
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            gap: 28px
+        }
+
+        .sidebar {
+            align-self: start;
+            position: sticky;
+            top: 90px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 12px
+        }
+
+        .navbtn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 11px;
+            background: transparent;
+            text-align: left;
+            color: #495348;
+            margin: 2px 0
+        }
+
+        .navbtn .ico {
+            width: 22px;
+            text-align: center;
+            font-size: 17px
+        }
+
+        .navbtn.active {
+            background: #e8f5e8;
+            color: var(--green);
+            font-weight: 750
+        }
+
+        .sidebar-note {
+            margin: 18px 8px 8px;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .main {
+            min-width: 0
+        }
+
+        .pagehead {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px
+        }
+
+        .eyebrow {
+            font-size: 11px;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            color: var(--green);
+            font-weight: 800
+        }
+
+        .pagehead h1 {
+            font-size: clamp(25px, 3vw, 34px);
+            line-height: 1.15;
+            margin: 5px 0 8px
+        }
+
+        .sub {
+            color: var(--muted);
+            margin: 0
+        }
+
+        .pill {
+            background: #e7f4e7;
+            color: var(--green);
+            border-radius: 99px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 17px;
+            padding: 20px;
+            min-width: 0
+        }
+
+        .card h2 {
+            font-size: 16px;
+            margin: 0 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 9px
+        }
+
+        .card h3 {
+            font-size: 14px;
+            margin: 0
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .small {
+            font-size: 12px
+        }
+
+        .field {
+            margin: 13px 0
+        }
+
+        .field label {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            font-weight: 650;
+            font-size: 12px;
+            margin-bottom: 6px
+        }
+
+        .field input,
+        .field select,
+        .search {
+            width: 100%;
+            border: 1px solid #e5eae3;
+            background: #f5f7f3;
+            border-radius: 10px;
+            padding: 12px;
+            color: var(--ink);
+            outline-color: #7cc57d
+        }
+
+        .btn {
+            background: var(--green);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 11px;
+            font-weight: 750;
+            transition: .15s
+        }
+
+        .btn:hover {
+            filter: brightness(1.08)
+        }
+
+        .btn.secondary {
+            background: #eff3ed;
+            color: var(--green)
+        }
+
+        .btn.light {
+            background: var(--mint);
+            color: #163d1a
+        }
+
+        .btn.full {
+            width: 100%
+        }
+
+        .btnrow {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 16px
+        }
+
+        .choice-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px
+        }
+
+        .choice {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 7px;
+            text-align: center;
+            background: #f6f8f4;
+            color: #495348
+        }
+
+        .choice.active {
+            background: var(--green);
+            color: white;
+            border-color: var(--green)
+        }
+
+        .choice strong {
+            display: block;
+            margin-bottom: 3px
+        }
+
+        .choice span {
+            font-size: 11px
+        }
+
+        .goal {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            margin: 8px 0;
+            background: #fafbf9
+        }
+
+        .goal.active {
+            background: #e7f5e7;
+            border-color: #c7e6c7
+        }
+
+        .goal input {
+            accent-color: var(--green);
+            margin-top: 4px
+        }
+
+        .goal p {
+            margin: 3px 0 0;
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .progress {
+            height: 8px;
+            background: #e5e9e3;
+            border-radius: 9px;
+            overflow: hidden;
+            margin: 10px 0
+        }
+
+        .progress span {
+            display: block;
+            height: 100%;
+            background: var(--green);
+            border-radius: 9px
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px
+        }
+
+        .stat {
+            padding: 14px;
+            background: #f5f7f3;
+            border-radius: 13px
+        }
+
+        .stat .num {
+            font-size: 23px;
+            font-weight: 850;
+            color: var(--green)
+        }
+
+        .stat small {
+            display: block;
+            color: var(--muted)
+        }
+
+        .foodlist,
+        .meal-list {
+            display: grid;
+            gap: 10px
+        }
+
+        .food,
+        .meal {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid var(--line);
+            padding: 12px;
+            border-radius: 13px;
+            background: white
+        }
+
+        .food-icon,
+        .meal-icon {
+            width: 43px;
+            height: 43px;
+            flex: 0 0 43px;
+            border-radius: 12px;
+            background: #e5f0e5;
+            display: grid;
+            place-items: center;
+            font-size: 22px
+        }
+
+        .food-info,
+        .meal-info {
+            flex: 1;
+            min-width: 0
+        }
+
+        .food-info strong,
+        .meal-info strong {
+            display: block
+        }
+
+        .food-info small,
+        .meal-info small {
+            color: var(--muted)
+        }
+
+        .tag {
+            font-size: 11px;
+            border-radius: 99px;
+            padding: 4px 7px;
+            background: #eef2ed;
+            color: #667166;
+            white-space: nowrap
+        }
+
+        .tag.warn {
+            background: #fff0e6;
+            color: #a74b16
+        }
+
+        .tag.danger {
+            background: #ffe8e8;
+            color: #b52b2b
+        }
+
+        .search {
+            margin-bottom: 12px
+        }
+
+        .filters {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin: 14px 0 18px
+        }
+
+        .filter {
+            border-radius: 99px;
+            background: #edf1eb;
+            color: #526052;
+            padding: 7px 12px;
+            font-size: 12px
+        }
+
+        .filter.active {
+            background: var(--green);
+            color: #fff
+        }
+
+        .meal .check {
+            width: 28px;
+            height: 28px;
+            border: 2px solid #d5ddd3;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: white;
+            flex-shrink: 0
+        }
+
+        .meal.done .check {
+            background: var(--green);
+            border-color: var(--green)
+        }
+
+        .calories {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+            flex-wrap: wrap
+        }
+
+        .calories strong {
+            font-size: 29px;
+            color: var(--green);
+            line-height: 1
+        }
+
+        .calories span {
+            color: var(--muted)
+        }
+
+        .remaining {
+            margin-left: auto;
+            text-align: right;
+            color: #b34a00
+        }
+
+        .remaining strong {
+            display: block;
+            font-size: 18px
+        }
+
+        .split {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px
+        }
+
+        .notice {
+            padding: 13px;
+            border-radius: 12px;
+            background: #eff7ee;
+            color: #315d31;
+            font-size: 12px;
+            margin-top: 14px
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        .bottomnav {
+            display: none
+        }
+
+        .empty {
+            padding: 24px;
+            text-align: center;
+            color: var(--muted)
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #202820;
+            color: white;
+            border-radius: 12px;
+            padding: 12px 18px;
+            z-index: 20;
+            box-shadow: 0 8px 30px #0002
+        }
+
+        /* Pantalla de acceso */
+        .login-screen {
+            min-height: calc(100vh - 66px);
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(390px, .85fr);
+            background: #fff
+        }
+
+        .login-hero {
+            background: linear-gradient(145deg, #0d5d20, #218034);
+            color: white;
+            padding: clamp(28px, 5vw, 68px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 650px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .login-hero:after {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border: 1px solid #ffffff20;
+            border-radius: 50%;
+            right: -150px;
+            bottom: -160px;
+            box-shadow: 0 0 0 45px #ffffff08, 0 0 0 90px #ffffff06
+        }
+
+        .login-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-weight: 850;
+            font-size: 21px;
+            position: relative;
+            z-index: 1
+        }
+
+        .login-brand .logo {
+            background: #ffffff20;
+            color: #fff;
+            width: 44px;
+            height: 44px;
+            font-size: 25px
+        }
+
+        .hero-copy {
+            max-width: 530px;
+            position: relative;
+            z-index: 1;
+            margin: 65px 0
+        }
+
+        .hero-badge {
+            display: inline-block;
+            border: 1px solid #ffffff4a;
+            background: #ffffff12;
+            padding: 7px 12px;
+            border-radius: 99px;
+            font-size: 12px
+        }
+
+        .hero-copy h1 {
+            font-size: clamp(38px, 5vw, 64px);
+            line-height: 1.07;
+            letter-spacing: -.04em;
+            margin: 22px 0
+        }
+
+        .hero-copy h1 em {
+            font-style: normal;
+            color: #a5f39c
+        }
+
+        .hero-copy p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #e1f0e2;
+            max-width: 440px
+        }
+
+        .hero-points {
+            display: grid;
+            gap: 13px;
+            margin-top: 30px;
+            color: #f0fff0
+        }
+
+        .hero-foot {
+            font-size: 10px;
+            letter-spacing: .12em;
+            color: #c6e4c8;
+            position: relative;
+            z-index: 1
+        }
+
+        .login-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(22px, 5vw, 70px);
+            background: #fff
+        }
+
+        .login-form-wrap {
+            width: 100%;
+            max-width: 390px
+        }
+
+        .login-form-wrap h2 {
+            font-size: 30px;
+            letter-spacing: -.03em;
+            margin: 8px 0
+        }
+
+        .login-form-wrap .sub {
+            font-size: 13px;
+            margin-bottom: 25px
+        }
+
+        .login-form-wrap .field {
+            margin: 17px 0
+        }
+
+        .login-form-wrap .field label {
+            font-size: 12px
+        }
+
+        .login-form-wrap .field input {
+            padding: 14px;
+            background: #f8faf7
+        }
+
+        .text-link {
+            padding: 0;
+            background: transparent;
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 750
+        }
+
+        .password-wrap {
+            position: relative
+        }
+
+        .password-wrap input {
+            padding-right: 48px !important;
+            width: 100%
+        }
+
+        .password-wrap button {
+            position: absolute;
+            right: 9px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            color: #687366;
+            padding: 7px
+        }
+
+        .remember-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #596358;
+            margin: 18px 0
+        }
+
+        .remember-row input {
+            accent-color: var(--green)
+        }
+
+        .login-submit {
+            padding: 14px
+        }
+
+        .login-submit span {
+            margin-left: 8px
+        }
+
+        .login-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #9aa298;
+            font-size: 11px;
+            margin: 20px 0
+        }
+
+        .login-divider:before,
+        .login-divider:after {
+            content: "";
+            height: 1px;
+            background: var(--line);
+            flex: 1
+        }
+
+        .signup-copy {
+            text-align: center;
+            font-size: 12px;
+            margin: 24px 0
+        }
+
+        .login-privacy {
+            text-align: center;
+            font-size: 10px;
+            color: #7b8579;
+            line-height: 1.6;
+            margin-top: 28px
+        }
+
+        .login-mobile-brand {
+            display: none
+        }
+
+        @media(max-width:800px) {
+            .login-screen {
+                min-height: calc(100vh - 58px);
+                grid-template-columns: 1fr
+            }
+
+            .login-hero {
+                display: none
+            }
+
+            .login-panel {
+                padding: 28px 22px 45px;
+                align-items: flex-start
+            }
+
+            .login-form-wrap {
+                max-width: 430px;
+                margin: auto
+            }
+
+            .login-mobile-brand {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                margin-bottom: 35px;
+                font-size: 19px
+            }
+
+            .login-mobile-brand .logo {
+                background: #e7f4e7;
+                color: var(--green)
+            }
+        }
+
+        @media(max-width:800px) {
+            .layout {
+                grid-template-columns: 1fr;
+                padding: 20px 14px 100px
+            }
+
+            .sidebar {
+                display: none
+            }
+
+            .topbar {
+                height: 58px;
+                padding: 0 15px
+            }
+
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .bottomnav {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                position: fixed;
+                z-index: 10;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: #fff;
+                border-top: 1px solid var(--line);
+                padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+                box-shadow: 0 -4px 16px #00000008
+            }
+
+            .bottomnav button {
+                background: transparent;
+                color: #6c756b;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 2px;
+                font-size: 10px;
+                padding: 5px 1px
+            }
+
+            .bottomnav button span:first-child {
+                font-size: 18px
+            }
+
+            .bottomnav button.active {
+                color: var(--green);
+                font-weight: 800
+            }
+
+            .pagehead {
+                margin-bottom: 16px
+            }
+
+            .card {
+                padding: 16px
+            }
+
+            .stats {
+                gap: 7px
+            }
+
+            .stat {
+                padding: 10px
+            }
+
+            .stat .num {
+                font-size: 20px
+            }
+
+            .top-right .date {
+                display: none
+            }
+        }
+
+        @media(max-width:380px) {
+            .choice-row {
+                grid-template-columns: 1fr
+            }
+
+            .choice {
+                display: flex;
+                justify-content: space-between;
+                align-items: center
+            }
+
+            .food {
+                gap: 8px;
+                padding: 9px
+            }
+
+            .tag {
+                white-space: normal
+            }
+
+            .pagehead h1 {
+                font-size: 25px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <header class="topbar">
+            <div class="brand">
+                <div class="logo">❧</div><span>NutriVida</span>
+            </div>
+            <div class="top-right"><span class="date">Nutrición y bienestar personalizado</span><button class="avatar"
+                    id="accountBtn" title="Cerrar sesión">J</button></div>
+        </header>
+        <section id="loginScreen" class="login-screen">
+            <div class="login-hero">
+                <div class="login-brand">
+                    <div class="logo">❧</div><span>NutriVida</span>
+                </div>
+                <div class="hero-copy">
+                    <span class="hero-badge">✦ Nutrición y bienestar personalizado</span>
+                    <h1>Pequeños hábitos.<br><em>Grandes cambios.</em></h1>
+                    <p>Un espacio para conocer tu cuerpo, organizar tus alimentos y avanzar hacia tus objetivos con
+                        hábitos sostenibles.</p>
+                    <div class="hero-points"><span>✓ Tu plan, a tu ritmo</span><span>✓ Seguimiento de tu
+                            progreso</span><span>✓ Organización de tu despensa</span></div>
+                </div>
+                <div class="hero-foot">PROYECTO ACADÉMICO · PROTOTIPO INTERACTIVO</div>
+            </div>
+            <div class="login-panel">
+                <div class="login-form-wrap">
+                    <div class="login-mobile-brand">
+                        <div class="logo">❧</div><strong>NutriVida</strong>
+                    </div>
+                    <div class="eyebrow">BIENVENIDA DE NUEVO</div>
+                    <h2 id="loginTitle">Inicia sesión</h2>
+                    <p class="sub" id="loginSubtitle">Ingresa a tu cuenta para continuar con tu plan.</p>
+                    <form id="loginForm">
+                        <div class="field"><label for="loginEmail">Correo electrónico</label><input id="loginEmail"
+                                type="email" placeholder="tu@correo.com" autocomplete="username" required></div>
+                        <div class="field"><label for="loginPassword">Contraseña <button type="button" class="text-link"
+                                    id="forgotBtn">¿Olvidaste tu contraseña?</button></label>
+                            <div class="password-wrap"><input id="loginPassword" type="password"
+                                    placeholder="Ingresa tu contraseña" autocomplete="current-password" required><button
+                                    type="button" id="togglePassword" aria-label="Mostrar contraseña">◉</button></div>
+                        </div>
+                        <label class="remember-row"><input type="checkbox" id="rememberMe"> Recordarme en este
+                            dispositivo</label>
+                        <button class="btn full login-submit" id="loginSubmit" type="submit">Iniciar sesión
+                            <span>→</span></button>
+                    </form>
+                    <div class="login-divider"><span>o</span></div>
+                    <button class="btn secondary full" id="demoLogin">Explorar demostración</button>
+                    <p class="signup-copy" id="signupCopy">¿Aún no tienes una cuenta? <button type="button"
+                            class="text-link" id="signupBtn">Crear cuenta</button></p>
+                    <p class="login-privacy">♧ Tus datos son importantes. Este prototipo no envía información a ningún
+                        servidor.</p>
+                </div>
+            </div>
+        </section>
+        <div class="layout hidden" id="appLayout">
+            <aside class="sidebar" aria-label="Navegación principal">
+                <button class="navbtn" data-page="plan"><span class="ico">▤</span>Mi plan</button>
+                <button class="navbtn" data-page="pantry"><span class="ico">▦</span>Despensa</button>
+                <button class="navbtn" data-page="diagnosis"><span class="ico">♧</span>Diagnóstico</button>
+                <button class="navbtn" data-page="progress"><span class="ico">⌁</span>Progreso</button>
+                <button class="navbtn" data-page="profile"><span class="ico">◎</span>Perfil</button>
+                <div class="sidebar-note">Prototipo académico interactivo<br><strong>NutriVida · v1.0</strong></div>
+            </aside>
+            <main class="main">
+                <section id="page-plan" class="page">
+                    <div class="pagehead">
+                        <div>
+                            <div class="eyebrow">Tu bienestar, a tu ritmo</div>
+                            <h1>¡Hola, Jenny! ✨</h1>
+                            <p class="sub" id="todayLabel">Tu plan de hoy, personalizado para ti.</p>
+                        </div><span class="pill">🔥 Día 12</span>
+                    </div>
+                    <div class="grid">
+                        <div class="card">
+                            <div class="split">
+                                <h2>◉ Calorías del día</h2><span class="small muted">Meta diaria</span>
+                            </div>
+                            <div class="calories"><strong id="consumed">1,450</strong><span>/ <span
+                                        id="target">1,800</span> kcal</span>
+                                <div class="remaining"><strong id="remaining">350 kcal</strong><small>restantes</small>
+                                </div>
+                            </div>
+                            <div class="progress"><span id="calorieBar" style="width:80%"></span></div>
+                            <div class="split small muted"><span id="caloriePercent">80% de tu
+                                    meta</span><span>Objetivo: déficit ligero</span></div>
+                        </div>
+                        <div class="card">
+                            <h2>♧ Resumen de hoy</h2>
+                            <div class="stats">
+                                <div class="stat">
+                                    <div class="num" id="mealsDone">2/4</div><small>Comidas</small>
+                                </div>
+                                <div class="stat">
+                                    <div class="num">5</div><small>Alimentos</small>
+                                </div>
+                                <div class="stat">
+                                    <div class="num">30m</div><small>Movimiento</small>
+                                </div>
+                            </div>
+                            <div class="notice">💚 Los planes son orientativos. Ajusta las porciones a tus necesidades y
+                                consulta a un profesional de nutrición.</div>
+                        </div>
+                        <div class="card" style="grid-column:1/-1">
+                            <div class="split">
+                                <h2>Comidas asignadas</h2><span class="pill" id="mealCount">2 de 4 listas</span>
+                            </div>
+                            <div class="meal-list" id="mealList"></div>
+                            <div class="btnrow"><button class="btn" data-page="pantry">＋ Revisar
+                                    despensa</button><button class="btn secondary" data-page="progress">Ver mi progreso
+                                    →</button></div>
+                        </div>
+                        <div class="card" style="grid-column:1/-1">
+                            <div class="split">
+                                <h2>🚶 Movimiento diario</h2><span class="tag">Recomendado</span>
+                            </div>
+                            <p class="muted">Caminata o ejercicio ligero · 30 minutos a tu paso suave.</p>
+                            <button class="btn secondary" id="activityBtn">○ Marcar actividad como realizada</button>
+                        </div>
+                    </div>
+                </section>
+                <section id="page-diagnosis" class="page hidden">
+                    <div class="pagehead">
+                        <div>
+                            <div class="eyebrow">Paso 1 de 3 · Diagnóstico inicial</div>
+                            <h1>Datos básicos</h1>
+                            <p class="sub">Cuéntanos sobre ti para adaptar recomendaciones y hábitos.</p>
+                        </div><span class="pill">HU-02</span>
+                    </div>
+                    <div class="grid">
+                        <div class="card">
+                            <h2>▣ Medidas corporales</h2>
+                            <div class="field"><label for="age">Edad <span class="muted">Años
+                                        cumplidos</span></label><input id="age" type="number" min="1" max="120"
+                                    placeholder="Ej. 25"></div>
+                            <div class="field"><label for="weight">Peso actual <span
+                                        class="muted">kg</span></label><input id="weight" type="number" min="1"
+                                    max="500" step=".1" placeholder="Ej. 68.5"></div>
+                            <div class="field"><label for="height">Estatura <span class="muted">cm</span></label><input
+                                    id="height" type="number" min="50" max="250" placeholder="Ej. 172"></div>
+                            <div class="field"><label for="sex">Sexo (opcional, para estimaciones)</label><select
+                                    id="sex">
+                                    <option value="">Prefiero no indicarlo</option>
+                                    <option>Mujer</option>
+                                    <option>Hombre</option>
+                                    <option>Otro</option>
+                                </select></div>
+                        </div>
+                        <div class="card">
+                            <h2>♧ Nivel de actividad física</h2>
+                            <p class="muted small">Selecciona la opción que más se parece a tu semana habitual.</p>
+                            <div class="choice-row" id="activityChoices">
+                                <button class="choice" data-value="Bajo"><strong>☷
+                                        Bajo</strong><span>Sedentario</span></button>
+                                <button class="choice active" data-value="Moderado"><strong>⚒ Moderado</strong><span>3–4
+                                        días/sem</span></button>
+                                <button class="choice" data-value="Alto"><strong>ϟ Alto</strong><span>Actividad
+                                        diaria</span></button>
+                            </div>
+                            <h2 style="margin-top:24px">⚑ Objetivo principal</h2>
+                            <div id="goalChoices">
+                                <label class="goal"><input type="radio" name="goal" value="Perder peso">
+                                    <div><strong>Perder peso</strong>
+                                        <p>Hábitos sostenibles y seguimiento gradual.</p>
+                                    </div>
+                                </label>
+                                <label class="goal active"><input type="radio" name="goal" value="Mantener peso"
+                                        checked>
+                                    <div><strong>Mantener peso</strong>
+                                        <p>Equilibrio nutricional y hábitos estables.</p>
+                                    </div>
+                                </label>
+                                <label class="goal"><input type="radio" name="goal" value="Ganar masa muscular">
+                                    <div><strong>Ganar masa muscular</strong>
+                                        <p>Apoyo a la actividad y aporte nutricional.</p>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="field"><label for="restrictions">Preferencias o restricciones
+                                    alimentarias</label><input id="restrictions"
+                                    placeholder="Ej. vegetariana, alergias…"></div>
+                            <button class="btn light full" id="saveDiagnosis">Guardar y continuar →</button>
+                            <p class="small muted">Los datos son de demostración en este prototipo y no se envían a un
+                                servidor.</p>
+                        </div>
+                    </div>
+                </section>
+                <section id="page-pantry" class="page hidden">
+                    <div class="pagehead">
+                        <div>
+                            <div class="eyebrow">Gestión de alimentos · HU-03</div>
+                            <h1>Mi despensa</h1>
+                            <p class="sub">Organiza tus alimentos y consulta lo que tienes disponible.</p>
+                        </div><span class="pill" id="pantryBadge">5 alimentos</span>
+                    </div>
+                    <div class="card">
+                        <input class="search" id="foodSearch" placeholder="⌕  Buscar alimento en despensa…"
+                            aria-label="Buscar alimento">
+                        <div class="split">
+                            <h2>Inventario disponible</h2><button class="btn" id="addFoodOpen">＋ Añadir
+                                alimento</button>
+                        </div>
+                        <div class="filters" id="foodFilters"><button class="filter active"
+                                data-filter="Todos">Todos</button><button class="filter"
+                                data-filter="Frutas y verduras">Frutas y verduras</button><button class="filter"
+                                data-filter="Proteínas">Proteínas</button><button class="filter"
+                                data-filter="Carbohidratos">Carbohidratos</button><button class="filter"
+                                data-filter="Lácteos">Lácteos</button></div>
+                        <div id="addFoodForm" class="hidden"
+                            style="background:#f5f8f3;padding:15px;border-radius:14px;margin-bottom:16px">
+                            <h3>Añadir alimento</h3>
+                            <div class="grid">
+                                <div class="field"><label for="foodName">Nombre</label><input id="foodName"
+                                        placeholder="Ej. Banano"></div>
+                                <div class="field"><label for="foodQty">Cantidad</label><input id="foodQty"
+                                        placeholder="Ej. 4 unidades"></div>
+                                <div class="field"><label for="foodCat">Categoría</label><select id="foodCat">
+                                        <option>Frutas y verduras</option>
+                                        <option>Proteínas</option>
+                                        <option>Carbohidratos</option>
+                                        <option>Lácteos</option>
+                                        <option>Otros</option>
+                                    </select></div>
+                                <div class="field"><label for="foodExpiry">Vencimiento (opcional)</label><input
+                                        id="foodExpiry" type="date"></div>
+                            </div>
+                            <div class="btnrow"><button class="btn" id="saveFood">Guardar alimento</button><button
+                                    class="btn secondary" id="cancelFood">Cancelar</button></div>
+                        </div>
+                        <div class="foodlist" id="foodList"></div>
+                        <p class="empty hidden" id="foodEmpty">No encontramos alimentos con ese filtro.</p>
+                    </div>
+                </section>
+                <section id="page-progress" class="page hidden">
+                    <div class="pagehead">
+                        <div>
+                            <div class="eyebrow">Seguimiento personal · HU-05</div>
+                            <h1>Mi progreso</h1>
+                            <p class="sub">Registra cómo te sientes y observa tus avances a lo largo del tiempo.</p>
+                        </div><span class="pill">Seguimiento</span>
+                    </div>
+                    <div class="grid">
+                        <div class="card">
+                            <h2>📈 Resumen actual</h2>
+                            <div class="stats">
+                                <div class="stat">
+                                    <div class="num" id="progressWeight">—</div><small>Peso registrado</small>
+                                </div>
+                                <div class="stat">
+                                    <div class="num" id="progressEntries">0</div><small>Registros</small>
+                                </div>
+                                <div class="stat">
+                                    <div class="num">12</div><small>Día del plan</small>
+                                </div>
+                            </div>
+                            <p class="small muted">Registra periódicamente tus datos para visualizar tendencias. Las
+                                variaciones diarias son normales.</p>
+                        </div>
+                        <div class="card">
+                            <h2>＋ Nuevo registro</h2>
+                            <div class="field"><label for="entryDate">Fecha</label><input id="entryDate" type="date">
+                            </div>
+                            <div class="field"><label for="entryWeight">Peso (kg)</label><input id="entryWeight"
+                                    type="number" min="1" max="500" step=".1" placeholder="Ej. 68.5"></div>
+                            <div class="field"><label for="entryMood">¿Cómo te sentiste hoy?</label><select
+                                    id="entryMood">
+                                    <option>Con energía</option>
+                                    <option>Bien</option>
+                                    <option>Con cansancio</option>
+                                    <option>Estresado/a</option>
+                                </select></div><button class="btn full" id="saveEntry">Guardar registro</button>
+                        </div>
+                        <div class="card" style="grid-column:1/-1">
+                            <h2>Historial de seguimiento</h2>
+                            <div id="historyList">
+                                <p class="empty">Todavía no hay registros. Añade el primero para comenzar tu historial.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section id="page-profile" class="page hidden">
+                    <div class="pagehead">
+                        <div>
+                            <div class="eyebrow">Tu cuenta · HU-01</div>
+                            <h1>Mi perfil</h1>
+                            <p class="sub">Administra tus datos y preferencias de experiencia.</p>
+                        </div><span class="pill">Cuenta de prueba</span>
+                    </div>
+                    <div class="grid">
+                        <div class="card">
+                            <h2>◎ Datos de usuario</h2>
+                            <div class="field"><label for="profileName">Nombre</label><input id="profileName"
+                                    value="Jenny"></div>
+                            <div class="field"><label for="profileEmail">Correo electrónico</label><input
+                                    id="profileEmail" type="email" value="jenny@demo.com"></div>
+                            <div class="field"><label for="profileRole">Tipo de usuario</label><select id="profileRole">
+                                    <option>Usuario</option>
+                                    <option>Estudiante</option>
+                                    <option>Profesional de nutrición</option>
+                                </select></div><button class="btn" id="saveProfile">Guardar cambios</button>
+                        </div>
+                        <div class="card">
+                            <h2>🔔 Alertas y recomendaciones · HU-06</h2>
+                            <p class="muted">Configura recordatorios de hábitos y avisos del plan.</p><label
+                                class="goal"><input type="checkbox" id="mealAlerts" checked>
+                                <div><strong>Recordatorios de comidas</strong>
+                                    <p>Recordatorios para mantener tu rutina.</p>
+                                </div>
+                            </label><label class="goal"><input type="checkbox" id="expiryAlerts" checked>
+                                <div><strong>Alertas de vencimiento</strong>
+                                    <p>Avisos sobre alimentos próximos a vencer.</p>
+                                </div>
+                            </label><label class="goal"><input type="checkbox" id="tipsAlerts" checked>
+                                <div><strong>Consejos y recomendaciones</strong>
+                                    <p>Sugerencias generales de hábitos saludables.</p>
+                                </div>
+                            </label><button class="btn secondary" id="saveAlerts">Guardar preferencias</button>
+                        </div>
+                        <div class="card" style="grid-column:1/-1">
+                            <h2>🛡 Privacidad y seguridad</h2>
+                            <p class="muted">Este prototipo no tiene autenticación real, backend ni persistencia segura.
+                                Los formularios simulan el flujo de la aplicación para validar navegación y experiencia
+                                de usuario.</p><button class="btn secondary" data-page="diagnosis">Editar diagnóstico
+                                →</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+        <nav class="bottomnav" aria-label="Navegación móvil">
+            <button data-page="plan"><span>▤</span><span>Plan</span></button><button
+                data-page="pantry"><span>▦</span><span>Despensa</span></button><button
+                data-page="diagnosis"><span>♧</span><span>Diagnóstico</span></button><button
+                data-page="progress"><span>⌁</span><span>Progreso</span></button><button
+                data-page="profile"><span>◎</span><span>Perfil</span></button>
+        </nav>
+    </div>
+    <script>
+        const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+        const state = {
+            page: 'plan', activity: 'Moderado', goal: 'Mantener peso', foodFilter: 'Todos', search: '',
+            meals: [
+                { id: 1, icon: '🥣', type: 'DESAYUNO', name: 'Avena con leche y fruta', kcal: 400, done: true },
+                { id: 2, icon: '🍗', type: 'ALMUERZO', name: 'Pollo a la plancha con arroz', kcal: 650, done: true },
+                { id: 3, icon: '🥛', type: 'MERIENDA', name: 'Yogur con nueces', kcal: 200, done: false },
+                { id: 4, icon: '🥗', type: 'CENA', name: 'Ensalada fresca con atún', kcal: 400, done: false }
+            ],
+            foods: [
+                { id: 1, icon: '🍏', name: 'Manzanas', category: 'Frutas y verduras', qty: '4 unidades', expiry: '', tag: 'Vence en 5 días' },
+                { id: 2, icon: '🍗', name: 'Pechuga de pollo', category: 'Proteínas', qty: '500 g', expiry: '', tag: 'Vence en 2 días', warn: true },
+                { id: 3, icon: '🌾', name: 'Avena en hojuelas', category: 'Carbohidratos', qty: '1 kg', expiry: '', tag: 'Despensa' },
+                { id: 4, icon: '🥬', name: 'Espinacas', category: 'Frutas y verduras', qty: '1 bolsa', expiry: '', tag: 'Vence mañana', danger: true },
+                { id: 5, icon: '🥛', name: 'Leche descremada', category: 'Lácteos', qty: '1 litro', expiry: '', tag: 'Vence en 4 días' }
+            ], history: [], weight: null
+        };
+        function toast(msg) { let old = $('.toast'); if (old) old.remove(); let t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 2400) }
+        function go(page) { if (!state.loggedIn) { showLogin(); return } $('#loginScreen').classList.add('hidden'); $('#appLayout').classList.remove('hidden'); $('.topbar').classList.remove('hidden'); $('.bottomnav').classList.remove('hidden'); state.page = page; $$('.page').forEach(p => p.classList.toggle('hidden', p.id !== 'page-' + page)); $$('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page)); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+        $$('[data-page]').forEach(b => b.addEventListener('click', () => go(b.dataset.page)));
+        function renderMeals() {
+            $('#mealList').innerHTML = state.meals.map(m => `<div class="meal ${m.done ? 'done' : ''}"><div class="meal-icon">${m.icon}</div><div class="meal-info"><span class="eyebrow">${m.type}</span><strong>${m.name}</strong><small>${m.kcal} kcal</small></div><button class="check" aria-label="${m.done ? 'Marcar pendiente' : 'Marcar como comida realizada'}" data-meal="${m.id}">${m.done ? '✓' : '○'}</button></div>`).join('');
+            $('#mealList').querySelectorAll('[data-meal]').forEach(b => b.addEventListener('click', () => { let m = state.meals.find(x => x.id == b.dataset.meal); m.done = !m.done; renderMeals(); toast(m.done ? 'Comida marcada como realizada' : 'Comida marcada como pendiente') }));
+            let kcal = state.meals.filter(m => m.done).reduce((a, m) => a + m.kcal, 0), target = 1800, percent = Math.min(100, Math.round(kcal / target * 100));
+            $('#consumed').textContent = kcal.toLocaleString('es-CO'); $('#target').textContent = target.toLocaleString('es-CO'); $('#remaining').textContent = Math.max(0, target - kcal).toLocaleString('es-CO') + ' kcal'; $('#calorieBar').style.width = percent + '%'; $('#caloriePercent').textContent = percent + '% de tu meta'; let done = state.meals.filter(m => m.done).length; $('#mealsDone').textContent = done + '/4'; $('#mealCount').textContent = done + ' de 4 listas';
+        }
+        function renderFoods() {
+            let list = state.foods.filter(f => (state.foodFilter === 'Todos' || f.category === state.foodFilter) && (f.name + ' ' + f.category + ' ' + f.qty).toLowerCase().includes(state.search.toLowerCase()));
+            $('#foodList').innerHTML = list.map(f => `<div class="food"><div class="food-icon">${f.icon || '🥑'}</div><div class="food-info"><strong>${esc(f.name)}</strong><small>${esc(f.category)} · ${esc(f.qty)}</small></div><span class="tag ${f.danger ? 'danger' : f.warn ? 'warn' : ''}">${esc(f.tag || 'Disponible')}</span><button class="btn secondary" style="padding:7px 9px" data-delete="${f.id}" aria-label="Eliminar ${esc(f.name)}">×</button></div>`).join('');
+            $('#foodEmpty').classList.toggle('hidden', list.length > 0); $('#pantryBadge').textContent = state.foods.length + ' alimentos';
+            $('#foodList').querySelectorAll('[data-delete]').forEach(b => b.addEventListener('click', () => { state.foods = state.foods.filter(f => f.id != b.dataset.delete); renderFoods(); toast('Alimento eliminado del inventario') }));
+        }
+        function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+        $('#foodSearch').addEventListener('input', e => { state.search = e.target.value; renderFoods() });
+        $('#foodFilters').querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => { state.foodFilter = b.dataset.filter; $$('[data-filter]').forEach(x => x.classList.toggle('active', x === b)); renderFoods() }));
+        $('#addFoodOpen').addEventListener('click', () => { $('#addFoodForm').classList.toggle('hidden'); if (!$('#addFoodForm').classList.contains('hidden')) $('#foodName').focus() });
+        $('#cancelFood').addEventListener('click', () => $('#addFoodForm').classList.add('hidden'));
+        $('#saveFood').addEventListener('click', () => { let name = $('#foodName').value.trim(), qty = $('#foodQty').value.trim(); if (!name || !qty) { toast('Escribe el nombre y la cantidad'); return } let cat = $('#foodCat').value; let icons = { 'Frutas y verduras': '🥬', 'Proteínas': '🍗', 'Carbohidratos': '🌾', 'Lácteos': '🥛', 'Otros': '🥑' }; state.foods.unshift({ id: Date.now(), icon: icons[cat], name, category: cat, qty, expiry: $('#foodExpiry').value, tag: $('#foodExpiry').value ? 'Fecha registrada' : 'Disponible' }); $('#foodName').value = ''; $('#foodQty').value = ''; $('#foodExpiry').value = ''; $('#addFoodForm').classList.add('hidden'); state.foodFilter = 'Todos'; $$('[data-filter]').forEach(x => x.classList.toggle('active', x.dataset.filter === 'Todos')); renderFoods(); toast('Alimento añadido a tu despensa') });
+        $$('#activityChoices .choice').forEach(b => b.addEventListener('click', () => { state.activity = b.dataset.value; $$('#activityChoices .choice').forEach(x => x.classList.toggle('active', x === b)) }));
+        $$('#goalChoices .goal').forEach(l => l.querySelector('input').addEventListener('change', () => { state.goal = l.querySelector('input').value; $$('#goalChoices .goal').forEach(x => x.classList.toggle('active', x === l)) }));
+        $('#saveDiagnosis').addEventListener('click', () => { let age = $('#age').value, weight = $('#weight').value, height = $('#height').value; if ((age && (+age < 1 || +age > 120)) || (weight && (+weight < 1 || +weight > 500)) || (height && (+height < 50 || +height > 250))) { toast('Revisa los valores ingresados'); return } if (weight) state.weight = Number(weight); toast('Diagnóstico guardado en esta sesión'); go('plan') });
+        $('#activityBtn').addEventListener('click', e => { let done = e.currentTarget.dataset.done === '1'; e.currentTarget.dataset.done = done ? '0' : '1'; e.currentTarget.textContent = done ? '○ Marcar actividad como realizada' : '✓ Actividad realizada'; toast(done ? 'Actividad pendiente' : '¡Buen trabajo! Actividad registrada') });
+        function renderHistory() { $('#progressEntries').textContent = state.history.length; $('#progressWeight').textContent = state.weight ? state.weight + ' kg' : '—'; $('#historyList').innerHTML = state.history.length ? `<div class="foodlist">${state.history.slice().reverse().map(h => `<div class="food"><div class="food-icon">📅</div><div class="food-info"><strong>${esc(h.date)} · ${esc(h.weight)} kg</strong><small>${esc(h.mood)}</small></div></div>`).join('')}</div>` : '<p class="empty">Todavía no hay registros. Añade el primero para comenzar tu historial.</p>'; }
+        $('#entryDate').value = new Date().toLocaleDateString('en-CA');
+        $('#saveEntry').addEventListener('click', () => { let date = $('#entryDate').value, weight = Number($('#entryWeight').value); if (!date || !weight || weight < 1 || weight > 500) { toast('Ingresa una fecha y un peso válido'); return } state.history.push({ date, weight: weight.toFixed(1), mood: $('#entryMood').value }); state.weight = weight; $('#entryWeight').value = ''; renderHistory(); toast('Registro de progreso guardado') });
+        $('#saveProfile').addEventListener('click', () => { let name = $('#profileName').value.trim(), email = $('#profileEmail').value.trim(); if (!name || !email.includes('@')) { toast('Revisa el nombre y el correo electrónico'); return } $('.pagehead h1').textContent = '¡Hola, ' + name + '! ✨'; toast('Perfil actualizado en esta sesión') });
+        $('#saveAlerts').addEventListener('click', () => toast('Preferencias de alertas guardadas en esta sesión'));
+        $('#todayLabel').textContent = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+        $('#accountBtn').addEventListener('click', () => { state.loggedIn = false; showLogin('login'); toast('Sesión cerrada') });
+        function showLogin(mode = 'login') {
+            $('#loginScreen').classList.remove('hidden'); $('#appLayout').classList.add('hidden'); $('.bottomnav').classList.add('hidden');
+            $('#loginForm').dataset.mode = mode;
+            const signup = mode === 'signup', forgot = mode === 'forgot';
+            $('#loginTitle').textContent = signup ? 'Crear tu cuenta' : forgot ? 'Recuperar contraseña' : 'Inicia sesión';
+            $('#loginSubtitle').textContent = signup ? 'Regístrate para empezar a personalizar tu bienestar.' : forgot ? 'Te ayudaremos a recuperar el acceso a tu cuenta.' : 'Ingresa a tu cuenta para continuar con tu plan.';
+            $('#loginSubmit').innerHTML = signup ? 'Crear cuenta <span>→</span>' : forgot ? 'Enviar instrucciones <span>→</span>' : 'Iniciar sesión <span>→</span>';
+            $('#loginPassword').closest('.field').classList.toggle('hidden', forgot);
+            $('#forgotBtn').classList.toggle('hidden', signup || forgot);
+            $('#signupCopy').innerHTML = forgot ? '¿Ya recuerdas tu contraseña? <button type="button" class="text-link" id="signupBtn">Volver a iniciar sesión</button>' : signup ? '¿Ya tienes una cuenta? <button type="button" class="text-link" id="signupBtn">Iniciar sesión</button>' : '¿Aún no tienes una cuenta? <button type="button" class="text-link" id="signupBtn">Crear cuenta</button>';
+            $('#signupBtn').onclick = () => showLogin(signup || forgot ? 'login' : 'signup');
+            $('#loginPassword').required = !forgot;
+            $('#loginEmail').value = mode === 'login' ? '' : '';
+        }
+        state.loggedIn = false;
+        $('#forgotBtn').addEventListener('click', () => showLogin('forgot'));
+        $('#signupBtn').addEventListener('click', () => showLogin('signup'));
+        $('#togglePassword').addEventListener('click', () => { let p = $('#loginPassword'); p.type = p.type === 'password' ? 'text' : 'password'; $('#togglePassword').textContent = p.type === 'password' ? '◉' : '◎' });
+        $('#demoLogin').addEventListener('click', () => { state.loggedIn = true; $('#profileName').value = 'Jenny'; $('.topbar').classList.remove('hidden'); go('plan'); toast('Entraste al modo demostración') });
+        $('#loginForm').addEventListener('submit', e => { e.preventDefault(); const mode = e.currentTarget.dataset.mode; if (mode === 'forgot') { toast('Si el correo existe, recibirás instrucciones (simulación)'); showLogin('login'); return } if (!$('#loginEmail').value.includes('@') || !$('#loginPassword').value.trim()) { toast('Ingresa un correo y una contraseña'); return } if (mode === 'signup') { toast('Cuenta creada en modo demostración'); } else { toast('Inicio de sesión de demostración') } state.loggedIn = true; let name = $('#loginEmail').value.split('@')[0]; $('#profileName').value = name; $('.topbar').classList.remove('hidden'); go('plan') });
+        renderMeals(); renderFoods(); renderHistory(); showLogin();
+    </script>
+</body>
+
+</html>

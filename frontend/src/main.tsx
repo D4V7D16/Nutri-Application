@@ -1,9 +1,15 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
+import { App } from '@/app/App'
+import { runStorageMigrations } from '@/shared/storage'
+import '@/styles/global.css'
 
-createRoot(document.getElementById('root')!).render(
+runStorageMigrations()
+
+const rootElement = document.getElementById('root')
+if (!rootElement) throw new Error('Root element #root not found')
+
+createRoot(rootElement).render(
   <StrictMode>
     <App />
   </StrictMode>,
