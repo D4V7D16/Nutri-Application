@@ -1,0 +1,32 @@
+
+/* Validaciones de configuración de cuenta */
+
+.profile-field-error {
+  margin: 6px 0 12px;
+  color: #c0392b;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+
+/* Estado de edición del perfil */
+
+.profile-change-status {
+  margin: 16px 0 12px;
+  color: #52745a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.profile-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.profile-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
