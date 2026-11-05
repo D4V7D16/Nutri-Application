@@ -12,5 +12,11 @@ export function useProgress(userId: string) {
     return 'saved'
   }
 
-  return { entries: measurements, currentWeightKg: latest?.weightKg ?? null, addEntry }
+  return {
+    entries: measurements,
+    currentWeightKg: latest?.weightKg ?? null,
+    latestHeightCm: latest?.heightCm ?? null,
+    latestActivityLevel: latest?.activityLevel ?? 'moderate',
+    addEntry,
+  }
 }

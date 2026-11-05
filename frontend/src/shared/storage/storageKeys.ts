@@ -13,6 +13,7 @@ export const STORAGE_ENTITIES = {
   mealPlans: 'meal_plans',
   dailyLogs: 'daily_logs',
   alertPreferences: 'alert_preferences',
+  routines: 'routines',
 } as const
 
 export const LEGACY_STORAGE_ENTITIES = {
