@@ -1,0 +1,145 @@
+
+.password-guide {
+  margin: 12px 0 18px;
+  padding: 16px;
+  background: #f6faf6;
+  border: 1px solid #e2ede2;
+  border-radius: 12px;
+}
+
+.password-guide-header,
+.password-guide-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.password-guide-header strong {
+  color: #263b2b;
+  font-size: 12px;
+}
+
+.password-guide-header span,
+.password-guide-footer {
+  color: #758275;
+  font-size: 11px;
+}
+
+.password-guide-progress {
+  height: 6px;
+  margin: 12px 0 16px;
+  background: #e1e8df;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.password-guide-progress > span {
+  display: block;
+  height: 100%;
+  background: #218247;
+  border-radius: 10px;
+  transition: width 0.25s ease;
+}
+
+.password-guide-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.password-guide-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: #758275;
+  transition: color 0.2s ease;
+}
+
+.password-guide-list li span {
+  font-size: 16px;
+}
+
+.password-guide-list li.valid {
+  color: #218247;
+  font-weight: 600;
+}
+
+.password-guide-footer {
+  padding-top: 12px;
+  border-top: 1px solid #e2ede2;
+  flex-wrap: wrap;
+}
+
+.password-match {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.password-match.is-valid {
+  color: #218247;
+}
+
+.password-match.is-invalid {
+  color: #c0392b;
+}
+
+.login-spinner {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 9px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: login-spin 0.7s linear infinite;
+  vertical-align: middle;
+}
+
+.login-submit:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-spinner {
+    animation: none;
+  }
+}
+
+
+.auth-login-alert {
+  background: #fff5f3;
+  border: 1px solid #f2ceca;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 12px 0 16px;
+  color: #a52f29;
+}
+
+.auth-login-alert strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.auth-login-alert p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}

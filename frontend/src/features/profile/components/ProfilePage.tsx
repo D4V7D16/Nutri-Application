@@ -21,12 +21,14 @@ export function ProfilePage() {
 
   return (
     <section>
+      
       <PageHeader
-        eyebrow="Tu cuenta · HU-01"
+        eyebrow="CONFIGURACIÓN DE CUENTA"
         title="Mi perfil"
-        subtitle="Administra tus datos y preferencias de experiencia."
+        subtitle="Consulta y administra tu información personal y las preferencias de tu cuenta."
         aside={<Pill>Cuenta de prueba</Pill>}
       />
+
       <div className="grid">
         <UserDataCard user={user} />
         <AlertsCard userId={user.id} />
