@@ -1,4 +1,4 @@
-import type { Measurement, MeasurementDraft, Mood } from '@/features/measurements'
+import type { MeasurementDraft, Mood } from '@/features/measurements'
 import { HEIGHT_RANGE_CM, WEIGHT_DECIMALS, WEIGHT_RANGE_KG } from '@/shared/config/measurementRanges'
 import { isValidNumberInput } from '@/shared/lib/number'
 import { BASELINE_ENTRY_LABEL, MOOD_OPTIONS } from '../constants'
@@ -12,7 +12,7 @@ export function isEntryInputValid(input: ProgressEntryInput): boolean {
   )
 }
 
-export function toMeasurementDraft(input: ProgressEntryInput, latest: Measurement): MeasurementDraft {
+export function toMeasurementDraft(input: ProgressEntryInput): MeasurementDraft {
   return {
     measuredAt: input.measuredAt,
     weightKg: Number(input.weightKg),
