@@ -1,20 +1,23 @@
 import type { Measurement, MeasurementDraft, Mood } from '@/features/measurements'
-import { WEIGHT_DECIMALS, WEIGHT_RANGE_KG } from '@/shared/config/measurementRanges'
+import { HEIGHT_RANGE_CM, WEIGHT_DECIMALS, WEIGHT_RANGE_KG } from '@/shared/config/measurementRanges'
 import { isValidNumberInput } from '@/shared/lib/number'
 import { BASELINE_ENTRY_LABEL, MOOD_OPTIONS } from '../constants'
 import type { ProgressEntryInput } from '../types'
 
 export function isEntryInputValid(input: ProgressEntryInput): boolean {
-  return input.measuredAt !== '' && isValidNumberInput(input.weightKg, WEIGHT_RANGE_KG, WEIGHT_DECIMALS)
+  return (
+    input.measuredAt !== '' &&
+    isValidNumberInput(input.weightKg, WEIGHT_RANGE_KG, WEIGHT_DECIMALS) &&
+    isValidNumberInput(input.heightCm, HEIGHT_RANGE_CM, 0)
+  )
 }
 
-// Progress entries only ask for weight, so height and activity are carried over from the latest measurement.
 export function toMeasurementDraft(input: ProgressEntryInput, latest: Measurement): MeasurementDraft {
   return {
     measuredAt: input.measuredAt,
     weightKg: Number(input.weightKg),
-    heightCm: latest.heightCm,
-    activityLevel: latest.activityLevel,
+    heightCm: Number(input.heightCm),
+    activityLevel: input.activityLevel,
     mood: input.mood,
   }
 }

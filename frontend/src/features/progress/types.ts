@@ -1,8 +1,10 @@
-import type { Mood } from '@/features/measurements'
+import type { ActivityLevel, Mood } from '@/features/measurements'
 
 export interface ProgressEntryInput {
   measuredAt: string
   weightKg: string
+  heightCm: string
+  activityLevel: ActivityLevel
   mood: Mood
 }
 

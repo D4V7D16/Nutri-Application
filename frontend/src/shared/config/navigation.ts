@@ -12,5 +12,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: ROUTES.pantry, label: 'Despensa', shortLabel: 'Despensa', icon: '▦' },
   { path: ROUTES.diagnosis, label: 'Diagnóstico', shortLabel: 'Diagnóstico', icon: '♧' },
   { path: ROUTES.progress, label: 'Progreso', shortLabel: 'Progreso', icon: '⌁' },
+  { path: ROUTES.routine, label: 'Rutina', shortLabel: 'Rutina', icon: '◈' },
   { path: ROUTES.profile, label: 'Perfil', shortLabel: 'Perfil', icon: '◎' },
 ]

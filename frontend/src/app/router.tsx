@@ -5,6 +5,7 @@ import { PantryPage } from '@/features/pantry'
 import { PlanPage } from '@/features/plan'
 import { ProfilePage } from '@/features/profile'
 import { ProgressPage } from '@/features/progress'
+import { RoutinePage } from '@/features/routine'
 import { ROUTES } from '@/shared/config/routes'
 import { AppShell } from './layouts/AppShell'
 import { RootLayout } from './layouts/RootLayout'
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
                 { path: ROUTES.pantry, element: <PantryPage /> },
                 { path: ROUTES.diagnosis, element: <DiagnosisPage /> },
                 { path: ROUTES.progress, element: <ProgressPage /> },
+                { path: ROUTES.routine, element: <RoutinePage /> },
                 { path: ROUTES.profile, element: <ProfilePage /> },
                 ],
             },
