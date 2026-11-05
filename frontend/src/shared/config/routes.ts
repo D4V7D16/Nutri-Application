@@ -5,6 +5,7 @@ export const ROUTES = {
   pantry: '/despensa',
   diagnosis: '/diagnostico',
   progress: '/progreso',
+  routine: '/rutina',
   profile: '/perfil',
 } as const
 

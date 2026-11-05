@@ -8,9 +8,15 @@ export function useProgress(userId: string) {
   const addEntry = (input: ProgressEntryInput): ProgressSaveResult => {
     if (!latest) return 'missing_baseline'
     if (!isEntryInputValid(input)) return 'invalid'
-    addMeasurement(toMeasurementDraft(input, latest))
+    addMeasurement(toMeasurementDraft(input))
     return 'saved'
   }
 
-  return { entries: measurements, currentWeightKg: latest?.weightKg ?? null, addEntry }
+  return {
+    entries: measurements,
+    currentWeightKg: latest?.weightKg ?? null,
+    latestHeightCm: latest?.heightCm ?? null,
+    latestActivityLevel: latest?.activityLevel ?? 'moderate',
+    addEntry,
+  }
 }

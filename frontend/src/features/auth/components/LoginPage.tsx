@@ -18,7 +18,15 @@ export function LoginPage() {
             <Logo />
             <strong>{APP_NAME}</strong>
           </div>
-          <div className="eyebrow">BIENVENIDA DE NUEVO</div>
+          
+          <div className="eyebrow">
+            {form.mode === 'signup'
+              ? 'COMIENZA TU BIENESTAR'
+              : form.mode === 'forgot'
+                ? 'RECUPERA TU ACCESO'
+                : 'BIENVENIDO DE NUEVO'}
+          </div>
+
           <h2>{copy.title}</h2>
           <p className="sub">{copy.subtitle}</p>
           <LoginForm form={form} />
