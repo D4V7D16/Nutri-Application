@@ -1,24 +1,50 @@
 import { useState } from 'react'
 import { useToast } from '@/shared/ui'
 import { PANTRY_MESSAGES } from '../constants'
-import { filterPantryItems, isPantryDraftValid } from '../lib/pantryItems'
+import { filterPantryItems, groupPantryItemsByCategory, isPantryDraftValid } from '../lib/pantryItems'
 import type { PantryFilter, PantryItem, PantryItemDraft } from '../types'
 import { usePantry } from './usePantry'
 
-// Screen state for the pantry: search, filter, add-form visibility and toasts around persistence.
+// Screen state for the pantry: search, filter, add/edit form and toasts around persistence.
 export function usePantryPage(userId: string) {
-  const { items, addItem, removeItem } = usePantry(userId)
+  const { items, addItem, updateItem, removeItem } = usePantry(userId)
   const showToast = useToast()
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<PantryFilter>('all')
   const [isFormOpen, setFormOpen] = useState(false)
+  const [editingItem, setEditingItem] = useState<PantryItem | null>(null)
+  const visibleItems = filterPantryItems(items, filter, search)
+
+  const closeForm = () => {
+    setFormOpen(false)
+    setEditingItem(null)
+  }
+
+  const persistDraft = (draft: PantryItemDraft) => {
+    if (editingItem) {
+      updateItem(editingItem.id, draft)
+      showToast(PANTRY_MESSAGES.updated)
+      return
+    }
+    addItem(draft)
+    showToast(PANTRY_MESSAGES.added)
+  }
 
   const saveItem = (draft: PantryItemDraft): void => {
     if (!isPantryDraftValid(draft)) return showToast(PANTRY_MESSAGES.missingFields)
-    addItem(draft)
-    setFormOpen(false)
+    persistDraft(draft)
+    closeForm()
     setFilter('all')
-    showToast(PANTRY_MESSAGES.added)
+  }
+
+  const editItem = (item: PantryItem) => {
+    setEditingItem(item)
+    setFormOpen(true)
+  }
+
+  const toggleForm = () => {
+    setEditingItem(null)
+    setFormOpen(!isFormOpen)
   }
 
   const deleteItem = (item: PantryItem) => {
@@ -28,14 +54,17 @@ export function usePantryPage(userId: string) {
 
   return {
     totalCount: items.length,
-    visibleItems: filterPantryItems(items, filter, search),
+    visibleItems,
+    groupedItems: groupPantryItemsByCategory(visibleItems),
     search,
     filter,
     isFormOpen,
+    editingItem,
+    editItem,
     setSearch,
     setFilter,
-    toggleForm: () => setFormOpen((open) => !open),
-    closeForm: () => setFormOpen(false),
+    toggleForm,
+    closeForm,
     saveItem,
     deleteItem,
   }

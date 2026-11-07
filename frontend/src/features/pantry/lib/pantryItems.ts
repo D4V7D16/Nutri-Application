@@ -1,21 +1,81 @@
 import { daysBetween } from '@/shared/lib/date'
 import { createId } from '@/shared/lib/id'
-import { EXPIRY_WARNING_DAYS, PANTRY_CATEGORIES } from '../constants'
-import type { ExpiryStatus, PantryCategory, PantryFilter, PantryItem, PantryItemDraft } from '../types'
+import {
+  DEFAULT_PANTRY_CATEGORY,
+  DEFAULT_PANTRY_UNIT,
+  DEFAULT_QUANTITY_VALUE,
+  EXPIRY_WARNING_DAYS,
+  PANTRY_CATEGORIES,
+  PANTRY_UNITS,
+} from '../constants'
+import type {
+  ExpiryStatus,
+  LegacyPantryUnit,
+  PantryCategory,
+  PantryCategoryGroup,
+  PantryCategoryOption,
+  PantryFilter,
+  PantryItem,
+  PantryItemDraft,
+  PantryUnit,
+  StoredPantryItem,
+} from '../types'
 
-export function getCategoryOption(category: PantryCategory) {
+export function getCategoryOption(category: PantryCategory): PantryCategoryOption {
   return PANTRY_CATEGORIES.find((option) => option.value === category) ?? PANTRY_CATEGORIES[PANTRY_CATEGORIES.length - 1]
 }
 
-export function isPantryDraftValid(draft: PantryItemDraft): boolean {
-  return draft.name.trim() !== '' && draft.quantity.trim() !== ''
+export function getUnitLabel(unit: PantryUnit): string {
+  return PANTRY_UNITS.find((option) => option.value === unit)?.label ?? unit
 }
 
-export function createPantryItem(draft: PantryItemDraft): PantryItem {
+// Items saved before the unit matched the schema stored 'unidades'; it now maps to 'unit'.
+export function normalizePantryUnit(unit: PantryUnit | LegacyPantryUnit | undefined): PantryUnit | undefined {
+  return unit === 'unidades' ? 'unit' : unit
+}
+
+export function normalizePantryItem(item: StoredPantryItem): PantryItem {
+  return { ...item, unit: normalizePantryUnit(item.unit) }
+}
+
+function parseLegacyQuantityValue(quantity: string): string {
+  const parsed = Number.parseFloat(quantity)
+  return Number.isFinite(parsed) && parsed > 0 ? String(parsed) : DEFAULT_QUANTITY_VALUE
+}
+
+export function toPantryDraft(item: PantryItem | null): PantryItemDraft {
+  if (!item) {
+    return {
+      name: '',
+      quantityValue: DEFAULT_QUANTITY_VALUE,
+      unit: DEFAULT_PANTRY_UNIT,
+      category: DEFAULT_PANTRY_CATEGORY,
+      expiryDate: '',
+    }
+  }
   return {
-    id: createId(),
+    name: item.name,
+    quantityValue: item.quantityValue === undefined ? parseLegacyQuantityValue(item.quantity) : String(item.quantityValue),
+    unit: item.unit ?? DEFAULT_PANTRY_UNIT,
+    category: item.category,
+    expiryDate: item.expiryDate ?? '',
+  }
+}
+
+export function isPantryDraftValid(draft: PantryItemDraft): boolean {
+  const amount = Number(draft.quantityValue)
+  return draft.name.trim() !== '' && draft.quantityValue.trim() !== '' && Number.isFinite(amount) && amount > 0
+}
+
+// Builds the stored item; an existing id is kept so edits replace the item in place.
+export function createPantryItem(draft: PantryItemDraft, id: string = createId()): PantryItem {
+  const quantityValue = Number(draft.quantityValue)
+  return {
+    id,
     name: draft.name.trim(),
-    quantity: draft.quantity.trim(),
+    quantity: `${quantityValue} ${getUnitLabel(draft.unit)}`,
+    quantityValue,
+    unit: draft.unit,
     category: draft.category,
     icon: getCategoryOption(draft.category).icon,
     expiryDate: draft.expiryDate || null,
@@ -31,6 +91,16 @@ export function filterPantryItems(items: readonly PantryItem[], filter: PantryFi
     const haystack = `${item.name} ${getCategoryOption(item.category).label} ${item.quantity}`.toLowerCase()
     return matchesFilter && haystack.includes(query)
   })
+}
+
+// Groups items in the category order of the filters, skipping empty categories.
+export function groupPantryItemsByCategory(items: readonly PantryItem[]): PantryCategoryGroup[] {
+  return PANTRY_CATEGORIES
+    .map((category) => ({
+      ...category,
+      items: items.filter((item) => item.category === category.value),
+    }))
+    .filter((group) => group.items.length > 0)
 }
 
 function describeDaysLeft(daysLeft: number): string {

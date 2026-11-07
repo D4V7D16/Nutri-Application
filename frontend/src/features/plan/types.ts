@@ -1,4 +1,4 @@
-import type { GoalType } from '@/features/diagnosis'
+import type { GoalType, HealthCondition } from '@/features/diagnosis'
 
 export type MealType = 'breakfast' | 'lunch' | 'snack' | 'dinner'
 
@@ -18,20 +18,40 @@ export interface MealPlan {
   endDate: string
   createdAt: string
   items: MealPlanItem[]
+  generationMode?: 'simulated'
 }
+
+export type MealPlanCondition = Pick<HealthCondition, 'type' | 'description'>
 
 export interface MealPlanInput {
   userId: string
   startDate: string
   dailyKcalTarget: number
   goalType: GoalType | null
-  healthConditions: string[]
+  healthConditions: MealPlanCondition[]
+  pantryItems?: string[]
+  latestMeasurement?: { weightKg: number; heightCm: number; activityLevel: string } | null
 }
 
 // Swap point for a real generator (e.g. a serverless function calling an AI API).
 export type GenerateMealPlan = (input: MealPlanInput) => Promise<MealPlan>
 
-export type MealTemplate = Pick<MealPlanItem, 'mealType' | 'description' | 'estimatedKcal' | 'icon'>
+export interface MealOptionSet {
+  icon: string
+  kcal: number
+  options: readonly string[]
+}
+
+export interface PlanDay {
+  dayNumber: number
+  meals: MealPlanItem[]
+}
+
+export interface PlanPrerequisiteFacts {
+  hasProfile: boolean
+  hasMeasurement: boolean
+  hasActiveGoal: boolean
+}
 
 export interface DailyLog {
   completedMealItemIds: string[]
