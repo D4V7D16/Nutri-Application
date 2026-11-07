@@ -11,6 +11,7 @@ import { CaloriesCard } from './CaloriesCard'
 import { MealListCard } from './MealListCard'
 import { MovementCard } from './MovementCard'
 import { TodaySummaryCard } from './TodaySummaryCard'
+import { WeeklyPlanSection } from './WeeklyPlanSection'
 
 export function PlanPage() {
   const user = useRequiredUser()
@@ -39,6 +40,9 @@ export function PlanPage() {
           onOpenProgress={() => void navigate(ROUTES.progress)}
         />
         <MovementCard done={plan.activityDone} onToggle={plan.toggleActivityDone} />
+      </div>
+      <div className="weekly-plan-wrap">
+        <WeeklyPlanSection user={user} />
       </div>
     </section>
   )

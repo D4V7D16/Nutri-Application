@@ -1,5 +1,12 @@
 import type { SelectOption } from '@/shared/ui'
-import type { DemoPantryItem, PantryCategory, PantryCategoryOption, PantryFilter } from './types'
+import type {
+  DemoPantryItem,
+  PantryCategory,
+  PantryCategoryOption,
+  PantryFilter,
+  PantryUnit,
+  PantryUnitOption,
+} from './types'
 
 export const PANTRY_CATEGORIES: readonly PantryCategoryOption[] = [
   { value: 'produce', label: 'Frutas y verduras', icon: '🥬' },
@@ -11,15 +18,28 @@ export const PANTRY_CATEGORIES: readonly PantryCategoryOption[] = [
 
 export const PANTRY_FILTERS: readonly SelectOption<PantryFilter>[] = [
   { value: 'all', label: 'Todos' },
-  ...PANTRY_CATEGORIES.filter((category) => category.value !== 'other').map(({ value, label }) => ({ value, label })),
+  ...PANTRY_CATEGORIES.map(({ value, label }) => ({ value, label })),
 ]
 
-export const DEFAULT_PANTRY_CATEGORY: PantryCategory = 'produce'
+export const DEFAULT_PANTRY_CATEGORY: PantryCategory = 'other'
+
+export const PANTRY_UNITS: readonly PantryUnitOption[] = [
+  { value: 'g', label: 'g' },
+  { value: 'kg', label: 'kg' },
+  { value: 'ml', label: 'ml' },
+  { value: 'l', label: 'l' },
+  { value: 'unit', label: 'unidades' },
+]
+
+export const DEFAULT_PANTRY_UNIT: PantryUnit = 'unit'
+
+export const DEFAULT_QUANTITY_VALUE = '1'
 
 export const EXPIRY_WARNING_DAYS = 2
 
 export const PANTRY_MESSAGES = {
   added: 'Alimento añadido a tu despensa',
+  updated: 'Alimento actualizado en tu despensa',
   removed: 'Alimento eliminado del inventario',
   missingFields: 'Escribe el nombre y la cantidad',
 } as const

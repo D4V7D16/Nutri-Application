@@ -11,6 +11,7 @@ export const STORAGE_ENTITIES = {
   warnings: 'warnings',
   pantryItems: 'pantry_items',
   mealPlans: 'meal_plans',
+  mealPlanHistory: 'meal_plan_history',
   dailyLogs: 'daily_logs',
   alertPreferences: 'alert_preferences',
   routines: 'routines',

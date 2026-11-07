@@ -3,8 +3,10 @@ import { todayIsoDate } from '@/shared/lib/date'
 import { Button, Card, CardHeader, EmptyState, PageHeader, Pill } from '@/shared/ui'
 import { usePantryPage } from '../hooks/usePantryPage'
 import { AddFoodForm } from './AddFoodForm'
+import { PantryCategorySection } from './PantryCategorySection'
 import { PantryFilters } from './PantryFilters'
-import { PantryItemRow } from './PantryItemRow'
+
+const NEW_ITEM_FORM_KEY = 'new'
 
 export function PantryPage() {
   const user = useRequiredUser()
@@ -14,7 +16,7 @@ export function PantryPage() {
   return (
     <section>
       <PageHeader
-        eyebrow="Gestión de alimentos · HU-03"
+        eyebrow="Gestión de alimentos · HU-09 y HU-10"
         title="Mi despensa"
         subtitle="Organiza tus alimentos y consulta lo que tienes disponible."
         aside={<Pill>{pantry.totalCount} alimentos</Pill>}
@@ -29,10 +31,23 @@ export function PantryPage() {
         />
         <CardHeader title="Inventario disponible" aside={<Button onClick={pantry.toggleForm}>＋ Añadir alimento</Button>} />
         <PantryFilters active={pantry.filter} onChange={pantry.setFilter} />
-        {pantry.isFormOpen && <AddFoodForm onSave={pantry.saveItem} onCancel={pantry.closeForm} />}
+        {pantry.isFormOpen && (
+          <AddFoodForm
+            key={pantry.editingItem?.id ?? NEW_ITEM_FORM_KEY}
+            item={pantry.editingItem}
+            onSave={pantry.saveItem}
+            onCancel={pantry.closeForm}
+          />
+        )}
         <div className="foodlist">
-          {pantry.visibleItems.map((item) => (
-            <PantryItemRow key={item.id} item={item} today={today} onDelete={pantry.deleteItem} />
+          {pantry.groupedItems.map((group) => (
+            <PantryCategorySection
+              key={group.value}
+              group={group}
+              today={today}
+              onEdit={pantry.editItem}
+              onDelete={pantry.deleteItem}
+            />
           ))}
         </div>
         {pantry.visibleItems.length === 0 && <EmptyState>No encontramos alimentos con ese filtro.</EmptyState>}
