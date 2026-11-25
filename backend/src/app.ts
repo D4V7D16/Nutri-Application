@@ -1,0 +1,44 @@
+import express, { type Express } from "express";
+import { createConditionsRouter } from "./features/conditions/routes.ts";
+import { createConditionsService } from "./features/conditions/service.ts";
+import { createGoalsRouter } from "./features/goals/routes.ts";
+import { createGoalsService } from "./features/goals/service.ts";
+import { createMeasurementsRouter } from "./features/measurements/routes.ts";
+import { createMeasurementsService } from "./features/measurements/service.ts";
+import { createSetupRouter } from "./features/setup/routes.ts";
+import { createSetupService } from "./features/setup/service.ts";
+import { createWarningsRouter } from "./features/warnings/routes.ts";
+import { createWarningsService } from "./features/warnings/service.ts";
+import { createAuthMiddleware } from "./shared/auth/authMiddleware.ts";
+import type { Database } from "./shared/db/database.ts";
+import { handleErrors, handleUnknownRoute } from "./shared/http/errorMiddleware.ts";
+import type { Clock } from "./shared/lib/dates.ts";
+
+export interface AppDependencies {
+  database: Database;
+  jwtSecret: string;
+  today: Clock;
+}
+
+// Authentication is attached per protected route so other features can add public endpoints.
+export function createApp({ database, jwtSecret, today }: AppDependencies): Express {
+  const app = express();
+  const authenticate = createAuthMiddleware(database, jwtSecret);
+
+  app.disable("x-powered-by");
+  app.use(express.json());
+
+  app.get("/api/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
+
+  app.use("/api/health-conditions", authenticate, createConditionsRouter(createConditionsService(database)));
+  app.use("/api/measurements", authenticate, createMeasurementsRouter(createMeasurementsService(database, today)));
+  app.use("/api/goals", authenticate, createGoalsRouter(createGoalsService(database, today)));
+  app.use("/api/setup-status", authenticate, createSetupRouter(createSetupService(database)));
+  app.use("/api/warnings", authenticate, createWarningsRouter(createWarningsService(database)));
+
+  app.use(handleUnknownRoute);
+  app.use(handleErrors);
+  return app;
+}

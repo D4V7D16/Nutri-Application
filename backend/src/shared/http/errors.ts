@@ -1,0 +1,53 @@
+export const ERROR_CODE = {
+  VALIDATION_ERROR: "VALIDATION_ERROR",
+  MALFORMED_JSON: "MALFORMED_JSON",
+  REQUEST_REJECTED: "REQUEST_REJECTED",
+  TARGET_NOT_BELOW: "TARGET_NOT_BELOW",
+  TARGET_NOT_ABOVE: "TARGET_NOT_ABOVE",
+  DATE_NOT_FUTURE: "DATE_NOT_FUTURE",
+  DATE_IN_FUTURE: "DATE_IN_FUTURE",
+  UNAUTHORIZED: "UNAUTHORIZED",
+  NOT_FOUND: "NOT_FOUND",
+  CONDITIONS_EXIST: "CONDITIONS_EXIST",
+  MEASUREMENT_REQUIRED: "MEASUREMENT_REQUIRED",
+  PREVIOUS_OUTCOME_REQUIRED: "PREVIOUS_OUTCOME_REQUIRED",
+  ACTIVE_GOAL_EXISTS: "ACTIVE_GOAL_EXISTS",
+  INTERNAL_ERROR: "INTERNAL_ERROR",
+} as const;
+
+export type ErrorCode = (typeof ERROR_CODE)[keyof typeof ERROR_CODE];
+
+export interface ErrorDetail {
+  field: string;
+  message: string;
+}
+
+export class AppError extends Error {
+  readonly status: number;
+  readonly code: ErrorCode;
+  readonly details: readonly ErrorDetail[] | undefined;
+
+  constructor(status: number, code: ErrorCode, message: string, details?: readonly ErrorDetail[]) {
+    super(message);
+    this.name = "AppError";
+    this.status = status;
+    this.code = code;
+    this.details = details;
+  }
+}
+
+export function badRequest(code: ErrorCode, message: string, details?: readonly ErrorDetail[]): AppError {
+  return new AppError(400, code, message, details);
+}
+
+export function unauthorized(): AppError {
+  return new AppError(401, ERROR_CODE.UNAUTHORIZED, "Inicia sesión para continuar");
+}
+
+export function notFound(message = "No encontramos el recurso solicitado"): AppError {
+  return new AppError(404, ERROR_CODE.NOT_FOUND, message);
+}
+
+export function conflict(code: ErrorCode, message: string): AppError {
+  return new AppError(409, code, message);
+}

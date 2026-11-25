@@ -228,6 +228,7 @@ El script de creación de las tablas está en [backend/db/schema.sql](../backend
 | `users` | HU-01, HU-02, HU-04 |
 | `profiles` | HU-05 |
 | `health_conditions` | HU-06, HU-11, HU-13 |
+| `health_setups` | HU-06 |
 | `measurements` | HU-07, HU-15, HU-16 |
 | `goals` | HU-08, HU-11, HU-13, HU-16 |
 | `pantry_items` | HU-09, HU-10, HU-11 |
