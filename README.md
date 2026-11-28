@@ -1,14 +1,82 @@
-# Nutri-Application
-## HU-09 a HU-12 (implementación local de demostración)
+# NutriVida
 
-- **HU-09:** alta de alimentos con nombre, cantidad numérica, unidad (`g`, `kg`, `ml`, `l`, `unidades`) y categoría. Si no se selecciona otra categoría, se usa `Otros`.
-- **HU-10:** inventario agrupado por categoría, búsqueda, edición y eliminación. Los planes guardan una copia de sus comidas, por lo que los cambios posteriores de la despensa no alteran planes ya creados.
-- **HU-11:** generación simulada de siete días, con desayuno, almuerzo, dos refrigerios y cena. Antes de generar se comprueba que exista perfil (nombre y correo), al menos una medición y un objetivo activo. El generador toma en cuenta el objetivo, el nivel de actividad, las alergias/intolerancias registradas y alimentos de la despensa.
-- **HU-12:** plan vigente e historial de planes anteriores en modo de solo lectura.
+Plataforma web de acompañamiento en alimentación, actividad física y seguimiento de hábitos saludables, dirigida a adultos que buscan orientación sobre qué comer y cómo ejercitarse.
 
-La generación es **simulada**: no consume una API externa ni requiere API key. Las calorías son estimadas y el menú es orientativo, no una prescripción nutricional.
+El usuario registra sus datos personales, condiciones de salud, medición base y objetivo. Con esa información y los alimentos de su despensa, la plataforma genera un plan de alimentación y una rutina de ejercicio semanales, muestra su progreso y le advierte cuándo conviene consultar a un profesional.
 
-### Ejecutar localmente
+> La plataforma orienta; no diagnostica. Toda recomendación se muestra con el aviso: *"Esta información es orientativa y no reemplaza la valoración de un profesional de la salud."*
+
+| Parte | Tecnología | Estado |
+|---|---|---|
+| Frontend | React 19, Vite, TypeScript | Todas las pantallas; los datos se guardan en `localStorage` del navegador |
+| Backend | Node.js, Express, MySQL | API de HU-06, HU-07, HU-08 y HU-17; falta conectarla al frontend |
+| Base de datos | MySQL 8 | Script de creación en `backend/db/schema.sql` |
+
+## Historias de usuario
+
+Formato: **como** *rol*, **quiero** *acción*, **para** *beneficio*. Los criterios de aceptación, la prioridad y la pantalla de cada historia están en [docs/historias-de-usuario.md](docs/historias-de-usuario.md).
+
+### Épica 1. Acceso a la plataforma
+
+| HU | Historia | Responsable |
+|---|---|---|
+| HU-01 | Como visitante, quiero crear una cuenta con mi nombre, correo y contraseña, para acceder a la plataforma y guardar mi información. | Natalia |
+| HU-02 | Como usuario registrado, quiero iniciar sesión con mi correo y contraseña, para acceder a mi información. | Natalia |
+| HU-03 | Como usuario, quiero cerrar sesión, para proteger mi información en dispositivos compartidos. | Natalia |
+| HU-04 | Como usuario, quiero eliminar mi cuenta y todos mis datos, para ejercer mi derecho de supresión. | Natalia |
+
+### Épica 2. Perfil y diagnóstico inicial
+
+| HU | Historia | Responsable |
+|---|---|---|
+| HU-05 | Como usuario, quiero registrar mi fecha de nacimiento y mi sexo, para que las recomendaciones se ajusten a mis características. | Natalia |
+| HU-06 | Como usuario, quiero registrar mis alergias, intolerancias, enfermedades y restricciones alimentarias, para que los planes no incluyan alimentos ni ejercicios que me afecten. | David |
+| HU-07 | Como usuario, quiero registrar mi peso, estatura y nivel de actividad física, para establecer mi punto de partida. | David |
+| HU-08 | Como usuario, quiero definir mi objetivo (bajar de peso, mantenerme o ganar masa muscular), para que los planes se orienten a esa meta. | David |
+
+### Épica 3. Despensa
+
+| HU | Historia | Responsable |
+|---|---|---|
+| HU-09 | Como usuario, quiero registrar los alimentos que tengo en mi despensa con su cantidad, para que el plan de alimentación use lo que tengo disponible. | Loren |
+| HU-10 | Como usuario, quiero editar la cantidad de un alimento o eliminarlo, para mantener mi despensa actualizada. | Loren |
+
+### Épica 4. Planes personalizados con IA
+
+| HU | Historia | Responsable |
+|---|---|---|
+| HU-11 | Como usuario, quiero generar un plan de alimentación semanal, para saber qué comer según mi objetivo y lo que tengo disponible. | Loren |
+| HU-12 | Como usuario, quiero consultar mi plan vigente y los anteriores, para seguirlo durante la semana y comparar. | Loren |
+| HU-13 | Como usuario, quiero generar una rutina de ejercicio semanal, para complementar mi plan de alimentación según mi nivel. | Jenny |
+| HU-14 | Como usuario, quiero consultar mi rutina vigente organizada por día, para seguirla durante la semana. | Jenny |
+
+### Épica 5. Seguimiento del progreso
+
+| HU | Historia | Responsable |
+|---|---|---|
+| HU-15 | Como usuario, quiero registrar mi peso y nivel de actividad periódicamente, para medir mi avance. | Jenny |
+| HU-16 | Como usuario, quiero ver la evolución de mi peso en una gráfica y el historial de mediciones, para saber si me acerco a mi objetivo. | Jenny |
+
+### Épica 6. Advertencias y remisión a profesionales
+
+| HU | Historia | Responsable |
+|---|---|---|
+| HU-17 | Como usuario, quiero recibir advertencias cuando mis datos indiquen una situación que requiere atención, para saber cuándo consultar a un profesional de la salud. | David |
+
+## Estructura del repositorio
+
+| Carpeta | Contenido |
+|---|---|
+| `frontend/` | Aplicación web (React + Vite) |
+| `backend/` | API (Express + MySQL) |
+| `backend/db/` | Script de creación de la base de datos y migraciones |
+| `docs/` | Historias de usuario y documento de formulación del proyecto |
+
+## Cómo levantar el proyecto
+
+Requisitos: Node.js 24 o superior y, para el backend, una base de datos MySQL 8.
+
+### Frontend
 
 Desde la carpeta `frontend`:
 
@@ -23,47 +91,57 @@ Para comprobar el build de producción:
 npm run build
 ```
 
-## Backend: HU-06, HU-07, HU-08 y HU-17
+La generación del plan de alimentación (HU-11) es **simulada**: no consume una API externa ni requiere API key. Las calorías son estimadas y el menú es orientativo.
 
-API en Express con MySQL. El frontend todavía guarda estos datos en `localStorage`; falta conectarlo a la API.
+### Base de datos
 
-### Configuración
+| Situación | Script |
+|---|---|
+| Base de datos nueva | `backend/db/schema.sql` |
+| Base de datos creada antes de HU-06 a HU-08 y HU-17 | `backend/db/migrations/001_hu06_hu07_hu08_hu17.sql` |
 
-Variables en `backend/.env`:
+La migración se puede ejecutar más de una vez. Al final muestra una lista de verificación en la que todas las filas deben decir `OK`.
 
-| Variable | Obligatoria | Uso |
-|---|---|---|
-| `DATABASE_URL` | Sí | `mysql://usuario:clave@host:puerto/nutri_app?ssl-mode=REQUIRED` |
-| `JWT_SECRET` | Sí | Firma de los tokens; mínimo 32 caracteres |
-| `PORT` | No | Puerto de la API (3000) |
-| `NODE_ENV` | No | `development`, `test` o `production` |
-| `DATABASE_CA_PATH` | No | Certificado CA; con él se verifica el servidor de la base de datos |
-| `APP_TIMEZONE` | No | Zona horaria para validar fechas (`America/Bogota`) |
+### Backend
 
-Sin `ssl-mode` en la URL, la conexión no se cifra. Con `REQUIRED` y sin CA se cifra, pero no se verifica el servidor.
+1. Crear `backend/.env` con estas variables:
 
-### Migración
+   | Variable | Obligatoria | Uso |
+   |---|---|---|
+   | `DATABASE_URL` | Sí | `mysql://usuario:clave@host:puerto/nutri_app?ssl-mode=REQUIRED` |
+   | `JWT_SECRET` | Sí | Firma de los tokens; mínimo 32 caracteres |
+   | `PORT` | No | Puerto de la API (3000) |
+   | `NODE_ENV` | No | `development`, `test` o `production` |
+   | `DATABASE_CA_PATH` | No | Certificado CA; con él se verifica el servidor de la base de datos |
+   | `APP_TIMEZONE` | No | Zona horaria para validar fechas (`America/Bogota`) |
 
-Antes de iniciar la API, ejecutar `backend/db/migrations/001_hu06_hu07_hu08_hu17.sql` sobre la base de datos existente. Una base de datos nueva se crea con `backend/db/schema.sql`.
+   Sin `ssl-mode` en la URL, la conexión no se cifra. Con `REQUIRED` y sin CA se cifra, pero no se verifica el servidor. Un `JWT_SECRET` se genera con:
 
-### Ejecución
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+   ```
 
-Desde la carpeta `backend`:
+2. Desde la carpeta `backend`:
 
-```bash
-npm install
-npm run dev
-npm run typecheck
-npm test
-```
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+3. Comprobar que responde: `GET http://localhost:3000/api/health` devuelve `{ "status": "ok" }`.
+
+Otros comandos:
+
+| Comando | Uso |
+|---|---|
+| `npm start` | Inicia la API sin recarga automática |
+| `npm test` | Pruebas unitarias |
+| `npm run typecheck` | Revisión de tipos |
+| `npm run token -- <id>` | Genera un token de desarrollo para un usuario existente |
 
 ### Autenticación
 
-Las rutas privadas reciben `Authorization: Bearer <token>`: un JWT HS256 firmado con `JWT_SECRET`, con `users.id` en `sub` y fecha de expiración. El inicio de sesión (HU-02) debe emitirlo con `signAccessToken` (`src/shared/auth/accessToken.ts`). Mientras tanto, en desarrollo se genera uno para un usuario existente:
-
-```bash
-npm run token -- 1
-```
+Las rutas privadas reciben `Authorization: Bearer <token>`: un JWT HS256 firmado con `JWT_SECRET`, con `users.id` en `sub` y fecha de expiración. El inicio de sesión (HU-02) debe emitirlo con `signAccessToken` (`backend/src/shared/auth/accessToken.ts`). Mientras tanto, en desarrollo se usa `npm run token -- <id>`, que no funciona con `NODE_ENV=production`.
 
 ### Endpoints
 
