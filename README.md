@@ -70,7 +70,7 @@ Formato: **como** *rol*, **quiero** *acción*, **para** *beneficio*. Los criteri
 | `frontend/` | Aplicación web (React + Vite) |
 | `backend/` | API (Express + MySQL) |
 | `backend/db/` | Script de creación de la base de datos y migraciones |
-| `docs/` | Historias de usuario y documento de formulación del proyecto |
+| `docs/` | Historias de usuario y documentación del proyecto |
 
 ## Cómo levantar el proyecto
 
