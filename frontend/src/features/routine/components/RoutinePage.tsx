@@ -1,10 +1,13 @@
 import { useRequiredUser } from '@/features/auth'
-import { Button, PageHeader, Pill } from '@/shared/ui'
+import { useSetupStatus } from '@/features/diagnosis'
+import { Button, Card, EmptyState, PageHeader, Pill } from '@/shared/ui'
 import { useRoutine } from '../hooks/useRoutine'
 import { DayRoutineCard } from './DayRoutineCard'
+import { RoutinePrerequisitesCard } from './RoutinePrerequisitesCard'
 
 export function RoutinePage() {
   const user = useRequiredUser()
+  const setupStatus = useSetupStatus()
   const { routine, status, generate } = useRoutine(user.id)
 
   return (
@@ -17,29 +20,36 @@ export function RoutinePage() {
       />
 
       <div className="notice" role="note">
-        Esta informacion es orientativa y no reemplaza la valoracion de un profesional de la salud.
+        Esta información es orientativa y no reemplaza la valoración de un profesional de la salud.
       </div>
 
-      {status === 'loading' && (
-        <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
-          <p>Generando tu rutina personalizada...</p>
-        </div>
+      {/* Prerrequisitos: condiciones de salud, medición y objetivo activo */}
+      {!setupStatus.isComplete && <RoutinePrerequisitesCard status={setupStatus} />}
+
+      {setupStatus.isComplete && status === 'loading' && (
+        <Card>
+          <EmptyState>Generando tu rutina personalizada...</EmptyState>
+        </Card>
       )}
 
-      {status === 'error' && (
-        <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
-          <p>No se pudo generar la rutina. Intenta de nuevo.</p>
-        </div>
+      {setupStatus.isComplete && status === 'error' && (
+        <Card>
+          <EmptyState>No se pudo generar la rutina. Intenta de nuevo.</EmptyState>
+        </Card>
       )}
 
-      {status === 'ready' && routine === null && (
-        <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
-          <p style={{ marginBottom: '1rem' }}>Aun no tienes una rutina generada.</p>
-          <Button fullWidth onClick={generate}>Generar rutina</Button>
-        </div>
+      {setupStatus.isComplete && status === 'ready' && routine === null && (
+        <Card>
+          <p style={{ marginBottom: '1rem' }}>
+            Aún no tienes una rutina generada. La IA tomará en cuenta tu nivel de actividad, objetivo y condiciones de salud.
+          </p>
+          <Button fullWidth onClick={generate}>
+            Generar rutina
+          </Button>
+        </Card>
       )}
 
-      {status === 'ready' && routine !== null && (
+      {setupStatus.isComplete && status === 'ready' && routine !== null && (
         <>
           <div className="grid">
             {routine.days.map((day) => (
@@ -47,7 +57,9 @@ export function RoutinePage() {
             ))}
           </div>
           <div style={{ marginTop: '1rem' }}>
-            <Button variant="secondary" fullWidth onClick={generate}>Regenerar rutina</Button>
+            <Button variant="secondary" fullWidth onClick={generate}>
+              Regenerar rutina
+            </Button>
           </div>
         </>
       )}
