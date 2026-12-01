@@ -1,3 +1,4 @@
+import type { User } from '@/features/auth'
 import { getActiveGoal, getHealthConditions } from '@/features/diagnosis'
 import { getLatestMeasurement } from '@/features/measurements'
 import { getPantryItemNames } from '@/features/pantry'
@@ -6,6 +7,7 @@ import { createUserScopedRepository, STORAGE_ENTITIES } from '@/shared/storage'
 import { createEmptyDailyLog, DAILY_KCAL_TARGET, DEMO_COMPLETED_MEALS } from '../constants'
 import { selectItemsForDate } from '../lib/dailyPlan'
 import { mergePlanHistory } from '../lib/planHistory'
+import { findMissingPrerequisites, hasCompleteProfile } from '../lib/planPrerequisites'
 import type { DailyLogsByDate, GenerateMealPlan, MealPlan, PlanPrerequisiteFacts } from '../types'
 import { generateMockMealPlan } from './mockMealPlanGenerator'
 
@@ -43,6 +45,11 @@ export function getPlanPrerequisiteFacts(userId: string, hasProfile: boolean): P
     hasMeasurement: getLatestMeasurement(userId) !== null,
     hasActiveGoal: getActiveGoal(userId) !== null,
   }
+}
+
+// Shared by the weekly plan (HU-11) and the exercise routine (HU-13), which has the same prerequisites.
+export function getMissingPlanPrerequisites(user: User): string[] {
+  return findMissingPrerequisites(getPlanPrerequisiteFacts(user.id, hasCompleteProfile(user)))
 }
 
 // Reuses the stored plan; concurrent callers share one in-flight generation.

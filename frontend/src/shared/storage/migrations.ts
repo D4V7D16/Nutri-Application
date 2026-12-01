@@ -10,6 +10,7 @@ const LEGACY_SCHEMA_VERSION = 1
 
 const MIGRATIONS: readonly Migration[] = [
   { version: 2, dropUserScopedEntities: [LEGACY_STORAGE_ENTITIES.diagnoses, STORAGE_ENTITIES.measurements] },
+  { version: 3, dropUserScopedEntities: [STORAGE_ENTITIES.routines] },
 ]
 
 export const CURRENT_SCHEMA_VERSION = Math.max(LEGACY_SCHEMA_VERSION, ...MIGRATIONS.map((migration) => migration.version))

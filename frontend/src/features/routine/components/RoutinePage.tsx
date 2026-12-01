@@ -1,13 +1,15 @@
 import { useRequiredUser } from '@/features/auth'
-import { useSetupStatus } from '@/features/diagnosis'
+import { getMissingPlanPrerequisites } from '@/features/plan'
 import { Button, Card, EmptyState, PageHeader, Pill } from '@/shared/ui'
+import { ROUTINE_LEVEL_LABELS } from '../constants'
 import { useRoutine } from '../hooks/useRoutine'
 import { DayRoutineCard } from './DayRoutineCard'
 import { RoutinePrerequisitesCard } from './RoutinePrerequisitesCard'
 
 export function RoutinePage() {
   const user = useRequiredUser()
-  const setupStatus = useSetupStatus()
+  const missing = getMissingPlanPrerequisites(user)
+  const isReady = missing.length === 0
   const { routine, status, generate } = useRoutine(user.id)
 
   return (
@@ -16,29 +18,28 @@ export function RoutinePage() {
         eyebrow="HU-13 · HU-14"
         title="Rutina de ejercicio"
         subtitle="Tu plan de actividad física semanal generado con IA."
-        aside={<Pill>Semana activa</Pill>}
+        aside={<Pill>{routine ? ROUTINE_LEVEL_LABELS[routine.level] : 'Semana activa'}</Pill>}
       />
 
       <div className="notice" role="note">
         Esta información es orientativa y no reemplaza la valoración de un profesional de la salud.
       </div>
 
-      {/* Prerrequisitos: condiciones de salud, medición y objetivo activo */}
-      {!setupStatus.isComplete && <RoutinePrerequisitesCard status={setupStatus} />}
+      {!isReady && <RoutinePrerequisitesCard missing={missing} />}
 
-      {setupStatus.isComplete && status === 'loading' && (
+      {isReady && status === 'loading' && (
         <Card>
           <EmptyState>Generando tu rutina personalizada...</EmptyState>
         </Card>
       )}
 
-      {setupStatus.isComplete && status === 'error' && (
+      {isReady && status === 'error' && (
         <Card>
           <EmptyState>No se pudo generar la rutina. Intenta de nuevo.</EmptyState>
         </Card>
       )}
 
-      {setupStatus.isComplete && status === 'ready' && routine === null && (
+      {isReady && status === 'ready' && routine === null && (
         <Card>
           <p style={{ marginBottom: '1rem' }}>
             Aún no tienes una rutina generada. La IA tomará en cuenta tu nivel de actividad, objetivo y condiciones de salud.
@@ -49,7 +50,7 @@ export function RoutinePage() {
         </Card>
       )}
 
-      {setupStatus.isComplete && status === 'ready' && routine !== null && (
+      {isReady && status === 'ready' && routine !== null && (
         <>
           <div className="grid">
             {routine.days.map((day) => (

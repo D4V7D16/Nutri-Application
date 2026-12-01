@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { loadOrCreateRoutine, routineRepository } from '../services/routineService'
+import { loadOrCreateRoutine, readCurrentRoutine, routineRepository } from '../services/routineService'
 import type { Routine, RoutineStatus } from '../types'
 
 interface RoutineState {
@@ -8,11 +8,8 @@ interface RoutineState {
 }
 
 export function useRoutine(userId: string): RoutineState & { generate: () => void } {
-  const [state, setState] = useState<RoutineState>(() => {
-    const stored = routineRepository(userId).read()
-    // If no routine stored, show 'ready' with null so the user sees the "Generar" button.
-    return stored ? { routine: stored, status: 'ready' } : { routine: null, status: 'ready' }
-  })
+  // Without a current routine (none yet, or its week ended) the page shows the "Generar" button.
+  const [state, setState] = useState<RoutineState>(() => ({ routine: readCurrentRoutine(userId), status: 'ready' }))
 
   const isGenerating = state.status === 'loading'
 

@@ -9,7 +9,7 @@ El usuario registra sus datos personales, condiciones de salud, medición base y
 | Parte | Tecnología | Estado |
 |---|---|---|
 | Frontend | React 19, Vite, TypeScript | Todas las pantallas; los datos se guardan en `localStorage` del navegador |
-| Backend | Node.js, Express, MySQL | API de HU-06, HU-07, HU-08 y HU-17; falta conectarla al frontend |
+| Backend | Node.js, Express, MySQL | API de HU-06, HU-07, HU-08, HU-13 a HU-17; falta conectarla al frontend |
 | Base de datos | MySQL 8 | Script de creación en `backend/db/schema.sql` |
 
 ## Historias de usuario
@@ -70,7 +70,7 @@ Formato: **como** *rol*, **quiero** *acción*, **para** *beneficio*. Los criteri
 | `frontend/` | Aplicación web (React + Vite) |
 | `backend/` | API (Express + MySQL) |
 | `backend/db/` | Script de creación de la base de datos y migraciones |
-| `docs/` | Historias de usuario y documento de formulación del proyecto |
+| `docs/` | Historias de usuario, documento de formulación y [manual técnico](docs/manual-tecnico.md) |
 
 ## Cómo levantar el proyecto
 
@@ -99,8 +99,9 @@ La generación del plan de alimentación (HU-11) es **simulada**: no consume una
 |---|---|
 | Base de datos nueva | `backend/db/schema.sql` |
 | Base de datos creada antes de HU-06 a HU-08 y HU-17 | `backend/db/migrations/001_hu06_hu07_hu08_hu17.sql` |
+| Base de datos sin las tablas de rutina (HU-13, HU-14) | `backend/db/migrations/002_hu13_hu14_routines.sql` |
 
-La migración se puede ejecutar más de una vez. Al final muestra una lista de verificación en la que todas las filas deben decir `OK`.
+Las migraciones se aplican en orden y se pueden ejecutar más de una vez. Al final muestran una lista de verificación en la que todas las filas deben decir `OK`.
 
 ### Backend
 
@@ -161,7 +162,9 @@ Las rutas privadas reciben `Authorization: Bearer <token>`: un JWT HS256 firmado
 | `GET /api/warnings` | HU-17 | `{ warnings, unreadCount }` |
 | `PATCH /api/warnings/:id/read` | HU-17 | Marca un aviso como leído |
 | `PATCH /api/warnings/read` | HU-17 | Marca todos los avisos como leídos |
+| `GET /api/routine` | HU-14 | `{ routine }`, la rutina vigente o `null` |
+| `POST /api/routine/generate` | HU-13 | Genera la rutina de la semana con la última medición, el objetivo activo y las condiciones |
 
-`previousOutcome` (`achieved` o `abandoned`) es obligatorio en `PUT /api/goals/active` al cambiar el tipo del objetivo activo.
+`previousOutcome` (`achieved` o `abandoned`) es obligatorio en `PUT /api/goals/active` al cambiar el tipo del objetivo activo. `POST /api/routine/generate` responde `409 PREREQUISITES_MISSING` si falta la medición o el objetivo activo.
 
 Los errores tienen la forma `{ "error": { "code", "message", "details"? } }`.

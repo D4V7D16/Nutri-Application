@@ -1,57 +1,76 @@
+import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import type { Queryable } from "../../shared/db/database.ts";
-import type { Database } from "../../shared/db/database.ts";
-import type { Routine, RoutineLevel } from "./types.ts";
-import type { RowDataPacket, ResultSetHeader } from "mysql2/promise";
+import type { Routine, RoutineDraft, RoutineLevel } from "./types.ts";
 
-export interface RoutineRepository {
-  findActive(userId: number): Promise<Routine | null>;
-  create(userId: number, level: RoutineLevel, startDate: string, endDate: string, exercises: Array<{ dayNumber: number; name: string; sets: number | null; reps: number | null; durationSeconds: number | null }>): Promise<Routine>;
+interface RoutineRow extends RowDataPacket {
+  id: number;
+  level: RoutineLevel;
+  start_date: string;
+  end_date: string;
+  created_at: Date;
 }
 
-export function createRoutineRepository(database: Database): RoutineRepository {
-  return {
-    async findActive(userId) {
-      const [rows] = await database.connection.execute<RowDataPacket[]>(
-        `SELECT r.id, r.level, r.start_date, r.end_date, r.created_at,
-                e.id as ex_id, e.day_number, e.name, e.sets, e.reps, e.duration_seconds
-         FROM routines r
-         LEFT JOIN routine_exercises e ON e.routine_id = r.id
-         WHERE r.user_id = ? AND r.end_date >= CURDATE()
-         ORDER BY r.created_at DESC, e.day_number`,
-        [userId]
-      );
-      if (!rows.length || !rows[0].id) return null;
-      const r = rows[0];
-      return {
-        id: String(r.id),
-        level: r.level,
-        startDate: r.start_date,
-        endDate: r.end_date,
-        createdAt: r.created_at,
-        exercises: rows.filter((x) => x.ex_id).map((x) => ({
-          id: String(x.ex_id),
-          dayNumber: x.day_number,
-          name: x.name,
-          sets: x.sets,
-          reps: x.reps,
-          durationSeconds: x.duration_seconds,
-        })),
-      };
-    },
+interface ExerciseRow extends RowDataPacket {
+  id: number;
+  day_number: number;
+  name: string;
+  sets: number | null;
+  reps: number | null;
+  duration_seconds: number | null;
+}
 
-    async create(userId, level, startDate, endDate, exercises) {
-      const [result] = await database.connection.execute<ResultSetHeader>(
-        `INSERT INTO routines (user_id, level, start_date, end_date) VALUES (?, ?, ?, ?)`,
-        [userId, level, startDate, endDate]
-      );
-      const routineId = result.insertId;
-      for (const ex of exercises) {
-        await database.connection.execute(
-          `INSERT INTO routine_exercises (routine_id, day_number, name, sets, reps, duration_seconds) VALUES (?, ?, ?, ?, ?, ?)`,
-          [routineId, ex.dayNumber, ex.name, ex.sets, ex.reps, ex.durationSeconds]
-        );
-      }
-      return this.findActive(userId) as Promise<Routine>;
-    },
+const COLUMNS = "id, level, start_date, end_date, created_at";
+
+// Exercises are read by routine id, so an older routine that overlaps never mixes in.
+async function withExercises(connection: Queryable, row: RoutineRow): Promise<Routine> {
+  const [exercises] = await connection.execute<ExerciseRow[]>(
+    "select id, day_number, name, sets, reps, duration_seconds from routine_exercises where routine_id = ? order by day_number, id",
+    [row.id],
+  );
+  return {
+    id: String(row.id),
+    level: row.level,
+    startDate: row.start_date,
+    endDate: row.end_date,
+    createdAt: row.created_at.toISOString(),
+    exercises: exercises.map((exercise) => ({
+      id: String(exercise.id),
+      dayNumber: exercise.day_number,
+      name: exercise.name,
+      sets: exercise.sets,
+      reps: exercise.reps,
+      durationSeconds: exercise.duration_seconds,
+    })),
   };
+}
+
+// The newest routine whose week has not ended yet.
+export async function findCurrentRoutine(connection: Queryable, userId: number, today: string): Promise<Routine | null> {
+  const [rows] = await connection.execute<RoutineRow[]>(
+    `select ${COLUMNS} from routines where user_id = ? and end_date >= ? order by created_at desc, id desc limit 1`,
+    [userId, today],
+  );
+  return rows[0] ? withExercises(connection, rows[0]) : null;
+}
+
+export async function findRoutine(connection: Queryable, userId: number, routineId: number): Promise<Routine | null> {
+  const [rows] = await connection.execute<RoutineRow[]>(`select ${COLUMNS} from routines where id = ? and user_id = ?`, [
+    routineId,
+    userId,
+  ]);
+  return rows[0] ? withExercises(connection, rows[0]) : null;
+}
+
+export async function insertRoutine(connection: Queryable, userId: number, draft: RoutineDraft): Promise<number> {
+  const [result] = await connection.execute<ResultSetHeader>(
+    "insert into routines (user_id, level, start_date, end_date) values (?, ?, ?, ?)",
+    [userId, draft.level, draft.startDate, draft.endDate],
+  );
+  for (const exercise of draft.exercises) {
+    await connection.execute(
+      "insert into routine_exercises (routine_id, day_number, name, sets, reps, duration_seconds) values (?, ?, ?, ?, ?, ?)",
+      [result.insertId, exercise.dayNumber, exercise.name, exercise.sets, exercise.reps, exercise.durationSeconds],
+    );
+  }
+  return result.insertId;
 }

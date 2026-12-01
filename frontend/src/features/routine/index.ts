@@ -1,2 +1,2 @@
 export { RoutinePage } from './components/RoutinePage'
-export type { Routine, RoutineDay, Exercise } from './types'
+export type { Exercise, Routine, RoutineDay, RoutineLevel } from './types'
