@@ -11,6 +11,7 @@ import { CaloriesCard } from './CaloriesCard'
 import { MealListCard } from './MealListCard'
 import { MovementCard } from './MovementCard'
 import { TodaySummaryCard } from './TodaySummaryCard'
+import { MealPlanHistory } from './MealPlanHistory'
 
 export function PlanPage() {
   const user = useRequiredUser()
@@ -27,6 +28,17 @@ export function PlanPage() {
         aside={<Pill>🔥 Día {dayNumberSince(user.createdAt)}</Pill>}
       />
       <ProfessionalSupportBanner userId={user.id} />
+      <div>
+        <button
+          type="button"
+          onClick={() => void plan.generateNewPlan()}
+          disabled={plan.isGenerating}
+        >
+          {plan.isGenerating ? 'Generando plan...' : 'Generar nuevo plan'}
+        </button>
+      </div>
+
+      <MealPlanHistory plans={plan.history} />
       <div className="grid">
         <CaloriesCard summary={plan.summary} />
         <TodaySummaryCard summary={plan.summary} pantryCount={pantryItems.length} />

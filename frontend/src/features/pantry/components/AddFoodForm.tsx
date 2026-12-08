@@ -1,9 +1,14 @@
 import { useState } from 'react'
 import { Button, InputField, SelectField } from '@/shared/ui'
-import { DEFAULT_PANTRY_CATEGORY, PANTRY_CATEGORIES } from '../constants'
-import type { PantryItemDraft } from '../types'
+import {
+  DEFAULT_PANTRY_CATEGORY,
+  PANTRY_CATEGORIES,
+  PANTRY_UNITS,
+} from '../constants'
+import type { PantryCategory, PantryItemDraft, PantryUnit } from '../types'
 
-const EMPTY_DRAFT: PantryItemDraft = { name: '', quantity: '', category: DEFAULT_PANTRY_CATEGORY, expiryDate: '' }
+const EMPTY_DRAFT: PantryItemDraft = {name: '', quantity: '', unit: 'unit', category: DEFAULT_PANTRY_CATEGORY, expiryDate: '',
+}
 
 interface AddFoodFormProps {
   onSave: (draft: PantryItemDraft) => void
@@ -36,18 +41,27 @@ export function AddFoodForm({ onSave, onCancel }: AddFoodFormProps) {
           value={draft.quantity}
           onValueChange={(value) => setField('quantity', value)}
         />
+
+        <SelectField
+          id="foodUnit"
+          label="Unidad de medida"
+          value={draft.unit}
+          options={PANTRY_UNITS}
+          onValueChange={(value) => setField('unit', value as PantryUnit)}
+        />
+
         <SelectField
           id="foodCat"
           label="Categoría"
-          value={draft.category}
+          value={draft.category ?? DEFAULT_PANTRY_CATEGORY}
           options={PANTRY_CATEGORIES}
-          onValueChange={(value) => setField('category', value)}
+          onValueChange={(value) => setField('category', value as PantryCategory)}
         />
         <InputField
           id="foodExpiry"
           label="Vencimiento (opcional)"
           type="date"
-          value={draft.expiryDate}
+          value={draft.expiryDate ?? ''}
           onValueChange={(value) => setField('expiryDate', value)}
         />
       </div>

@@ -7,7 +7,7 @@ import { usePantry } from './usePantry'
 
 // Screen state for the pantry: search, filter, add-form visibility and toasts around persistence.
 export function usePantryPage(userId: string) {
-  const { items, addItem, removeItem } = usePantry(userId)
+  const { items, addItem, removeItem, updateItem } = usePantry(userId)
   const showToast = useToast()
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<PantryFilter>('all')
@@ -26,6 +26,17 @@ export function usePantryPage(userId: string) {
     showToast(PANTRY_MESSAGES.removed)
   }
 
+  const editItem = (item: PantryItem, quantity: string): void => {
+  if (!quantity.trim()) {
+    return showToast(PANTRY_MESSAGES.missingFields)
+  }
+
+  updateItem({
+    ...item,
+    quantity: quantity.trim(),
+    updatedAt: new Date().toISOString(),
+  })
+}
   return {
     totalCount: items.length,
     visibleItems: filterPantryItems(items, filter, search),
@@ -38,5 +49,6 @@ export function usePantryPage(userId: string) {
     closeForm: () => setFormOpen(false),
     saveItem,
     deleteItem,
+    editItem,
   }
 }

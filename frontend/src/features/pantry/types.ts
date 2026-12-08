@@ -1,6 +1,15 @@
 import type { TagTone } from '@/shared/ui'
 
-export type PantryCategory = 'produce' | 'proteins' | 'grains' | 'dairy' | 'other'
+export type PantryCategory =
+  | 'fruits'
+  | 'vegetables'
+  | 'proteins'
+  | 'grains'
+  | 'dairy'
+  | 'fats'
+  | 'other'
+
+export type PantryUnit = 'g' | 'kg' | 'ml' | 'l' | 'unit'
 
 export type PantryFilter = PantryCategory | 'all'
 
@@ -8,6 +17,7 @@ export interface PantryItem {
   id: string
   name: string
   quantity: string
+  unit: PantryUnit
   category: PantryCategory
   icon: string
   expiryDate: string | null
@@ -17,8 +27,9 @@ export interface PantryItem {
 export interface PantryItemDraft {
   name: string
   quantity: string
-  category: PantryCategory
-  expiryDate: string
+  unit: PantryUnit
+  category?: PantryCategory
+  expiryDate?: string
 }
 
 export interface PantryCategoryOption {

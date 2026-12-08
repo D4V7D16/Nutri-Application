@@ -32,7 +32,7 @@ export function PantryPage() {
         {pantry.isFormOpen && <AddFoodForm onSave={pantry.saveItem} onCancel={pantry.closeForm} />}
         <div className="foodlist">
           {pantry.visibleItems.map((item) => (
-            <PantryItemRow key={item.id} item={item} today={today} onDelete={pantry.deleteItem} />
+            <PantryItemRow key={item.id} item={item} today={today} onDelete={pantry.deleteItem} onEdit={pantry.editItem} />
           ))}
         </div>
         {pantry.visibleItems.length === 0 && <EmptyState>No encontramos alimentos con ese filtro.</EmptyState>}

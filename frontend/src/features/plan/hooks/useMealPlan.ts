@@ -1,5 +1,11 @@
+
 import { useEffect, useState } from 'react'
-import { loadOrCreateMealPlan, mealPlanRepository } from '../services/mealPlanService'
+import {
+  getMealPlanHistory,
+  generateNewMealPlan,
+  loadOrCreateMealPlan,
+  mealPlanRepository,
+} from '../services/mealPlanService'
 import type { MealPlan, MealPlanStatus } from '../types'
 
 interface MealPlanState {
@@ -9,24 +15,66 @@ interface MealPlanState {
 
 function readInitialState(userId: string): MealPlanState {
   const stored = mealPlanRepository(userId).read()
-  return stored ? { plan: stored, status: 'ready' } : { plan: null, status: 'loading' }
+
+  return stored
+    ? { plan: stored, status: 'ready' }
+    : { plan: null, status: 'loading' }
 }
 
-// Starts from the stored plan to avoid a loading flash, and generates one when none exists.
-export function useMealPlan(userId: string): MealPlanState {
-  const [state, setState] = useState<MealPlanState>(() => readInitialState(userId))
-  const needsGeneration = state.plan === null
+export function useMealPlan(userId: string) {
+  const [state, setState] = useState<MealPlanState>(
+    () => readInitialState(userId),
+  )
+
+  const [history, setHistory] = useState<MealPlan[]>(
+    () => getMealPlanHistory(userId),
+  )
+
+  const [isGenerating, setIsGenerating] = useState(false)
 
   useEffect(() => {
-    if (!needsGeneration) return
     let isActive = true
+
+    setState(readInitialState(userId))
+    setHistory(getMealPlanHistory(userId))
+
     loadOrCreateMealPlan(userId)
-      .then((plan) => isActive && setState({ plan, status: 'ready' }))
-      .catch(() => isActive && setState({ plan: null, status: 'error' }))
+      .then((plan) => {
+        if (isActive) {
+          setState({ plan, status: 'ready' })
+          setHistory(getMealPlanHistory(userId))
+        }
+      })
+      .catch(() => {
+        if (isActive) {
+          setState({ plan: null, status: 'error' })
+        }
+      })
+
     return () => {
       isActive = false
     }
-  }, [userId, needsGeneration])
+  }, [userId])
 
-  return state
+  const generateNewPlan = async (): Promise<MealPlan> => {
+    setIsGenerating(true)
+
+    try {
+      const plan = await generateNewMealPlan(userId)
+
+      setState({ plan, status: 'ready' })
+      setHistory(getMealPlanHistory(userId))
+
+      return plan
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  return {
+    ...state,
+    history,
+    isGenerating,
+    generateNewPlan,
+  }
 }

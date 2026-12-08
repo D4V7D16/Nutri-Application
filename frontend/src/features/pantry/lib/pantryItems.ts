@@ -11,13 +11,17 @@ export function isPantryDraftValid(draft: PantryItemDraft): boolean {
   return draft.name.trim() !== '' && draft.quantity.trim() !== ''
 }
 
+
 export function createPantryItem(draft: PantryItemDraft): PantryItem {
+  const category = draft.category ?? 'other'
+
   return {
     id: createId(),
     name: draft.name.trim(),
     quantity: draft.quantity.trim(),
-    category: draft.category,
-    icon: getCategoryOption(draft.category).icon,
+    unit: draft.unit,
+    category,
+    icon: getCategoryOption(category).icon,
     expiryDate: draft.expiryDate || null,
     updatedAt: new Date().toISOString(),
   }
@@ -28,7 +32,7 @@ export function filterPantryItems(items: readonly PantryItem[], filter: PantryFi
   const query = search.toLowerCase()
   return items.filter((item) => {
     const matchesFilter = filter === 'all' || item.category === filter
-    const haystack = `${item.name} ${getCategoryOption(item.category).label} ${item.quantity}`.toLowerCase()
+    const haystack = `${item.name} ${getCategoryOption(item.category).label} ${item.quantity} ${item.unit}`.toLowerCase()
     return matchesFilter && haystack.includes(query)
   })
 }
