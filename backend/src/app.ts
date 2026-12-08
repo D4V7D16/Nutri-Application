@@ -5,6 +5,8 @@ import { createGoalsRouter } from "./features/goals/routes.ts";
 import { createGoalsService } from "./features/goals/service.ts";
 import { createMeasurementsRouter } from "./features/measurements/routes.ts";
 import { createMeasurementsService } from "./features/measurements/service.ts";
+import { createRoutineRouter } from "./features/routine/routes.ts";
+import { createRoutineService } from "./features/routine/service.ts";
 import { createSetupRouter } from "./features/setup/routes.ts";
 import { createSetupService } from "./features/setup/service.ts";
 import { createWarningsRouter } from "./features/warnings/routes.ts";
@@ -37,6 +39,7 @@ export function createApp({ database, jwtSecret, today }: AppDependencies): Expr
   app.use("/api/goals", authenticate, createGoalsRouter(createGoalsService(database, today)));
   app.use("/api/setup-status", authenticate, createSetupRouter(createSetupService(database)));
   app.use("/api/warnings", authenticate, createWarningsRouter(createWarningsService(database)));
+  app.use("/api/routine", authenticate, createRoutineRouter(createRoutineService(database, today)));
 
   app.use(handleUnknownRoute);
   app.use(handleErrors);

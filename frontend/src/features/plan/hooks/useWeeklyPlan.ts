@@ -3,10 +3,9 @@ import type { User } from '@/features/auth'
 import { useRepositoryValue } from '@/shared/storage'
 import { WEEKLY_PLAN_MESSAGES } from '../constants'
 import { findSelectedPlan, groupPlanByDay, mergePlanHistory, sortPlansNewestFirst } from '../lib/planHistory'
-import { findMissingPrerequisites } from '../lib/planPrerequisites'
 import {
   generateNewMealPlan,
-  getPlanPrerequisiteFacts,
+  getMissingPlanPrerequisites,
   mealPlanHistoryRepository,
   mealPlanRepository,
 } from '../services/mealPlanService'
@@ -17,10 +16,6 @@ interface Feedback {
 }
 
 const EMPTY_FEEDBACK: Feedback = { error: '', notice: '' }
-
-function hasCompleteProfile(user: User): boolean {
-  return user.name.trim() !== '' && user.email.trim() !== ''
-}
 
 // Weekly plan state: current plan, read-only history, selection and on-demand generation behind the prerequisites.
 export function useWeeklyPlan(user: User) {
@@ -47,7 +42,7 @@ export function useWeeklyPlan(user: User) {
   }
 
   const generatePlan = async () => {
-    const missing = findMissingPrerequisites(getPlanPrerequisiteFacts(user.id, hasCompleteProfile(user)))
+    const missing = getMissingPlanPrerequisites(user)
     if (missing.length > 0) return setFeedback({ error: missing.join(' '), notice: '' })
     await runGeneration()
   }

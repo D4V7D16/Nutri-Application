@@ -1,3 +1,8 @@
+import type { GoalType, HealthConditionType } from '@/features/diagnosis'
+import type { ActivityLevel } from '@/features/measurements'
+
+export type RoutineLevel = 'beginner' | 'intermediate' | 'advanced'
+
 export type ExerciseKind = 'reps' | 'duration'
 
 export interface Exercise {
@@ -6,9 +11,11 @@ export interface Exercise {
   kind: ExerciseKind
   sets?: number
   reps?: number
-  durationMin?: number
+  durationSeconds?: number
   icon: string
 }
+
+export type ExerciseTemplate = Omit<Exercise, 'id'> & { dayNumber: number }
 
 export interface RoutineDay {
   dayNumber: number
@@ -19,6 +26,7 @@ export interface RoutineDay {
 export interface Routine {
   id: string
   userId: string
+  level: RoutineLevel
   startDate: string
   endDate: string
   createdAt: string
@@ -28,9 +36,9 @@ export interface Routine {
 export interface RoutineInput {
   userId: string
   startDate: string
-  activityLevel: string
-  goalType: string | null
-  healthConditions: string[]
+  activityLevel: ActivityLevel
+  goalType: GoalType
+  conditionTypes: HealthConditionType[]
 }
 
 export type GenerateRoutine = (input: RoutineInput) => Promise<Routine>

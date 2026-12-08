@@ -11,3 +11,8 @@ export function createClock(timeZone: string, now: () => Date = () => new Date()
 export function daysBetween(fromIsoDate: string, toIsoDate: string): number {
   return Math.round((Date.parse(toIsoDate) - Date.parse(fromIsoDate)) / MS_PER_DAY);
 }
+
+// Calendar arithmetic in UTC so the result never shifts with the server time zone.
+export function addDays(isoDate: string, days: number): string {
+  return new Date(Date.parse(isoDate) + days * MS_PER_DAY).toISOString().slice(0, 10);
+}
