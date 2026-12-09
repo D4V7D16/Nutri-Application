@@ -15,6 +15,18 @@ const MIGRATIONS: readonly Migration[] = [
     version: 4,
     dropUserScopedEntities: [LEGACY_STORAGE_ENTITIES.healthSetup, LEGACY_STORAGE_ENTITIES.warnings, STORAGE_ENTITIES.routines],
   },
+  {
+    version: 5,
+    dropUserScopedEntities: [
+      LEGACY_STORAGE_ENTITIES.pantryItems,
+      LEGACY_STORAGE_ENTITIES.mealPlans,
+      LEGACY_STORAGE_ENTITIES.mealPlanHistory,
+      LEGACY_STORAGE_ENTITIES.healthConditions,
+      LEGACY_STORAGE_ENTITIES.goals,
+      LEGACY_STORAGE_ENTITIES.measurements,
+      STORAGE_ENTITIES.dailyLogs,
+    ],
+  },
 ]
 
 export const CURRENT_SCHEMA_VERSION = Math.max(LEGACY_SCHEMA_VERSION, ...MIGRATIONS.map((migration) => migration.version))

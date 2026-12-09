@@ -1,5 +1,4 @@
-
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { clearAppStorage } from '@/shared/storage'
 import {
   authenticate,
@@ -10,13 +9,7 @@ import {
   startSession,
   updateUser,
 } from '../services/authService'
-import type {
-  AuthContextValue,
-  AuthResult,
-  Credentials,
-  User,
-  UserProfileUpdate,
-} from '../types'
+import type { AuthContextValue, AuthResult, Credentials, User, UserProfileUpdate } from '../types'
 import { AuthContext } from './AuthContext'
 
 interface AuthProviderProps {
@@ -24,48 +17,28 @@ interface AuthProviderProps {
   onDemoUserCreated?: (userId: string) => Promise<void>
 }
 
-export function AuthProvider({
-  children,
-  onDemoUserCreated,
-}: AuthProviderProps) {
-  const [user, setUser] = useState<User | null>(() => readSessionUser())
+// Owns the session state; demo seeding is injected so auth stays unaware of other features.
+export function AuthProvider({ children, onDemoUserCreated }: AuthProviderProps) {
+  const [user, setUser] = useState<User | null>(readSessionUser)
 
   const signIn = (result: AuthResult): AuthResult => {
     if (result.ok) {
       startSession(result.user.id)
       setUser(result.user)
     }
-
     return result
   }
 
-  const loginDemo = useCallback(async () => {
+  const loginDemo = async () => {
     const { user: demoUser, created } = await ensureDemoUser()
-
-    if (created) {
-      await onDemoUserCreated?.(demoUser.id)
-    }
-
+    if (created) await onDemoUserCreated?.(demoUser.id)
     signIn({ ok: true, user: demoUser })
-  }, [onDemoUserCreated])
+  }
 
-  useEffect(() => {
-    void loginDemo()
-  }, [loginDemo])
-
-  const updateProfile = (
-    update: UserProfileUpdate,
-  ): AuthResult => {
-    if (!user) {
-      throw new Error('updateProfile requires an active session')
-    }
-
+  const updateProfile = (update: UserProfileUpdate): AuthResult => {
+    if (!user) throw new Error('updateProfile requires an active session')
     const result = updateUser(user.id, update)
-
-    if (result.ok) {
-      setUser(result.user)
-    }
-
+    if (result.ok) setUser(result.user)
     return result
   }
 
@@ -81,19 +54,13 @@ export function AuthProvider({
 
   const value: AuthContextValue = {
     user,
-    login: async (credentials: Credentials) =>
-      signIn(await authenticate(credentials)),
-    signup: async (credentials: Credentials) =>
-      signIn(await registerUser(credentials)),
+    login: async (credentials: Credentials) => signIn(await authenticate(credentials)),
+    signup: async (credentials: Credentials) => signIn(await registerUser(credentials)),
     loginDemo,
     logout,
     updateProfile,
     resetAllData,
   }
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  )
+  return <AuthContext value={value}>{children}</AuthContext>
 }

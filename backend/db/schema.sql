@@ -84,6 +84,9 @@ CREATE TABLE meal_plans (
     user_id int not null,
     start_date date not null,
     end_date date not null,
+    generation_mode enum('ai', 'fallback') not null default 'fallback',
+    ai_model varchar(100) null,
+    daily_kcal_target smallint not null,
     created_at timestamp not null default current_timestamp,
     foreign key (user_id) references users(id) on delete cascade
 );

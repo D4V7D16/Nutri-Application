@@ -6,4 +6,6 @@ export const QUERY_KEYS = {
   setupStatus: 'setup-status',
   warnings: 'warnings',
   routine: 'routine',
+  pantry: 'pantry',
+  mealPlans: 'meal-plans',
 } as const

@@ -3,8 +3,12 @@ import { createConditionsRouter } from "./features/conditions/routes.ts";
 import { createConditionsService } from "./features/conditions/service.ts";
 import { createGoalsRouter } from "./features/goals/routes.ts";
 import { createGoalsService } from "./features/goals/service.ts";
+import { createMealPlansRouter } from "./features/mealPlans/routes.ts";
+import { createMealPlansService } from "./features/mealPlans/service.ts";
 import { createMeasurementsRouter } from "./features/measurements/routes.ts";
 import { createMeasurementsService } from "./features/measurements/service.ts";
+import { createPantryRouter } from "./features/pantry/routes.ts";
+import { createPantryService } from "./features/pantry/service.ts";
 import { createRoutineRouter } from "./features/routine/routes.ts";
 import { createRoutineService } from "./features/routine/service.ts";
 import { createSetupRouter } from "./features/setup/routes.ts";
@@ -42,6 +46,8 @@ export function createApp({ database, jwtSecret, today, ai }: AppDependencies): 
   app.use("/api/setup-status", authenticate, createSetupRouter(createSetupService(database)));
   app.use("/api/warnings", authenticate, createWarningsRouter(createWarningsService(database)));
   app.use("/api/routine", authenticate, createRoutineRouter(createRoutineService(database, today, ai)));
+  app.use("/api/pantry", authenticate, createPantryRouter(createPantryService(database)));
+  app.use("/api/meal-plans", authenticate, createMealPlansRouter(createMealPlansService(database, today, ai)));
 
   app.use(handleUnknownRoute);
   app.use(handleErrors);

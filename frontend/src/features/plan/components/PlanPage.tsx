@@ -9,15 +9,13 @@ import { PageHeader, Pill } from '@/shared/ui'
 import { useDailyPlan } from '../hooks/useDailyPlan'
 import { CaloriesCard } from './CaloriesCard'
 import { MealListCard } from './MealListCard'
-import { MealPlanHistory } from './MealPlanHistory'
 import { MovementCard } from './MovementCard'
 import { TodaySummaryCard } from './TodaySummaryCard'
-import { WeeklyPlanSection } from './WeeklyPlanSection'
 
 export function PlanPage() {
   const user = useRequiredUser()
-  const plan = useDailyPlan(user.id)
-  const { items: pantryItems } = usePantry(user.id)
+  const daily = useDailyPlan(user.id)
+  const pantry = usePantry()
   const navigate = useNavigate()
 
   return (
@@ -28,24 +26,17 @@ export function PlanPage() {
         subtitle={formatLongDate(new Date())}
         aside={<Pill>🔥 Día {dayNumberSince(user.createdAt)}</Pill>}
       />
-      <ProfessionalSupportBanner userId={user.id} />
+      <ProfessionalSupportBanner />
       <div className="grid">
-        <CaloriesCard summary={plan.summary} />
-        <TodaySummaryCard summary={plan.summary} pantryCount={pantryItems.length} />
+        <CaloriesCard summary={daily.summary} />
+        <TodaySummaryCard summary={daily.summary} pantryCount={pantry.query.data ? pantry.items.length : null} />
         <MealListCard
-          status={plan.status}
-          meals={plan.meals}
-          summary={plan.summary}
-          onToggleMeal={plan.toggleMealDone}
+          daily={daily}
           onOpenPantry={() => void navigate(ROUTES.pantry)}
           onOpenProgress={() => void navigate(ROUTES.progress)}
         />
-        <MovementCard done={plan.activityDone} onToggle={plan.toggleActivityDone} />
+        <MovementCard done={daily.activityDone} onToggle={daily.toggleActivityDone} />
       </div>
-      <div className="weekly-plan-wrap">
-        <WeeklyPlanSection user={user} />
-      </div>
-      <MealPlanHistory plans={plan.history} />
     </section>
   )
 }

@@ -1,95 +1,60 @@
 import { useState } from 'react'
-import type { MealPlan, MealType } from '../types'
+import { APP_LOCALE } from '@/shared/config/app'
+import { Button, Card, CardHeader, EmptyState, ListRow } from '@/shared/ui'
+import { formatDateRange, groupPlanByDay } from '../lib/planDays'
+import type { MealPlan } from '../types'
+import { GenerationModeTag } from './GenerationMode'
+import { WeeklyDayCard } from './WeeklyDayCard'
 
-interface MealPlanHistoryProps {
-  plans: MealPlan[]
+function formatCreatedAt(timestamp: string): string {
+  return new Date(timestamp).toLocaleDateString(APP_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-const mealLabels: Record<MealType, string> = {
-  breakfast: 'Desayuno',
-  lunch: 'Almuerzo',
-  snack: 'Merienda',
-  dinner: 'Cena',
-}
-
-export function MealPlanHistory({ plans }: MealPlanHistoryProps) {
+// Previous plans in read-only mode; one at a time can be expanded to see its days.
+export function MealPlanHistory({ plans }: { plans: readonly MealPlan[] }) {
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null)
 
-  if (plans.length === 0) {
-    return (
-      <section>
-        <h2>Historial de planes</h2>
-        <p>Aún no tienes planes anteriores.</p>
-      </section>
-    )
-  }
-
   return (
-    <section>
-      <h2>Historial de planes</h2>
-      <p>Consulta tus planes semanales anteriores.</p>
-
-      {plans.map((plan) => {
-        const isSelected = selectedPlanId === plan.id
-
-        return (
-          <article key={plan.id}>
-            <h3>
-              Plan del {plan.startDate} al {plan.endDate}
-            </h3>
-
-            <p>
-              Generado: {new Date(plan.createdAt).toLocaleDateString()}
-            </p>
-
-            <p>{plan.items.length} comidas registradas</p>
-
-            <button
-              type="button"
-              onClick={() =>
-                setSelectedPlanId(isSelected ? null : plan.id)
-              }
-            >
-              {isSelected ? 'Ocultar plan' : 'Ver plan'}
-            </button>
-
-            {isSelected && (
-              <div>
-                {Array.from({ length: 7 }, (_, index) => {
-                  const dayNumber = index + 1
-                  const dayMeals = plan.items.filter(
-                    (item) => item.dayNumber === dayNumber
-                  )
-
-                  return (
-                    <div key={dayNumber}>
-                      <h4>Día {dayNumber}</h4>
-
-                      {dayMeals.length === 0 ? (
-                        <p>No hay comidas registradas.</p>
-                      ) : (
-                        dayMeals.map((meal) => (
-                          <div key={meal.id}>
-                            <p>
-                              <strong>
-                                {mealLabels[meal.mealType]}:
-                              </strong>{' '}
-                              {meal.description}
-                            </p>
-                            <p>
-                              Calorías estimadas: {meal.estimatedKcal} kcal
-                            </p>
-                          </div>
-                        ))
-                      )}
+    <Card wide>
+      <CardHeader title="Historial de planes" />
+      {plans.length === 0 ? (
+        <EmptyState>Aún no tienes planes anteriores.</EmptyState>
+      ) : (
+        <>
+          <p className="muted">Consulta tus planes semanales anteriores. Están en modo de solo lectura.</p>
+          <div className="foodlist">
+            {plans.map((plan) => {
+              const isSelected = selectedPlanId === plan.id
+              return (
+                <div key={plan.id}>
+                  <ListRow
+                    icon="🗓️"
+                    title={formatDateRange(plan.startDate, plan.endDate)}
+                    subtitle={`Generado el ${formatCreatedAt(plan.createdAt)} · ${plan.items.length} comidas · ${plan.dailyKcalTarget} kcal/día`}
+                    meta={<GenerationModeTag mode={plan.generationMode} />}
+                  >
+                    <Button
+                      variant="secondary"
+                      compact
+                      aria-expanded={isSelected}
+                      onClick={() => setSelectedPlanId(isSelected ? null : plan.id)}
+                    >
+                      {isSelected ? 'Ocultar plan' : 'Ver plan'}
+                    </Button>
+                  </ListRow>
+                  {isSelected && (
+                    <div className="weekly-days">
+                      {groupPlanByDay(plan).map((day) => (
+                        <WeeklyDayCard key={day.dayNumber} day={day} />
+                      ))}
                     </div>
-                  )
-                })}
-              </div>
-            )}
-          </article>
-        )
-      })}
-    </section>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </>
+      )}
+    </Card>
   )
 }

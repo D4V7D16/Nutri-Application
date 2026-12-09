@@ -1,21 +1,34 @@
 import { useStoredState } from '@/shared/storage'
 import { createEmptyDailyLog } from '../constants'
-import { toggleMealInLog } from '../lib/dailyPlan'
-import { dailyLogsRepository } from '../services/mealPlanService'
-import type { DailyLog } from '../types'
+import { toggleId } from '../lib/dailyPlan'
+import { dailyLogsRepository, mealCompletionsRepository } from '../services/mealPlanService'
 
-// Meal and activity completion for one calendar day, persisted per user.
-export function useDailyLog(userId: string, isoDate: string) {
+const NO_COMPLETIONS: readonly string[] = []
+
+// Completed meals of one plan, kept in this browser and keyed by plan id.
+export function useMealCompletions(userId: string, planId: string | null) {
+  const [completions, setCompletions] = useStoredState(mealCompletionsRepository(userId))
+  const completedIds = planId ? (completions[planId] ?? NO_COMPLETIONS) : NO_COMPLETIONS
+
+  const toggleMeal = (mealItemId: string) => {
+    if (!planId) return
+    setCompletions((current) => ({ ...current, [planId]: toggleId(current[planId] ?? [], mealItemId) }))
+  }
+
+  return { completedIds, toggleMeal }
+}
+
+// Daily movement completion for one calendar day, kept in this browser.
+export function useDailyActivity(userId: string, isoDate: string) {
   const [logs, setLogs] = useStoredState(dailyLogsRepository(userId))
   const log = logs[isoDate] ?? createEmptyDailyLog()
 
-  const updateLog = (update: (current: DailyLog) => DailyLog) => {
-    setLogs((current) => ({ ...current, [isoDate]: update(current[isoDate] ?? createEmptyDailyLog()) }))
+  const toggleActivity = () => {
+    setLogs((current) => {
+      const previous = current[isoDate] ?? createEmptyDailyLog()
+      return { ...current, [isoDate]: { ...previous, activityDone: !previous.activityDone } }
+    })
   }
 
-  return {
-    log,
-    toggleMeal: (mealItemId: string) => updateLog((current) => toggleMealInLog(current, mealItemId)),
-    toggleActivity: () => updateLog((current) => ({ ...current, activityDone: !current.activityDone })),
-  }
+  return { activityDone: log.activityDone, toggleActivity }
 }

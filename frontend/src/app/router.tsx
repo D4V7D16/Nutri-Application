@@ -2,7 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import { LoginPage, RedirectIfAuthenticated, RequireAuth } from '@/features/auth'
 import { DiagnosisPage } from '@/features/diagnosis'
 import { PantryPage } from '@/features/pantry'
-import { PlanPage } from '@/features/plan'
+import { PlanPage, WeeklyPlanPage } from '@/features/plan'
 import { ProfilePage } from '@/features/profile'
 import { ProgressPage } from '@/features/progress'
 import { RoutinePage } from '@/features/routine'
@@ -25,6 +25,7 @@ export const router = createBrowserRouter([
                 element: <AppShell />,
                 children: [
                 { path: ROUTES.plan, element: <PlanPage /> },
+                { path: ROUTES.weeklyPlan, element: <WeeklyPlanPage /> },
                 { path: ROUTES.pantry, element: <PantryPage /> },
                 { path: ROUTES.diagnosis, element: <DiagnosisPage /> },
                 { path: ROUTES.progress, element: <ProgressPage /> },

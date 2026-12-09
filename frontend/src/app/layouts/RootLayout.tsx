@@ -17,7 +17,7 @@ export function RootLayout() {
     <div className="app">
       <Topbar
         accountInitial={user?.name.charAt(0).toUpperCase()}
-        actions={user && <WarningsMenu key={user.id} userId={user.id} />}
+        actions={user && <WarningsMenu key={user.id} />}
         onAccountClick={handleLogout}
       />
       <Outlet />

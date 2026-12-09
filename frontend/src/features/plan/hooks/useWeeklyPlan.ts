@@ -1,63 +1,73 @@
-import { useState } from 'react'
-import type { User } from '@/features/auth'
-import { useRepositoryValue } from '@/shared/storage'
+import { useRef, useState } from 'react'
+import { getErrorMessage, QUERY_KEYS, setQueryData, type ApiErrorDetail } from '@/shared/api'
 import { WEEKLY_PLAN_MESSAGES } from '../constants'
-import { findSelectedPlan, groupPlanByDay, mergePlanHistory, sortPlansNewestFirst } from '../lib/planHistory'
-import {
-  generateNewMealPlan,
-  getMissingPlanPrerequisites,
-  mealPlanHistoryRepository,
-  mealPlanRepository,
-} from '../services/mealPlanService'
+import { getMissingPrerequisites } from '../lib/planDays'
+import { generateMealPlan } from '../services/mealPlanService'
+import type { MealPlan, MealPlans } from '../types'
+import { useMealPlans } from './useMealPlans'
 
-interface Feedback {
+interface GenerationFeedback {
   error: string
   notice: string
+  missing: ApiErrorDetail[]
 }
 
-const EMPTY_FEEDBACK: Feedback = { error: '', notice: '' }
+const NO_FEEDBACK: GenerationFeedback = { error: '', notice: '', missing: [] }
 
-// Weekly plan state: current plan, read-only history, selection and on-demand generation behind the prerequisites.
-export function useWeeklyPlan(user: User) {
-  const current = useRepositoryValue(mealPlanRepository(user.id))
-  const storedHistory = useRepositoryValue(mealPlanHistoryRepository(user.id))
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+function toFailureFeedback(error: unknown): GenerationFeedback {
+  const missing = getMissingPrerequisites(error)
+  return missing.length > 0 ? { ...NO_FEEDBACK, missing } : { ...NO_FEEDBACK, error: getErrorMessage(error) }
+}
+
+// The new plan becomes current and the replaced one moves to the read-only history, as the backend stores them.
+function promotePlan(plans: MealPlans | undefined, plan: MealPlan): MealPlans {
+  const previous = plans?.previous ?? []
+  const replaced = plans?.current
+  return { current: plan, previous: replaced && replaced.id !== plan.id ? [replaced, ...previous] : previous }
+}
+
+// Weekly plan from the API plus on-demand generation; replacing a current plan needs confirmation and the ref blocks double submits.
+export function useWeeklyPlan() {
+  const { query, current, previous } = useMealPlans()
   const [isGenerating, setGenerating] = useState(false)
-  const [feedback, setFeedback] = useState<Feedback>(EMPTY_FEEDBACK)
-  const history = sortPlansNewestFirst(mergePlanHistory(storedHistory, current))
-  const selected = findSelectedPlan(history, current, selectedId)
+  const [isConfirmingReplace, setConfirmingReplace] = useState(false)
+  const [feedback, setFeedback] = useState<GenerationFeedback>(NO_FEEDBACK)
+  const inFlight = useRef(false)
 
-  const runGeneration = async () => {
+  const generate = async () => {
+    if (inFlight.current) return
+    inFlight.current = true
     setGenerating(true)
-    setFeedback(EMPTY_FEEDBACK)
+    setFeedback(NO_FEEDBACK)
     try {
-      await generateNewMealPlan(user.id)
-      setSelectedId(null)
-      setFeedback({ error: '', notice: WEEKLY_PLAN_MESSAGES.generated })
-    } catch {
-      setFeedback({ error: WEEKLY_PLAN_MESSAGES.failed, notice: '' })
+      const plan = await generateMealPlan()
+      setQueryData<MealPlans>(QUERY_KEYS.mealPlans, (plans) => promotePlan(plans, plan))
+      setFeedback({ ...NO_FEEDBACK, notice: WEEKLY_PLAN_MESSAGES.generated })
+    } catch (error) {
+      setFeedback(toFailureFeedback(error))
     } finally {
+      inFlight.current = false
       setGenerating(false)
     }
   }
 
-  const generatePlan = async () => {
-    const missing = getMissingPlanPrerequisites(user)
-    if (missing.length > 0) return setFeedback({ error: missing.join(' '), notice: '' })
-    await runGeneration()
-  }
-
   return {
+    query,
     current,
-    history,
-    selected,
-    days: selected ? groupPlanByDay(selected) : [],
-    isSelectedCurrent: selected !== null && selected.id === current?.id,
+    previous,
     isGenerating,
+    isConfirmingReplace,
     feedback,
-    generatePlan,
-    selectPlan: setSelectedId,
-    showCurrentPlan: () => setSelectedId(null),
+    requestGeneration: () => {
+      if (inFlight.current) return
+      if (current) return setConfirmingReplace(true)
+      void generate()
+    },
+    confirmReplace: () => {
+      setConfirmingReplace(false)
+      void generate()
+    },
+    cancelReplace: () => setConfirmingReplace(false),
   }
 }
 

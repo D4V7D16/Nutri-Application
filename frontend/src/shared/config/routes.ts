@@ -2,6 +2,7 @@ export const ROUTES = {
   root: '/',
   login: '/login',
   plan: '/plan',
+  weeklyPlan: '/plan/semanal',
   pantry: '/despensa',
   diagnosis: '/diagnostico',
   progress: '/progreso',

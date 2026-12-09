@@ -1,13 +1,8 @@
-import type { ReactNode } from 'react'
 import { WARNINGS_COPY } from '../constants'
 import { useWarnings } from '../hooks/useWarnings'
 
-interface ProfessionalSupportBannerProps {
-  userId?: string
-}
-
-// Banner for the newest unread warning suggesting professional support; userId is kept only for existing callers.
-export const ProfessionalSupportBanner: (props: ProfessionalSupportBannerProps) => ReactNode = () => {
+// Banner for the newest unread warning suggesting professional support.
+export function ProfessionalSupportBanner() {
   const { professionalSupportWarning, isSaving, markAsRead } = useWarnings()
   if (!professionalSupportWarning) return null
 
