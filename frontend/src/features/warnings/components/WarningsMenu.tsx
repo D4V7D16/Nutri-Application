@@ -6,9 +6,9 @@ import { WarningsPanel } from './WarningsPanel'
 
 const MAX_BADGE_COUNT = 9
 
-// Topbar bell with unread badge; the panel closes on outside click or Escape and returns focus to the bell.
-export function WarningsMenu({ userId }: { userId: string }) {
-  const { warnings, unreadCount, markAsRead, markAllAsRead } = useWarnings(userId)
+// Topbar bell with unread badge; warnings belong to the user of the API token.
+export function WarningsMenu() {
+  const { query, warnings, unreadCount, isSaving, markAsRead, markAllAsRead } = useWarnings()
   const [isOpen, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -49,8 +49,10 @@ export function WarningsMenu({ userId }: { userId: string }) {
       {isOpen && (
         <WarningsPanel
           ref={panelRef}
+          query={query}
           warnings={warnings}
           unreadCount={unreadCount}
+          isSaving={isSaving}
           onMarkRead={markAsRead}
           onMarkAllRead={markAllAsRead}
         />

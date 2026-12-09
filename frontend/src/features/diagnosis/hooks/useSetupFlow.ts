@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import { findFirstIncompleteTab } from '../lib/setupStatus'
-import type { SetupMode, SetupTab } from '../types'
-import { useSetupStatus } from './useSetupStatus'
+import type { SetupMode, SetupStatus, SetupTab } from '../types'
 
 // First run walks through the incomplete tabs and ends on a success state; afterwards tabs are free to edit.
-export function useSetupFlow() {
-  const status = useSetupStatus()
+export function useSetupFlow(status: SetupStatus) {
   const [mode, setMode] = useState<SetupMode>(() => (status.isComplete ? 'editing' : 'first-run'))
   const [activeTab, setActiveTab] = useState<SetupTab>(() => findFirstIncompleteTab(status) ?? 'conditions')
   const [showSuccess, setShowSuccess] = useState(false)

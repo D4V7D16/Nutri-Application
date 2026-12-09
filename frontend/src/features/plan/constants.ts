@@ -1,12 +1,10 @@
-import type { DailyLog, MealTemplate, MealType } from './types'
+import type { DailyLog, MealType } from './types'
 
-export const DAILY_KCAL_TARGET = 1800
+export const DEFAULT_DAILY_KCAL_TARGET = 1800
 
 export const DAILY_MOVEMENT_MINUTES = 30
 
-export const MEAL_PLAN_LENGTH_DAYS = 7
-
-export const DEMO_COMPLETED_MEALS = 2
+export const DEFAULT_MEAL_PLAN_LENGTH_DAYS = 7
 
 export const MEAL_TYPE_LABELS: Record<MealType, string> = {
   breakfast: 'DESAYUNO',
@@ -15,15 +13,17 @@ export const MEAL_TYPE_LABELS: Record<MealType, string> = {
   dinner: 'CENA',
 }
 
-export const MOCK_MEAL_TEMPLATES: readonly MealTemplate[] = [
-  { mealType: 'breakfast', icon: '🥣', description: 'Avena con leche y fruta', estimatedKcal: 400 },
-  { mealType: 'lunch', icon: '🍗', description: 'Pollo a la plancha con arroz', estimatedKcal: 650 },
-  { mealType: 'snack', icon: '🥛', description: 'Yogur con nueces', estimatedKcal: 200 },
-  { mealType: 'dinner', icon: '🥗', description: 'Ensalada fresca con atún', estimatedKcal: 400 },
-]
+export const MEAL_TYPE_ICONS: Record<MealType, string> = {
+  breakfast: '🥣',
+  lunch: '🍲',
+  snack: '🍎',
+  dinner: '🥗',
+}
+
+export const MEAL_DISPLAY_ORDER: readonly MealType[] = ['breakfast', 'lunch', 'snack', 'dinner']
 
 export function createEmptyDailyLog(): DailyLog {
-  return { completedMealItemIds: [], activityDone: false }
+  return { activityDone: false }
 }
 
 export const PLAN_MESSAGES = {
@@ -31,6 +31,20 @@ export const PLAN_MESSAGES = {
   mealPending: 'Comida marcada como pendiente',
   activityDone: '¡Buen trabajo! Actividad registrada',
   activityPending: 'Actividad pendiente',
-  generating: 'Estamos preparando tu plan…',
-  generationFailed: 'No pudimos generar tu plan. Intenta de nuevo más tarde.',
+  loading: 'Cargando tu plan…',
+  noPlan: 'Aún no tienes un plan de alimentación. Genéralo en tu plan semanal.',
+  noMealsToday: 'Tu plan semanal no incluye comidas para hoy. Genera un plan nuevo en tu plan semanal.',
+} as const
+
+export const WEEKLY_PLAN_MESSAGES = {
+  loading: 'Cargando tu plan semanal…',
+  empty: 'Aún no tienes un plan para esta semana. Lo generamos con tu última medición, tu objetivo activo, tus condiciones de salud y tu despensa.',
+  generating: 'Estamos generando tu plan con IA…',
+  generatingHint: 'Puede tardar hasta un minuto. No cierres esta página.',
+  generated: 'Tu nuevo plan semanal está listo.',
+  generatedWithAi: 'Generado con IA',
+  fallback: 'El servicio de IA no estaba disponible, así que generamos un plan base con tus datos.',
+  prerequisitesTitle: 'Completa estos datos para generar tu plan',
+  replaceTitle: '¿Quieres reemplazar tu plan actual?',
+  replaceDescription: 'Tu plan vigente pasará al historial en modo de solo lectura y se generará uno nuevo.',
 } as const

@@ -5,11 +5,12 @@ import type { HealthCondition } from '../../types'
 
 interface ConditionCardProps {
   condition: HealthCondition
+  disabled: boolean
   onEdit: (condition: HealthCondition) => void
   onDelete: (condition: HealthCondition) => void
 }
 
-export function ConditionCard({ condition, onEdit, onDelete }: ConditionCardProps) {
+export function ConditionCard({ condition, disabled, onEdit, onDelete }: ConditionCardProps) {
   const typeOption = getConditionTypeOption(condition.type)
   const severityLabel = SEVERITY_OPTIONS.find((option) => option.value === condition.severity)?.label
 
@@ -22,10 +23,10 @@ export function ConditionCard({ condition, onEdit, onDelete }: ConditionCardProp
 
   return (
     <ListRow icon={typeOption.icon} title={condition.description} subtitle={describeCondition(condition)} meta={tags}>
-      <Button variant="secondary" compact aria-label={`Editar ${condition.description}`} onClick={() => onEdit(condition)}>
+      <Button variant="secondary" compact disabled={disabled} aria-label={`Editar ${condition.description}`} onClick={() => onEdit(condition)}>
         ✎
       </Button>
-      <Button variant="secondary" compact aria-label={`Eliminar ${condition.description}`} onClick={() => onDelete(condition)}>
+      <Button variant="secondary" compact disabled={disabled} aria-label={`Eliminar ${condition.description}`} onClick={() => onDelete(condition)}>
         ×
       </Button>
     </ListRow>

@@ -1,91 +1,66 @@
-
-import type { User } from '@/features/auth'
-import {
-  Button,
-  Card,
-  CardHeader,
-  InputField,
-  SelectField,
-} from '@/shared/ui'
-import { ROLE_OPTIONS } from '../constants'
+import { calculateAge, PERSONAL_DATA_INCOMPLETE_MESSAGE, SEX_OPTIONS, usePendingPersonalData } from '@/features/auth'
+import { FieldError } from '@/shared/api'
+import { todayIsoDate } from '@/shared/lib/date'
+import { Button, Card, CardHeader, InputField, SelectField } from '@/shared/ui'
 import { useProfileForm } from '../hooks/useProfileForm'
+import { isPersonalDataIncomplete } from '../lib/profileForm'
+import type { Profile } from '../types'
 import './UserDataCard.css'
 
-export function UserDataCard({ user }: { user: User }) {
-  const {
-    form,
-    setField,
-    save,
-    errors,
-    showErrors,
-    isDirty,
-    cancelChanges,
-  } = useProfileForm(user)
+// The signup draft is only used while the saved profile is still incomplete, so it never overrides completed data.
+export function UserDataCard({ profile }: { profile: Profile }) {
+  const isIncomplete = isPersonalDataIncomplete(profile)
+  const signupDraft = usePendingPersonalData()
+  const pending = isIncomplete ? signupDraft : null
+  const { form, fieldErrors, isSaving, isDirty, setField, cancelChanges, save } = useProfileForm(profile, pending)
+  const age = calculateAge(form.birthDate)
 
   return (
     <Card>
-      <CardHeader title="◎ Datos de usuario" />
-
-      <InputField
-        id="profileName"
-        label="Nombre"
-        value={form.name}
-        onValueChange={(value) =>
-          setField('name', value)
-        }
-      />
-
-      {showErrors && errors.name && (
-        <p className="profile-field-error" role="alert">
-          {errors.name}
+      <CardHeader title="◎ Datos personales · HU-05" />
+      {isIncomplete && (
+        <p className="form-error" role="alert">
+          {PERSONAL_DATA_INCOMPLETE_MESSAGE} {pending?.message}
         </p>
       )}
+
+      <InputField id="profileName" label="Nombre" autoComplete="name" value={form.name} onValueChange={(value) => setField('name', value)} />
+      <FieldError message={fieldErrors.name} />
 
       <InputField
         id="profileEmail"
         label="Correo electrónico"
         type="email"
-        value={form.email}
-        onValueChange={(value) =>
-          setField('email', value)
-        }
+        hint="No se puede modificar"
+        value={profile.email}
+        readOnly
+        onValueChange={() => undefined}
       />
 
-      {showErrors && errors.email && (
-        <p className="profile-field-error" role="alert">
-          {errors.email}
-        </p>
-      )}
-
-      <SelectField
-        id="profileRole"
-        label="Tipo de usuario"
-        value={form.role}
-        options={ROLE_OPTIONS}
-        onValueChange={(value) =>
-          setField('role', value)
-        }
+      <InputField
+        id="profileBirthDate"
+        label="Fecha de nacimiento"
+        type="date"
+        hint={age === null ? undefined : `${age} años`}
+        max={todayIsoDate()}
+        value={form.birthDate}
+        onValueChange={(value) => setField('birthDate', value)}
       />
+      <FieldError message={fieldErrors.birthDate} />
+
+      <SelectField id="profileSex" label="Sexo" value={form.sex} options={SEX_OPTIONS} onValueChange={(value) => setField('sex', value)} />
+      <FieldError message={fieldErrors.sex} />
 
       <p className="profile-change-status" role="status">
-        {isDirty
-          ? '○ Tienes cambios pendientes por guardar'
-          : '✓ La información está actualizada'}
+        {isDirty ? '○ Tienes cambios pendientes por guardar' : '✓ La información está actualizada'}
       </p>
 
       <div className="profile-actions">
-        <Button
-          onClick={save}
-          disabled={!isDirty}
-        >
-          Guardar cambios
+        <Button onClick={save} disabled={!isDirty || isSaving}>
+          {isSaving ? 'Guardando…' : 'Guardar cambios'}
         </Button>
-
         {isDirty && (
-          <Button
-            variant="secondary"
-            onClick={cancelChanges}
-          >
+          <Button variant="secondary" onClick={cancelChanges} disabled={isSaving}>
             Cancelar edición
           </Button>
         )}

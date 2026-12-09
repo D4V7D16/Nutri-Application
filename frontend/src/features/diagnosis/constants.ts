@@ -1,7 +1,9 @@
 import type { BmiCategory } from '@/shared/lib/bmi'
 import type { SelectOption, TagTone } from '@/shared/ui'
 import type {
+  ConditionField,
   ConditionFormError,
+  GoalField,
   GoalFormError,
   GoalOption,
   GoalStatus,
@@ -9,6 +11,7 @@ import type {
   HealthConditionType,
   HealthConditionTypeOption,
   MeasurementFormError,
+  MeasurementFormField,
   ProfessionalConfirmation,
   SetupTab,
   Severity,
@@ -104,6 +107,19 @@ export const TREATMENT_OPTIONS: readonly SelectOption<YesNo | ''>[] = [
   { value: 'no', label: 'No' },
 ]
 
+export const CONDITION_FIELDS: readonly ConditionField[] = [
+  'type',
+  'description',
+  'severity',
+  'diagnosedByProfessional',
+  'underTreatment',
+  'notes',
+]
+
+export const MEASUREMENT_FORM_FIELDS: readonly MeasurementFormField[] = ['weightKg', 'heightCm', 'activityLevel']
+
+export const GOAL_FIELDS: readonly GoalField[] = ['type', 'targetWeightKg', 'targetDate', 'previousOutcome']
+
 export const CONDITION_LIMITS = { description: 255, notes: 300 } as const
 
 export const EMPTY_CONDITION_DRAFT: HealthConditionDraft = {
@@ -165,4 +181,9 @@ export const DIAGNOSIS_MESSAGES = {
   conditionsIncomplete: 'Agrega una condición o marca que no tienes ninguna',
   noConditionsSaved: 'Guardamos que no tienes condiciones para registrar',
   bmiNotice: 'Este valor es solo una referencia y no constituye un diagnóstico.',
+  loadingSetup: 'Cargando tu diagnóstico…',
+  loadingConditions: 'Cargando tus condiciones de salud…',
+  loadingMeasurement: 'Cargando tu última medición…',
+  loadingGoals: 'Cargando tus objetivos…',
+  saving: 'Guardando…',
 } as const

@@ -1,31 +1,34 @@
-import { evaluateConditionWarnings } from '@/features/warnings'
-import { createUserScopedRepository, STORAGE_ENTITIES } from '@/shared/storage'
-import { upsertCondition } from '../lib/conditions'
-import type { HealthCondition, HealthSetup } from '../types'
+import { apiRequest, invalidateQueries, QUERY_KEYS } from '@/shared/api'
+import type { HealthConditionInput, HealthConditionList } from '../types'
 
-export const conditionsRepository = createUserScopedRepository<HealthCondition[]>(STORAGE_ENTITIES.healthConditions, () => [])
+const CONDITIONS_BASE_PATH = '/health-conditions'
 
-export const healthSetupRepository = createUserScopedRepository<HealthSetup>(STORAGE_ENTITIES.healthSetup, () => ({
-  noConditionsDeclared: false,
-}))
-
-export function getHealthConditions(userId: string): HealthCondition[] {
-  return conditionsRepository(userId).read()
+function conditionPath(conditionId: string): string {
+  return `${CONDITIONS_BASE_PATH}/${encodeURIComponent(conditionId)}`
 }
 
-// Saving a condition clears the "no conditions" declaration and evaluates the condition warnings.
-export function saveCondition(userId: string, condition: HealthCondition): void {
-  const repository = conditionsRepository(userId)
-  repository.write(upsertCondition(repository.read(), condition))
-  setNoConditionsDeclared(userId, false)
-  evaluateConditionWarnings(userId, condition)
+function refreshConditions(): void {
+  invalidateQueries(QUERY_KEYS.healthConditions, QUERY_KEYS.setupStatus)
 }
 
-export function deleteCondition(userId: string, conditionId: string): void {
-  const repository = conditionsRepository(userId)
-  repository.write(repository.read().filter((condition) => condition.id !== conditionId))
+export function fetchHealthConditions(): Promise<HealthConditionList> {
+  return apiRequest<HealthConditionList>(CONDITIONS_BASE_PATH)
 }
 
-export function setNoConditionsDeclared(userId: string, noConditionsDeclared: boolean): void {
-  healthSetupRepository(userId).write({ noConditionsDeclared })
+// Creates or updates a condition; the backend may record new warnings for it.
+export async function saveCondition(input: HealthConditionInput, conditionId: string | null): Promise<void> {
+  const request = conditionId === null ? { path: CONDITIONS_BASE_PATH, method: 'POST' as const } : { path: conditionPath(conditionId), method: 'PUT' as const }
+  await apiRequest(request.path, { method: request.method, body: input })
+  refreshConditions()
+  invalidateQueries(QUERY_KEYS.warnings)
+}
+
+export async function deleteCondition(conditionId: string): Promise<void> {
+  await apiRequest(conditionPath(conditionId), { method: 'DELETE' })
+  refreshConditions()
+}
+
+export async function declareNoConditions(noConditionsDeclared: boolean): Promise<void> {
+  await apiRequest(`${CONDITIONS_BASE_PATH}/declaration`, { method: 'PUT', body: { noConditionsDeclared } })
+  refreshConditions()
 }

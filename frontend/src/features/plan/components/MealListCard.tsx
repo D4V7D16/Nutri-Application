@@ -1,36 +1,45 @@
+import { Link } from 'react-router'
+import { QueryFallback } from '@/shared/api'
+import { ROUTES } from '@/shared/config/routes'
 import { Button, Card, CardHeader, EmptyState, Pill } from '@/shared/ui'
 import { PLAN_MESSAGES } from '../constants'
-import type { CalorieSummary, MealPlanStatus, PlannedMeal } from '../types'
+import type { DailyPlanController } from '../hooks/useDailyPlan'
 import { MealRow } from './MealRow'
 
 interface MealListCardProps {
-  status: MealPlanStatus
-  meals: readonly PlannedMeal[]
-  summary: CalorieSummary
-  onToggleMeal: (meal: PlannedMeal) => void
+  daily: DailyPlanController
   onOpenPantry: () => void
   onOpenProgress: () => void
 }
 
-const STATUS_MESSAGES: Partial<Record<MealPlanStatus, string>> = {
-  loading: PLAN_MESSAGES.generating,
-  error: PLAN_MESSAGES.generationFailed,
+function TodayMeals({ daily }: { daily: DailyPlanController }) {
+  if (daily.query.data === undefined) return <QueryFallback queries={[daily.query]} loadingLabel={PLAN_MESSAGES.loading} />
+  if (!daily.plan) return <EmptyState>{PLAN_MESSAGES.noPlan}</EmptyState>
+  if (daily.meals.length === 0) return <EmptyState>{PLAN_MESSAGES.noMealsToday}</EmptyState>
+
+  return (
+    <div className="meal-list">
+      {daily.meals.map((meal) => (
+        <MealRow key={meal.id} meal={meal} onToggle={daily.toggleMealDone} />
+      ))}
+    </div>
+  )
 }
 
-export function MealListCard({ status, meals, summary, onToggleMeal, onOpenPantry, onOpenProgress }: MealListCardProps) {
-  const statusMessage = STATUS_MESSAGES[status]
+export function MealListCard({ daily, onOpenPantry, onOpenProgress }: MealListCardProps) {
+  const { summary } = daily
 
   return (
     <Card wide>
       <CardHeader title="Comidas asignadas" aside={<Pill>{`${summary.completedMeals} de ${summary.totalMeals} listas`}</Pill>} />
-      {statusMessage && <EmptyState>{statusMessage}</EmptyState>}
-      <div className="meal-list">
-        {meals.map((meal) => (
-          <MealRow key={meal.id} meal={meal} onToggle={onToggleMeal} />
-        ))}
-      </div>
+      <TodayMeals daily={daily} />
       <div className="btnrow">
-        <Button onClick={onOpenPantry}>＋ Revisar despensa</Button>
+        <Link className="btn" to={ROUTES.weeklyPlan}>
+          Ver plan semanal →
+        </Link>
+        <Button variant="secondary" onClick={onOpenPantry}>
+          ＋ Revisar despensa
+        </Button>
         <Button variant="secondary" onClick={onOpenProgress}>
           Ver mi progreso →
         </Button>

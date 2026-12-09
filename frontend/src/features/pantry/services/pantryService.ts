@@ -1,20 +1,21 @@
-import { addDays, todayIsoDate } from '@/shared/lib/date'
-import { createId } from '@/shared/lib/id'
-import { createUserScopedRepository, STORAGE_ENTITIES } from '@/shared/storage'
-import { DEMO_PANTRY_ITEMS } from '../constants'
-import type { PantryItem } from '../types'
+import { apiRequest } from '@/shared/api'
+import type { PantryItem, PantryItemInput } from '../types'
 
-export const pantryRepository = createUserScopedRepository<PantryItem[]>(STORAGE_ENTITIES.pantryItems, () => [])
+export async function fetchPantryItems(): Promise<PantryItem[]> {
+  const { items } = await apiRequest<{ items: PantryItem[] }>('/pantry')
+  return items
+}
 
-// Expiry dates are relative to the seed day so the demo tags match the mockup on first login.
-export function seedDemoPantry(userId: string): void {
-  const today = todayIsoDate()
-  const now = new Date().toISOString()
-  const items = DEMO_PANTRY_ITEMS.map(({ expiresInDays, ...item }) => ({
-    ...item,
-    id: createId(),
-    expiryDate: expiresInDays === null ? null : addDays(today, expiresInDays),
-    updatedAt: now,
-  }))
-  pantryRepository(userId).write(items)
+export async function createPantryItem(input: PantryItemInput): Promise<PantryItem> {
+  const { item } = await apiRequest<{ item: PantryItem }>('/pantry', { method: 'POST', body: input })
+  return item
+}
+
+export async function updatePantryItem(id: string, patch: Partial<PantryItemInput>): Promise<PantryItem> {
+  const { item } = await apiRequest<{ item: PantryItem }>(`/pantry/${encodeURIComponent(id)}`, { method: 'PUT', body: patch })
+  return item
+}
+
+export async function deletePantryItem(id: string): Promise<void> {
+  await apiRequest<void>(`/pantry/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }

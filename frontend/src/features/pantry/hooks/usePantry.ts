@@ -1,14 +1,8 @@
-import { useStoredState } from '@/shared/storage'
-import { createPantryItem } from '../lib/pantryItems'
-import { pantryRepository } from '../services/pantryService'
-import type { PantryItemDraft } from '../types'
+import { QUERY_KEYS, useApiQuery } from '@/shared/api'
+import { fetchPantryItems } from '../services/pantryService'
 
-export function usePantry(userId: string) {
-  const [items, setItems] = useStoredState(pantryRepository(userId))
-
-  const addItem = (draft: PantryItemDraft) => setItems((current) => [createPantryItem(draft), ...current])
-
-  const removeItem = (itemId: string) => setItems((current) => current.filter((item) => item.id !== itemId))
-
-  return { items, addItem, removeItem }
+// Pantry items of the signed-in user, cached and shared with every screen that reads them.
+export function usePantry() {
+  const query = useApiQuery(QUERY_KEYS.pantry, fetchPantryItems)
+  return { query, items: query.data ?? [] }
 }

@@ -1,38 +1,28 @@
-export type ExerciseKind = 'reps' | 'duration'
+export type RoutineLevel = 'beginner' | 'intermediate' | 'advanced'
 
-export interface Exercise {
+export type GenerationMode = 'ai' | 'fallback'
+
+export interface RoutineExercise {
   id: string
-  name: string
-  kind: ExerciseKind
-  sets?: number
-  reps?: number
-  durationMin?: number
-  icon: string
-}
-
-export interface RoutineDay {
   dayNumber: number
-  dayLabel: string
-  exercises: Exercise[]
+  name: string
+  sets: number | null
+  reps: number | null
+  durationSeconds: number | null
 }
 
 export interface Routine {
   id: string
-  userId: string
+  level: RoutineLevel
   startDate: string
   endDate: string
   createdAt: string
-  days: RoutineDay[]
+  generationMode: GenerationMode
+  exercises: RoutineExercise[]
 }
 
-export interface RoutineInput {
-  userId: string
-  startDate: string
-  activityLevel: string
-  goalType: string | null
-  healthConditions: string[]
+export interface RoutineDay {
+  dayNumber: number
+  date: string
+  exercises: RoutineExercise[]
 }
-
-export type GenerateRoutine = (input: RoutineInput) => Promise<Routine>
-
-export type RoutineStatus = 'loading' | 'ready' | 'error'

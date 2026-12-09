@@ -1,3 +1,3 @@
 export { PlanPage } from './components/PlanPage'
-export { generateMealPlan, seedDemoPlan } from './services/mealPlanService'
-export type { GenerateMealPlan, MealPlan, MealPlanInput, MealPlanItem, MealType } from './types'
+export { WeeklyPlanPage } from './components/WeeklyPlanPage'
+export type { GenerationMode, MealPlan, MealPlanItem, MealType } from './types'

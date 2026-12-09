@@ -1,33 +1,44 @@
 import type { SelectOption } from '@/shared/ui'
-import type { DemoPantryItem, PantryCategory, PantryCategoryOption, PantryFilter } from './types'
+import type { PantryCategory, PantryCategoryOption, PantryFilter, PantryFormField, PantryUnit, PantryUnitOption } from './types'
 
 export const PANTRY_CATEGORIES: readonly PantryCategoryOption[] = [
-  { value: 'produce', label: 'Frutas y verduras', icon: '🥬' },
+  { value: 'fruits', label: 'Frutas', icon: '🍎' },
+  { value: 'vegetables', label: 'Verduras', icon: '🥬' },
   { value: 'proteins', label: 'Proteínas', icon: '🍗' },
   { value: 'grains', label: 'Carbohidratos', icon: '🌾' },
   { value: 'dairy', label: 'Lácteos', icon: '🥛' },
-  { value: 'other', label: 'Otros', icon: '🥑' },
+  { value: 'fats', label: 'Grasas', icon: '🥑' },
+  { value: 'other', label: 'Otros', icon: '📦' },
 ]
 
 export const PANTRY_FILTERS: readonly SelectOption<PantryFilter>[] = [
   { value: 'all', label: 'Todos' },
-  ...PANTRY_CATEGORIES.filter((category) => category.value !== 'other').map(({ value, label }) => ({ value, label })),
+  ...PANTRY_CATEGORIES.map(({ value, label }) => ({ value, label })),
 ]
 
-export const DEFAULT_PANTRY_CATEGORY: PantryCategory = 'produce'
+export const DEFAULT_PANTRY_CATEGORY: PantryCategory = 'other'
 
-export const EXPIRY_WARNING_DAYS = 2
+export const PANTRY_UNITS: readonly PantryUnitOption[] = [
+  { value: 'g', label: 'g' },
+  { value: 'kg', label: 'kg' },
+  { value: 'ml', label: 'ml' },
+  { value: 'l', label: 'l' },
+  { value: 'unit', label: 'unidades' },
+]
+
+export const DEFAULT_PANTRY_UNIT: PantryUnit = 'unit'
+
+export const DEFAULT_QUANTITY_VALUE = '1'
+
+export const PANTRY_FORM_FIELDS: readonly PantryFormField[] = ['name', 'quantity', 'unit', 'category']
 
 export const PANTRY_MESSAGES = {
+  loading: 'Cargando tu despensa…',
+  empty: 'Tu despensa está vacía. Añade tu primer alimento.',
+  noMatches: 'No encontramos alimentos con ese filtro.',
   added: 'Alimento añadido a tu despensa',
+  updated: 'Alimento actualizado en tu despensa',
   removed: 'Alimento eliminado del inventario',
-  missingFields: 'Escribe el nombre y la cantidad',
+  missingFields: 'Escribe el nombre y una cantidad mayor que 0',
+  saving: 'Guardando…',
 } as const
-
-export const DEMO_PANTRY_ITEMS: readonly DemoPantryItem[] = [
-  { name: 'Manzanas', icon: '🍏', category: 'produce', quantity: '4 unidades', expiresInDays: 5 },
-  { name: 'Pechuga de pollo', icon: '🍗', category: 'proteins', quantity: '500 g', expiresInDays: 2 },
-  { name: 'Avena en hojuelas', icon: '🌾', category: 'grains', quantity: '1 kg', expiresInDays: null },
-  { name: 'Espinacas', icon: '🥬', category: 'produce', quantity: '1 bolsa', expiresInDays: 1 },
-  { name: 'Leche descremada', icon: '🥛', category: 'dairy', quantity: '1 litro', expiresInDays: 4 },
-]

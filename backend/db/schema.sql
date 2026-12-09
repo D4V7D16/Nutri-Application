@@ -12,7 +12,19 @@ CREATE TABLE users (
     terms_version varchar(20) not null,
     created_at timestamp not null default current_timestamp,
     updated_at timestamp not null default current_timestamp on update current_timestamp,
-    is_active boolean not null default true
+    is_active boolean not null default true,
+    password_changed_at timestamp null
+);
+
+CREATE TABLE password_reset_tokens (
+    id int auto_increment primary key,
+    user_id int not null,
+    token_hash char(64) not null unique,
+    expires_at timestamp not null,
+    used_at timestamp null,
+    created_at timestamp not null default current_timestamp,
+    index idx_password_reset_tokens_user (user_id),
+    foreign key (user_id) references users(id) on delete cascade
 );
 
 CREATE TABLE profiles (
@@ -22,13 +34,24 @@ CREATE TABLE profiles (
     foreign key (user_id) references users(id) on delete cascade
 );
 
---------------------------------------------------------------------------------------------------------
-
 CREATE TABLE health_conditions (
     id int auto_increment primary key,
     user_id int not null,
-    type enum('allergy', 'intolerance', 'disease', 'dietary_restriction') not null,
+    type enum('allergy', 'intolerance', 'disease', 'dietary_restriction', 'physical_limitation', 'pregnancy_lactation') not null,
     description varchar(255) not null,
+    severity enum('mild', 'moderate', 'severe') null,
+    diagnosed_by_professional enum('yes', 'no', 'unsure') not null default 'unsure',
+    under_treatment boolean null,
+    notes varchar(300) not null default '',
+    created_at timestamp not null default current_timestamp,
+    updated_at timestamp not null default current_timestamp on update current_timestamp,
+    foreign key (user_id) references users(id) on delete cascade
+);
+
+CREATE TABLE health_setups (
+    user_id int primary key,
+    no_conditions_declared boolean not null default false,
+    updated_at timestamp not null default current_timestamp on update current_timestamp,
     foreign key (user_id) references users(id) on delete cascade
 );
 
@@ -38,7 +61,9 @@ CREATE TABLE measurements (
     weight_kg decimal(5,2) not null,
     height_cm decimal(5,2) not null,
     activity_level enum('sedentary', 'light', 'moderate', 'active', 'very_active') not null,
-    measured_at timestamp not null default current_timestamp,
+    measured_at date not null,
+    created_at timestamp not null default current_timestamp,
+    index idx_measurements_user_date (user_id, measured_at),
     foreign key (user_id) references users(id) on delete cascade
 );
 
@@ -50,6 +75,8 @@ CREATE TABLE goals (
     target_date date,
     status enum('active', 'achieved', 'abandoned') not null default 'active',
     created_at timestamp not null default current_timestamp,
+    updated_at timestamp not null default current_timestamp on update current_timestamp,
+    unique index uq_goals_one_active_per_user ((case when status = 'active' then user_id end)),
     foreign key (user_id) references users(id) on delete cascade
 );
 
@@ -69,6 +96,9 @@ CREATE TABLE meal_plans (
     user_id int not null,
     start_date date not null,
     end_date date not null,
+    generation_mode enum('ai', 'fallback') not null default 'fallback',
+    ai_model varchar(100) null,
+    daily_kcal_target smallint not null,
     created_at timestamp not null default current_timestamp,
     foreign key (user_id) references users(id) on delete cascade
 );
@@ -89,6 +119,8 @@ CREATE TABLE routines (
     level enum('beginner', 'intermediate', 'advanced') not null,
     start_date date not null,
     end_date date not null,
+    generation_mode enum('ai', 'fallback') not null default 'fallback',
+    ai_model varchar(100) null,
     created_at timestamp not null default current_timestamp,
     foreign key (user_id) references users(id) on delete cascade
 );
@@ -107,9 +139,12 @@ CREATE TABLE routine_exercises (
 CREATE TABLE warnings (
     id int auto_increment primary key,
     user_id int not null,
+    rule_code varchar(40) not null,
+    dedupe_key varchar(300) not null,
     message varchar(500) not null,
     recommends_professional boolean not null default false,
     read_at timestamp null,
     created_at timestamp not null default current_timestamp,
+    unique index uq_warnings_unread (user_id, (case when read_at is null then dedupe_key end)),
     foreign key (user_id) references users(id) on delete cascade
 );

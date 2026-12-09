@@ -1,4 +1,4 @@
-import type { ActivityLevelOption, MeasurementDraft } from './types'
+import type { ActivityLevelOption, MeasurementField } from './types'
 
 export const ACTIVITY_LEVEL_OPTIONS: readonly ActivityLevelOption[] = [
   { value: 'sedentary', label: 'Sedentario', description: 'Poco o ningún ejercicio.' },
@@ -8,11 +8,4 @@ export const ACTIVITY_LEVEL_OPTIONS: readonly ActivityLevelOption[] = [
   { value: 'very_active', label: 'Muy activo', description: 'Ejercicio intenso diario o trabajo físico.' },
 ]
 
-export interface DemoMeasurement extends Omit<MeasurementDraft, 'measuredAt'> {
-  daysAgo: number
-}
-
-export const DEMO_MEASUREMENTS: readonly DemoMeasurement[] = [
-  { daysAgo: 11, weightKg: 62, heightCm: 165, activityLevel: 'moderate' },
-  { daysAgo: 4, weightKg: 61.5, heightCm: 165, activityLevel: 'moderate' },
-]
+export const MEASUREMENT_FIELDS: readonly MeasurementField[] = ['weightKg', 'heightCm', 'activityLevel', 'measuredAt']

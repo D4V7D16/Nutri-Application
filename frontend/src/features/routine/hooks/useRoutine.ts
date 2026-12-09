@@ -1,36 +1,18 @@
-import { useEffect, useState } from 'react'
-import { loadOrCreateRoutine, routineRepository } from '../services/routineService'
-import type { Routine, RoutineStatus } from '../types'
+import { setQueryData, useApiQuery } from '@/shared/api'
+import { useGeneration } from '@/shared/generation'
+import { ROUTINE_QUERY_KEY } from '../constants'
+import { fetchCurrentRoutine, generateRoutine } from '../services/routineService'
+import type { Routine } from '../types'
 
-interface RoutineState {
-  routine: Routine | null
-  status: RoutineStatus
+async function generateAndStoreRoutine(): Promise<void> {
+  const routine = await generateRoutine()
+  setQueryData<Routine | null>(ROUTINE_QUERY_KEY, () => routine)
 }
 
-export function useRoutine(userId: string): RoutineState & { generate: () => void } {
-  const [state, setState] = useState<RoutineState>(() => {
-    const stored = routineRepository(userId).read()
-    // If no routine stored, show 'ready' with null so the user sees the "Generar" button.
-    return stored ? { routine: stored, status: 'ready' } : { routine: null, status: 'ready' }
-  })
+// Current routine from the API plus on-demand generation.
+export function useRoutine() {
+  const query = useApiQuery(ROUTINE_QUERY_KEY, fetchCurrentRoutine)
+  const { isGenerating, feedback, generate } = useGeneration({ request: generateAndStoreRoutine })
 
-  const isGenerating = state.status === 'loading'
-
-  useEffect(() => {
-    if (!isGenerating) return
-    let isActive = true
-    loadOrCreateRoutine(userId)
-      .then((routine) => isActive && setState({ routine, status: 'ready' }))
-      .catch(() => isActive && setState({ routine: null, status: 'error' }))
-    return () => {
-      isActive = false
-    }
-  }, [userId, isGenerating])
-
-  const generate = () => {
-    routineRepository(userId).write(null)
-    setState({ routine: null, status: 'loading' })
-  }
-
-  return { ...state, generate }
+  return { query, routine: query.data ?? null, isGenerating, feedback, generate }
 }

@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: nutri-backend
+    runtime: docker
+    plan: free
+    # Closest Render region to Colombia; immutable after creation.
+    region: virginia
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    # Without `branch`, Render deploys the branch the Blueprint was created from.
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_TIMEZONE
+        value: America/Bogota
+      # 1 = trust only Render's proxy; see docs/despliegue.md before raising it.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_CA_PATH
+        value: /etc/secrets/aiven-ca.pem
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: API_KEY
+        sync: false
+      # Public Vercel URL (scheme + host, no trailing slash): reset links and the only CORS-allowed origin.
+      - key: APP_URL
+        sync: false
+      # Email is optional and unused while the frontend hides password recovery. To enable it, add SMTP_HOST,
+      # SMTP_USER, SMTP_PASS and MAIL_FROM together in the service's Environment (see docs/despliegue.md).
+      # Render free blocks outbound 25/465/587; 2525 is the providers' STARTTLS alternative.
+      - key: SMTP_PORT
+        value: "2525"
+      - key: SMTP_SECURE
+        value: "false"

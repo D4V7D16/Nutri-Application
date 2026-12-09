@@ -1,12 +1,22 @@
 import { ListRow } from '@/shared/ui'
-import type { Exercise } from '../types'
+import { EXERCISE_ICONS } from '../constants'
+import { formatDuration } from '../lib/routineDays'
+import type { RoutineExercise } from '../types'
 
-function describeExercise(ex: Exercise): string {
-  if (ex.kind === 'reps' && ex.sets && ex.reps) return `${ex.sets} series × ${ex.reps} repeticiones`
-  if (ex.kind === 'duration' && ex.durationMin) return `${ex.durationMin} min`
-  return 'Descanso'
+function describeAmount({ reps, durationSeconds }: RoutineExercise): string | null {
+  if (reps !== null) return `${reps} repeticiones`
+  if (durationSeconds !== null) return formatDuration(durationSeconds)
+  return null
 }
 
-export function ExerciseRow({ exercise }: { exercise: Exercise }) {
-  return <ListRow icon={exercise.icon} title={exercise.name} subtitle={describeExercise(exercise)} />
+// "3 series × 10 repeticiones", "30 min" or "3 series × 20 s", depending on which fields the exercise has.
+function describeExercise(exercise: RoutineExercise): string {
+  const amount = describeAmount(exercise)
+  if (exercise.sets !== null && amount) return `${exercise.sets} series × ${amount}`
+  return amount ?? ''
+}
+
+export function ExerciseRow({ exercise }: { exercise: RoutineExercise }) {
+  const icon = exercise.reps === null && exercise.durationSeconds !== null ? EXERCISE_ICONS.timed : EXERCISE_ICONS.reps
+  return <ListRow icon={icon} title={exercise.name} subtitle={describeExercise(exercise)} />
 }

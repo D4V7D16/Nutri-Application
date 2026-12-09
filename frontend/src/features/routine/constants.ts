@@ -1,65 +1,25 @@
-import type { Exercise, RoutineDay } from './types'
+import type { RoutineLevel } from './types'
 
-export const ROUTINE_LENGTH_DAYS = 7
+export const ROUTINE_QUERY_KEY = 'routine'
 
-type DayTemplate = { dayLabel: string; exercises: Omit<Exercise, 'id'>[] }
+export const DEFAULT_ROUTINE_LENGTH_DAYS = 7
 
-export const MOCK_DAY_TEMPLATES: readonly DayTemplate[] = [
-  {
-    dayLabel: 'Lunes',
-    exercises: [
-      { name: 'Sentadillas', kind: 'reps', sets: 3, reps: 15, icon: '🏋️' },
-      { name: 'Zancadas', kind: 'reps', sets: 3, reps: 12, icon: '🚶' },
-      { name: 'Plancha', kind: 'duration', durationMin: 1, icon: '💪' },
-    ],
-  },
-  {
-    dayLabel: 'Martes',
-    exercises: [
-      { name: 'Caminata rápida', kind: 'duration', durationMin: 30, icon: '🚶' },
-      { name: 'Estiramientos', kind: 'duration', durationMin: 15, icon: '🧘' },
-    ],
-  },
-  {
-    dayLabel: 'Miércoles',
-    exercises: [
-      { name: 'Flexiones', kind: 'reps', sets: 3, reps: 12, icon: '💪' },
-      { name: 'Remo con mancuerna', kind: 'reps', sets: 3, reps: 12, icon: '🏋️' },
-      { name: 'Elevaciones laterales', kind: 'reps', sets: 3, reps: 15, icon: '🏋️' },
-    ],
-  },
-  {
-    dayLabel: 'Jueves',
-    exercises: [
-      { name: 'Descanso activo / yoga', kind: 'duration', durationMin: 20, icon: '🧘' },
-    ],
-  },
-  {
-    dayLabel: 'Viernes',
-    exercises: [
-      { name: 'Sentadillas con salto', kind: 'reps', sets: 3, reps: 10, icon: '🏋️' },
-      { name: 'Burpees', kind: 'reps', sets: 3, reps: 8, icon: '🔥' },
-      { name: 'Abdominales', kind: 'reps', sets: 3, reps: 20, icon: '💪' },
-    ],
-  },
-  {
-    dayLabel: 'Sábado',
-    exercises: [
-      { name: 'Cardio libre (correr, bicicleta, nadar)', kind: 'duration', durationMin: 40, icon: '🏃' },
-    ],
-  },
-  {
-    dayLabel: 'Domingo',
-    exercises: [
-      { name: 'Descanso completo', kind: 'duration', durationMin: 0, icon: '😴' },
-    ],
-  },
-]
-
-export function buildMockDays(): RoutineDay[] {
-  return MOCK_DAY_TEMPLATES.map((template, index) => ({
-    dayNumber: index + 1,
-    dayLabel: template.dayLabel,
-    exercises: template.exercises.map((ex, ei) => ({ ...ex, id: `mock-${index}-${ei}` })),
-  }))
+export const ROUTINE_LEVEL_LABELS: Record<RoutineLevel, string> = {
+  beginner: 'Nivel principiante',
+  intermediate: 'Nivel intermedio',
+  advanced: 'Nivel avanzado',
 }
+
+export const EXERCISE_ICONS = { timed: '⏱️', reps: '💪' } as const
+
+export const REST_DAY = { icon: '😴', title: 'Descanso', subtitle: 'Día de recuperación' } as const
+
+export const ROUTINE_MESSAGES = {
+  loading: 'Cargando tu rutina…',
+  empty: 'Aún no tienes una rutina para esta semana. La generamos con tu última medición, tu objetivo activo y tus condiciones de salud.',
+  generating: 'Estamos generando tu rutina…',
+  generatingHint: 'Puede tardar hasta un minuto. No cierres esta página.',
+  generatedWithAi: 'Generada con IA',
+  fallback: 'El servicio de IA no estaba disponible, así que generamos una rutina base con tus datos.',
+  prerequisitesTitle: 'Completa estos datos para generar tu rutina',
+} as const

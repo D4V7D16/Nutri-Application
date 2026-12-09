@@ -2,8 +2,16 @@ export const STORAGE_NAMESPACE = 'nutrivida'
 
 export const STORAGE_ENTITIES = {
   schemaVersion: 'schema_version',
+  dailyLogs: 'daily_logs',
+  mealCompletions: 'meal_completions',
+  alertPreferences: 'alert_preferences',
+  routines: 'routines',
+} as const
+
+export const LEGACY_STORAGE_ENTITIES = {
   users: 'users',
   session: 'session',
+  diagnoses: 'diagnoses',
   healthConditions: 'health_conditions',
   healthSetup: 'health_setup',
   measurements: 'measurements',
@@ -11,13 +19,7 @@ export const STORAGE_ENTITIES = {
   warnings: 'warnings',
   pantryItems: 'pantry_items',
   mealPlans: 'meal_plans',
-  dailyLogs: 'daily_logs',
-  alertPreferences: 'alert_preferences',
-  routines: 'routines',
-} as const
-
-export const LEGACY_STORAGE_ENTITIES = {
-  diagnoses: 'diagnoses',
+  mealPlanHistory: 'meal_plan_history',
 } as const
 
 export type StorageEntity =

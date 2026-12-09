@@ -16,29 +16,7 @@ export interface Warning {
   createdAt: string
 }
 
-export type WarningDraft = Pick<Warning, 'ruleCode' | 'message' | 'suggestsProfessional'>
-
-export type WarningRule<Input> = (input: Input) => WarningDraft | null
-
-export interface MeasurementSample {
-  weightKg: number
-  heightCm: number
-  measuredAt: string
-}
-
-export interface MeasurementRuleInput {
-  current: MeasurementSample
-  previous: MeasurementSample | null
-}
-
-export interface GoalRuleInput {
-  targetWeightKg: number | null
-  heightCm: number | null
-}
-
-// Structural input so this feature does not depend on the diagnosis types.
-export interface ConditionRuleInput {
-  type: string
-  severity: string | null
-  description: string
+export interface WarningList {
+  warnings: Warning[]
+  unreadCount: number
 }
