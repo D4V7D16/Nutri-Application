@@ -85,7 +85,7 @@ let token: string;
 
 before(async () => {
   token = await signAccessToken(USER_ID, SECRET);
-  const app = createApp({ database, jwtSecret: SECRET, today: () => TODAY, ai: null });
+  const app = createApp({ database, jwtSecret: SECRET, today: () => TODAY, ai: null, mailer: { send: async () => {} }, appUrl: "http://localhost:5173" });
   await new Promise<void>((resolve) => {
     server = app.listen(0, "127.0.0.1", () => resolve());
   });

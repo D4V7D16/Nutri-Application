@@ -9,6 +9,7 @@ export const ERROR_CODE = {
   UNAUTHORIZED: "UNAUTHORIZED",
   INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
   EMAIL_TAKEN: "EMAIL_TAKEN",
+  INVALID_RESET_TOKEN: "INVALID_RESET_TOKEN",
   TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
   NOT_FOUND: "NOT_FOUND",
   CONDITIONS_EXIST: "CONDITIONS_EXIST",
@@ -51,6 +52,13 @@ export function unauthorized(): AppError {
 // One message for unknown email, inactive account and wrong password, so none of them can be probed.
 export function invalidCredentials(): AppError {
   return new AppError(401, ERROR_CODE.INVALID_CREDENTIALS, "Correo o contraseña incorrectos");
+}
+
+export const INVALID_RESET_TOKEN_MESSAGE = "El enlace para restablecer la contraseña no es válido o ya venció.";
+
+// One answer for unknown, expired and already used tokens.
+export function invalidResetToken(): AppError {
+  return badRequest(ERROR_CODE.INVALID_RESET_TOKEN, INVALID_RESET_TOKEN_MESSAGE);
 }
 
 export function tooManyRequests(): AppError {

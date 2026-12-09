@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router'
-import { LoginPage, RedirectIfAuthenticated, RequireAuth } from '@/features/auth'
+import { LoginPage, RedirectIfAuthenticated, RequireAuth, ResetPasswordPage } from '@/features/auth'
 import { DiagnosisPage } from '@/features/diagnosis'
 import { PantryPage } from '@/features/pantry'
 import { PlanPage, WeeklyPlanPage } from '@/features/plan'
@@ -19,6 +19,7 @@ export const router = createBrowserRouter([
             element: <RedirectIfAuthenticated />,
             children: [{ path: ROUTES.login, element: <LoginPage /> }],
         },
+        { path: ROUTES.resetPassword, element: <ResetPasswordPage /> },
         {
             element: <RequireAuth />,
             children: [

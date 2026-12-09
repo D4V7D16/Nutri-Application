@@ -1,10 +1,13 @@
 import { createApp } from "./app.ts";
-import { type Env, loadEnv } from "./config/env.ts";
+import { type Env, loadEnv, NODE_ENV, toSmtpConfig } from "./config/env.ts";
 import type { AiClient } from "./shared/ai/aiClient.ts";
 import { createAiClientFromKey } from "./shared/ai/anthropicClient.ts";
 import { toPoolOptions } from "./shared/db/connectionOptions.ts";
 import { createDatabase } from "./shared/db/database.ts";
 import { createClock } from "./shared/lib/dates.ts";
+import { createConsoleMailer } from "./shared/mail/consoleMailer.ts";
+import type { Mailer } from "./shared/mail/mailer.ts";
+import { createSmtpMailer } from "./shared/mail/smtpMailer.ts";
 
 const SHUTDOWN_SIGNALS = ["SIGINT", "SIGTERM"] as const;
 
@@ -18,6 +21,14 @@ function createAiClient(env: Env): AiClient | null {
   return createAiClientFromKey({ apiKey: env.API_KEY, model: env.AI_MODEL });
 }
 
+// Without SMTP, emails are printed to the console outside production so password recovery can still be tried locally.
+function createMailer(env: Env): Mailer {
+  const smtp = toSmtpConfig(env);
+  if (smtp) return createSmtpMailer(smtp);
+  console.warn("SMTP is not configured; emails such as password reset links will not be delivered.");
+  return createConsoleMailer({ showContent: env.NODE_ENV !== NODE_ENV.PRODUCTION });
+}
+
 function startServer(): void {
   const env = loadEnv();
   const database = createDatabase(toPoolOptions(env.DATABASE_URL, env.DATABASE_CA_PATH));
@@ -26,6 +37,8 @@ function startServer(): void {
     jwtSecret: env.JWT_SECRET,
     today: createClock(env.APP_TIMEZONE),
     ai: createAiClient(env),
+    mailer: createMailer(env),
+    appUrl: env.APP_URL,
     trustProxy: env.TRUST_PROXY,
   });
 

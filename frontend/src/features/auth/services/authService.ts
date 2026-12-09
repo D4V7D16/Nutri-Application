@@ -1,8 +1,8 @@
 import { apiRequest } from '@/shared/api'
-import type { AccountData, AuthSession, Credentials, PersonalData, User } from '../types'
+import type { AccountData, AuthSession, LoginData, PasswordResetData, PersonalData, User } from '../types'
 
-export function requestLogin(credentials: Credentials): Promise<AuthSession> {
-  return apiRequest<AuthSession>('/auth/login', { method: 'POST', body: credentials })
+export function requestLogin(data: LoginData): Promise<AuthSession> {
+  return apiRequest<AuthSession>('/auth/login', { method: 'POST', body: data })
 }
 
 // Only called once the user ticked the terms checkbox, so acceptance is always sent as true.
@@ -13,6 +13,15 @@ export function requestSignup(data: AccountData): Promise<AuthSession> {
 export async function fetchCurrentUser(): Promise<User> {
   const { user } = await apiRequest<{ user: User }>('/auth/me')
   return user
+}
+
+// The server answers the same for registered and unknown emails, so the result never reveals an account.
+export async function requestPasswordRecovery(email: string): Promise<void> {
+  await apiRequest<unknown>('/auth/password/forgot', { method: 'POST', body: { email } })
+}
+
+export async function requestPasswordReset(data: PasswordResetData): Promise<void> {
+  await apiRequest<void>('/auth/password/reset', { method: 'POST', body: data })
 }
 
 export async function requestAccountDeletion(password: string): Promise<void> {

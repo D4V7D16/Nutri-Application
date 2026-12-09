@@ -12,7 +12,19 @@ CREATE TABLE users (
     terms_version varchar(20) not null,
     created_at timestamp not null default current_timestamp,
     updated_at timestamp not null default current_timestamp on update current_timestamp,
-    is_active boolean not null default true
+    is_active boolean not null default true,
+    password_changed_at timestamp null
+);
+
+CREATE TABLE password_reset_tokens (
+    id int auto_increment primary key,
+    user_id int not null,
+    token_hash char(64) not null unique,
+    expires_at timestamp not null,
+    used_at timestamp null,
+    created_at timestamp not null default current_timestamp,
+    index idx_password_reset_tokens_user (user_id),
+    foreign key (user_id) references users(id) on delete cascade
 );
 
 CREATE TABLE profiles (

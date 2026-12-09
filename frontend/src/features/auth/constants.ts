@@ -8,6 +8,7 @@ export const MAX_AGE = 120
 
 export const SIGNUP_FIELDS = ['name', 'email', 'password', 'confirmPassword', 'birthDate', 'sex', 'acceptTerms'] as const
 export const PERSONAL_DATA_FIELDS = ['name', 'birthDate', 'sex'] as const
+export const RESET_PASSWORD_FIELDS = ['password', 'confirmPassword'] as const
 
 export const SEX_OPTIONS: readonly SelectOption<Sex | ''>[] = [
   { value: '', label: 'Selecciona una opción' },
@@ -17,7 +18,8 @@ export const SEX_OPTIONS: readonly SelectOption<Sex | ''>[] = [
 
 export const AUTH_MESSAGES = {
   missingCredentials: 'Ingresa un correo y una contraseña',
-  recoverySent: 'Si el correo existe, recibirás instrucciones (simulación)',
+  recoverySent: 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña. Revisa también la carpeta de spam.',
+  passwordReset: 'Tu contraseña fue actualizada. Inicia sesión con tu nueva contraseña.',
   loggedIn: 'Sesión iniciada',
   signedUp: 'Tu cuenta fue creada',
   loggedOut: 'Sesión cerrada',
@@ -49,6 +51,23 @@ export const AUTH_ERROR_MESSAGES: Partial<Record<string, string>> = {
   TOO_MANY_REQUESTS: 'Hiciste demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
 }
 
+export const RESET_PASSWORD_COPY = {
+  eyebrow: 'RECUPERA TU ACCESO',
+  title: 'Restablecer contraseña',
+  subtitle: 'Crea una nueva contraseña para tu cuenta.',
+  passwordLabel: 'Nueva contraseña',
+  passwordPlaceholder: 'Ingresa tu nueva contraseña',
+  submit: 'Guardar contraseña',
+  submitting: 'Guardando...',
+  alertTitle: 'No pudimos restablecer tu contraseña',
+  missingTokenTitle: 'Enlace incompleto',
+  missingToken: 'Este enlace no es válido. Abre el enlace completo del correo o solicita uno nuevo.',
+  invalidTokenTitle: 'Enlace vencido o no válido',
+  invalidToken: 'Este enlace ya se usó, venció o no es válido. Solicita uno nuevo para restablecer tu contraseña.',
+  requestNewLink: 'Solicitar un nuevo enlace',
+  backToLogin: 'Volver a iniciar sesión',
+} as const
+
 export const DELETE_ACCOUNT_COPY = {
   title: 'Eliminar cuenta',
   description:
@@ -65,25 +84,34 @@ export const TERMS_LABEL =
 
 export const LOGIN_MODE_COPY: Record<LoginMode, LoginModeCopy> = {
   login: {
+    eyebrow: 'BIENVENIDO DE NUEVO',
     title: 'Inicia sesión',
     subtitle: 'Ingresa a tu cuenta para continuar con tu plan.',
     submitLabel: 'Iniciar sesión',
+    submittingLabel: 'Iniciando sesión...',
+    alertTitle: 'No pudimos iniciar sesión',
     switchPrompt: '¿Aún no tienes una cuenta?',
     switchAction: 'Crear cuenta',
     switchTarget: 'signup',
   },
   signup: {
+    eyebrow: 'COMIENZA TU BIENESTAR',
     title: 'Crear tu cuenta',
     subtitle: 'Regístrate para empezar a personalizar tu bienestar.',
     submitLabel: 'Crear cuenta',
+    submittingLabel: 'Creando cuenta...',
+    alertTitle: 'No pudimos crear tu cuenta',
     switchPrompt: '¿Ya tienes una cuenta?',
     switchAction: 'Iniciar sesión',
     switchTarget: 'login',
   },
   forgot: {
+    eyebrow: 'RECUPERA TU ACCESO',
     title: 'Recuperar contraseña',
-    subtitle: 'Te ayudaremos a recuperar el acceso a tu cuenta.',
-    submitLabel: 'Enviar instrucciones',
+    subtitle: 'Ingresa tu correo y te enviaremos un enlace para restablecer tu contraseña.',
+    submitLabel: 'Enviar enlace',
+    submittingLabel: 'Enviando...',
+    alertTitle: 'No pudimos enviar el enlace',
     switchPrompt: '¿Ya recuerdas tu contraseña?',
     switchAction: 'Volver a iniciar sesión',
     switchTarget: 'login',

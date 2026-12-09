@@ -3,36 +3,39 @@ import { FieldShell } from '@/shared/ui'
 interface PasswordFieldProps {
   value: string
   isVisible: boolean
-  showForgotLink: boolean
   autoComplete: 'current-password' | 'new-password'
+  label?: string
+  placeholder?: string
   onValueChange: (value: string) => void
   onToggleVisibility: () => void
-  onForgot: () => void
+  onForgot?: () => void
 }
 
+// The "forgot password" link is shown only when onForgot is given.
 export function PasswordField({
   value,
   isVisible,
-  showForgotLink,
   autoComplete,
+  label = 'Contraseña',
+  placeholder = 'Ingresa tu contraseña',
   onValueChange,
   onToggleVisibility,
   onForgot,
 }: PasswordFieldProps) {
   const toggleLabel = isVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'
-  const forgotLink = showForgotLink && (
+  const forgotLink = onForgot && (
     <button type="button" className="text-link" onClick={onForgot}>
       ¿Olvidaste tu contraseña?
     </button>
   )
 
   return (
-    <FieldShell id="loginPassword" label="Contraseña" aside={forgotLink}>
+    <FieldShell id="loginPassword" label={label} aside={forgotLink}>
       <div className="password-wrap">
         <input
           id="loginPassword"
           type={isVisible ? 'text' : 'password'}
-          placeholder="Ingresa tu contraseña"
+          placeholder={placeholder}
           autoComplete={autoComplete}
           required
           value={value}

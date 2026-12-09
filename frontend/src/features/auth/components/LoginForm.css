@@ -143,3 +143,25 @@
   font-size: 12px;
   line-height: 1.6;
 }
+
+.auth-login-notice {
+  background: #f1faf3;
+  border: 1px solid #c6e6cf;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 12px 0 16px;
+  color: #1d6b3b;
+}
+
+.auth-login-notice strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.auth-login-notice p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}

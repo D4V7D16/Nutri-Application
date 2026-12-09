@@ -11,6 +11,7 @@ import type { Database, Queryable } from "./shared/db/database.ts";
 const SECRET = "test-secret-with-at-least-32-characters";
 const ACTIVE_USER_ID = 1;
 const INACTIVE_USER_ID = 2;
+const APP_ORIGIN = "http://localhost:5173";
 
 // Answers the account lookup only; any other statement fails like a broken database.
 async function executeStub(sql: string, values: unknown[] = []): Promise<unknown> {
@@ -31,7 +32,15 @@ let baseUrl: string;
 let activeToken: string;
 
 async function listen(trustProxy?: AppDependencies["trustProxy"]): Promise<{ server: Server; baseUrl: string }> {
-  const app = createApp({ database, jwtSecret: SECRET, today: () => "2026-11-25", ai: null, trustProxy });
+  const app = createApp({
+    database,
+    jwtSecret: SECRET,
+    today: () => "2026-11-25",
+    ai: null,
+    mailer: { send: async () => {} },
+    appUrl: APP_ORIGIN,
+    trustProxy,
+  });
   const started = await new Promise<Server>((resolve) => {
     const listening: Server = app.listen(0, "127.0.0.1", () => resolve(listening));
   });
@@ -156,6 +165,48 @@ describe("request errors", () => {
     log.mock.restore();
     await assertError(result, 500, "INTERNAL_ERROR");
     assert.doesNotMatch(result.text, /Database unavailable/);
+  });
+});
+
+function fromOrigin(method: string, origin: string, headers: Record<string, string> = {}) {
+  return fetch(`${baseUrl}/api/health`, { method, headers: { origin, ...headers } });
+}
+
+describe("cors", () => {
+  it("allows the frontend origin and exposes Retry-After", async () => {
+    const response = await fromOrigin("GET", APP_ORIGIN);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("access-control-allow-origin"), APP_ORIGIN);
+    assert.equal(response.headers.get("access-control-expose-headers"), "Retry-After");
+    assert.equal(response.headers.get("access-control-allow-credentials"), null);
+    assert.match(response.headers.get("vary") ?? "", /Origin/);
+  });
+
+  it("sends no CORS headers to other origins", async () => {
+    for (const origin of ["https://evil.example", "http://localhost:5173.evil.example", "http://localhost:5174"]) {
+      const response = await fromOrigin("GET", origin);
+      assert.equal(response.headers.get("access-control-allow-origin"), null);
+      assert.match(response.headers.get("vary") ?? "", /Origin/);
+    }
+  });
+
+  it("answers the frontend preflight with 204 and the allowed methods and headers", async () => {
+    const response = await fromOrigin("OPTIONS", APP_ORIGIN, {
+      "access-control-request-method": "DELETE",
+      "access-control-request-headers": "authorization, content-type",
+    });
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get("access-control-allow-origin"), APP_ORIGIN);
+    assert.equal(response.headers.get("access-control-allow-methods"), "GET, POST, PUT, PATCH, DELETE");
+    assert.equal(response.headers.get("access-control-allow-headers"), "Authorization, Content-Type");
+    assert.equal(response.headers.get("access-control-max-age"), "600");
+  });
+
+  it("answers a foreign preflight with 204 but without allow headers", async () => {
+    const response = await fromOrigin("OPTIONS", "https://evil.example", { "access-control-request-method": "POST" });
+    assert.equal(response.status, 204);
+    assert.equal(response.headers.get("access-control-allow-origin"), null);
+    assert.equal(response.headers.get("access-control-allow-methods"), null);
   });
 });
 

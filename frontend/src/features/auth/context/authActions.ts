@@ -3,11 +3,11 @@ import { clearUserScopedStorage } from '@/shared/storage'
 import { PERSONAL_DATA_FIELDS } from '../constants'
 import { setPendingPersonalData } from '../lib/pendingPersonalData'
 import { requestAccountDeletion, requestLogin, requestSignup, savePersonalData } from '../services/authService'
-import type { AuthContextValue, Credentials, PersonalData, SignupData, SignupResult, User } from '../types'
+import type { AuthContextValue, LoginData, PersonalData, SignupData, SignupResult, User } from '../types'
 
-async function login(credentials: Credentials): Promise<void> {
-  const { token } = await requestLogin(credentials)
-  setToken(token)
+async function login(data: LoginData): Promise<void> {
+  const { token } = await requestLogin(data)
+  setToken(token, data.remember)
 }
 
 // A failed save keeps the account; the rejected data is kept in memory to prefill the profile form this session.
@@ -21,11 +21,11 @@ async function trySavePersonalData(data: PersonalData, token: string): Promise<b
   }
 }
 
-// The token is stored only after the personal data attempt, so the first redirect reads the profile as saved.
+// Stores the token (always remembered) only after the personal data attempt, so the first redirect reads the profile as saved.
 async function signup({ birthDate, sex, ...account }: SignupData): Promise<SignupResult> {
   const { token } = await requestSignup(account)
   const personalDataSaved = await trySavePersonalData({ name: account.name, birthDate, sex }, token)
-  setToken(token)
+  setToken(token, true)
   return { personalDataSaved }
 }
 

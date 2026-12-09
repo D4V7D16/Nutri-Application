@@ -2,18 +2,19 @@ import type { SubmitEvent } from 'react'
 import { FieldError } from '@/shared/api'
 import { todayIsoDate } from '@/shared/lib/date'
 import { Button, FieldShell, InputField, SelectField } from '@/shared/ui'
-import { LOGIN_MODE_COPY, SEX_OPTIONS, TERMS_LABEL } from '../constants'
+import { AUTH_MESSAGES, LOGIN_MODE_COPY, SEX_OPTIONS, TERMS_LABEL } from '../constants'
 import type { LoginFormController } from '../hooks/useLoginForm'
 import { calculateAge } from '../lib/personalData'
+import { AuthAlert, AuthNotice } from './AuthFeedback'
+import { ConfirmPasswordField } from './ConfirmPasswordField'
 import { PasswordField } from './PasswordField'
 import { PasswordGuide } from './PasswordGuide'
 import './LoginForm.css'
 
-const ALERT_TITLES = { login: 'No pudimos iniciar sesión', signup: 'No pudimos crear tu cuenta' } as const
-
 export function LoginForm({ form }: { form: LoginFormController }) {
   const { mode, form: values, fieldErrors } = form
   const isSignup = mode === 'signup'
+  const copy = LOGIN_MODE_COPY[mode]
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -21,7 +22,7 @@ export function LoginForm({ form }: { form: LoginFormController }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate={isSignup}>
+    <form onSubmit={handleSubmit} noValidate={mode !== 'login'}>
       {isSignup && (
         <>
           <FieldShell id="signupName" label="Nombre">
@@ -56,11 +57,10 @@ export function LoginForm({ form }: { form: LoginFormController }) {
           <PasswordField
             value={values.password}
             isVisible={form.isPasswordVisible}
-            showForgotLink={mode === 'login'}
             autoComplete={isSignup ? 'new-password' : 'current-password'}
             onValueChange={(value) => form.setField('password', value)}
             onToggleVisibility={form.togglePasswordVisibility}
-            onForgot={() => form.changeMode('forgot')}
+            onForgot={mode === 'login' ? () => form.changeMode('forgot') : undefined}
           />
           <FieldError message={fieldErrors.password} />
         </>
@@ -68,12 +68,8 @@ export function LoginForm({ form }: { form: LoginFormController }) {
 
       {isSignup && <SignupExtras form={form} />}
 
-      {mode !== 'forgot' && form.authError && (
-        <div className="auth-login-alert" role="alert">
-          <strong>{ALERT_TITLES[mode]}</strong>
-          <p>{form.authError}</p>
-        </div>
-      )}
+      {form.authError && <AuthAlert title={copy.alertTitle}>{form.authError}</AuthAlert>}
+      {form.isRecoverySent && <AuthNotice>{AUTH_MESSAGES.recoverySent}</AuthNotice>}
 
       {mode === 'login' && (
         <label className="remember-row">
@@ -86,11 +82,11 @@ export function LoginForm({ form }: { form: LoginFormController }) {
         {form.isSubmitting ? (
           <>
             <span className="login-spinner" aria-hidden="true" />
-            {isSignup ? 'Creando cuenta...' : 'Iniciando sesión...'}
+            {copy.submittingLabel}
           </>
         ) : (
           <>
-            {LOGIN_MODE_COPY[mode].submitLabel}
+            {copy.submitLabel}
             <span>→</span>
           </>
         )}
@@ -101,30 +97,17 @@ export function LoginForm({ form }: { form: LoginFormController }) {
 
 function SignupExtras({ form }: { form: LoginFormController }) {
   const { form: values, fieldErrors } = form
-  const passwordsMatch = values.password === values.confirmPassword
   const age = calculateAge(values.birthDate)
 
   return (
     <>
       <PasswordGuide password={values.password} />
 
-      <FieldShell id="confirmPassword" label="Confirmar contraseña">
-        <input
-          id="confirmPassword"
-          type="password"
-          placeholder="Repite tu contraseña"
-          autoComplete="new-password"
-          required
-          value={values.confirmPassword}
-          onChange={(event) => form.setField('confirmPassword', event.target.value)}
-        />
-      </FieldShell>
-
-      {values.confirmPassword.length > 0 && (
-        <p className={`password-match ${passwordsMatch ? 'is-valid' : 'is-invalid'}`} role="status" aria-live="polite">
-          {passwordsMatch ? '✓ Las contraseñas coinciden' : '✕ Las contraseñas no coinciden'}
-        </p>
-      )}
+      <ConfirmPasswordField
+        password={values.password}
+        value={values.confirmPassword}
+        onValueChange={(value) => form.setField('confirmPassword', value)}
+      />
       <FieldError message={fieldErrors.confirmPassword} />
 
       <InputField

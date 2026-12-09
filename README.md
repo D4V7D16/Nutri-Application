@@ -91,6 +91,13 @@ Para comprobar el build de producción:
 npm run build
 ```
 
+| Variable | Obligatoria | Uso |
+|---|---|---|
+| `VITE_API_URL` | En producción | URL pública del backend, por ejemplo `https://<servicio>.onrender.com`, sin barra final. Vite la incrusta en el build, así que es pública: no debe contener secretos. Sin definir, el frontend llama a `/api` en su mismo origen |
+| `API_PROXY_TARGET` | No | Solo en desarrollo: destino del proxy de Vite para `/api` (`http://localhost:3001`) |
+
+El despliegue (backend en Render, frontend en Vercel) se describe en [docs/despliegue.md](docs/despliegue.md).
+
 La generación del plan de alimentación (HU-11) es **simulada**: no consume una API externa ni requiere API key. Las calorías son estimadas y el menú es orientativo.
 
 ### Base de datos
@@ -100,6 +107,7 @@ La generación del plan de alimentación (HU-11) es **simulada**: no consume una
 | Base de datos nueva | `backend/db/schema.sql` |
 | Base de datos creada antes de HU-06 a HU-08 y HU-17 | `backend/db/migrations/001_hu06_hu07_hu08_hu17.sql` |
 | Base de datos sin las tablas de rutina (HU-13, HU-14) | `backend/db/migrations/002_hu13_hu14_routines.sql` |
+| Base de datos sin recuperación de contraseña (HU-02) | `backend/db/migrations/005_hu02_password_reset.sql` |
 
 Las migraciones se aplican en orden y se pueden ejecutar más de una vez. Al final muestran una lista de verificación en la que todas las filas deben decir `OK`.
 
@@ -116,6 +124,15 @@ Las migraciones se aplican en orden y se pueden ejecutar más de una vez. Al fin
    | `DATABASE_CA_PATH` | No | Certificado CA; con él se verifica el servidor de la base de datos |
    | `APP_TIMEZONE` | No | Zona horaria para validar fechas (`America/Bogota`) |
    | `TRUST_PROXY` | No | Detrás de un proxy inverso (Render, Railway, balanceador): número de proxies de confianza, normalmente `1`; también `true` o `false`. Sin definir, la IP del cliente es la de la conexión |
+   | `APP_URL` | En producción | URL pública del frontend, base de los enlaces de recuperación de contraseña y único origen admitido por CORS (`http://localhost:5173` fuera de producción) |
+   | `SMTP_HOST` | No | Servidor SMTP para enviar correos |
+   | `SMTP_PORT` | No | Puerto SMTP (587) |
+   | `SMTP_SECURE` | No | `true` para TLS directo (puerto 465); `false` usa STARTTLS (por defecto) |
+   | `SMTP_USER` | No | Usuario SMTP |
+   | `SMTP_PASS` | No | Contraseña SMTP |
+   | `MAIL_FROM` | No | Remitente, por ejemplo `NutriVida <no-reply@dominio.com>` |
+
+   El correo se activa solo si `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` y `MAIL_FROM` están definidos; si falta alguno de los cuatro, la API no arranca. Sin SMTP, fuera de producción los correos se imprimen en la consola (allí aparece el enlace de recuperación); en producción solo se registra una advertencia y el correo no se envía.
 
    `TRUST_PROXY=true` confía en cualquier `X-Forwarded-For`, así que un cliente podría falsear su IP y saltarse el límite de intentos de autenticación; es preferible indicar el número de proxies.
 
@@ -146,12 +163,13 @@ Otros comandos:
 ### Autenticación
 
 1. `POST /api/auth/register` o `POST /api/auth/login` devuelven `{ token, user }`.
-2. Las rutas privadas reciben `Authorization: Bearer <token>`: un JWT HS256 firmado con `JWT_SECRET`, con `users.id` en `sub`, que vence a las 8 horas.
+2. Las rutas privadas reciben `Authorization: Bearer <token>`: un JWT HS256 firmado con `JWT_SECRET`, con `users.id` en `sub`, que vence a las 8 horas, o a los 7 días si el inicio de sesión envía `remember: true` ("Recordarme").
 3. El cierre de sesión (HU-03) ocurre en el cliente: descarta el token. No hay endpoint porque los tokens no se guardan en el servidor; una cuenta eliminada o inactiva deja de ser aceptada aunque su token no haya vencido.
+4. Recuperación de contraseña (HU-02): `POST /api/auth/password/forgot` envía al correo un enlace `${APP_URL}/restablecer-contrasena?token=<token>` que vence a los 30 minutos y sirve una sola vez; pedir otro anula el anterior. `POST /api/auth/password/reset` fija la nueva contraseña y cierra todas las sesiones abiertas: el servidor guarda `users.password_changed_at` y rechaza los tokens emitidos antes de ese segundo.
 
 - Las contraseñas se guardan con scrypt (`node:crypto`) y sal aleatoria. Deben tener entre 9 y 128 caracteres, al menos un número y un carácter especial, igual que el formulario de registro.
 - Un correo desconocido, una cuenta inactiva o una contraseña incorrecta responden lo mismo: `401 INVALID_CREDENTIALS`.
-- Registro e inicio de sesión admiten 10 intentos cada 15 minutos por IP y correo, y 30 por IP sin importar el correo; un inicio de sesión correcto reinicia el conteo de su correo. Eliminar la cuenta (`DELETE /api/auth/me`) admite 5 intentos cada 15 minutos por usuario. Al superar un límite responden `429 TOO_MANY_REQUESTS` con `Retry-After`. El conteo vive en la memoria del proceso: se reinicia al reiniciar la API y no se comparte entre instancias.
+- Registro e inicio de sesión admiten 10 intentos cada 15 minutos por IP y correo, y 30 por IP sin importar el correo; un inicio de sesión correcto reinicia el conteo de su correo. Eliminar la cuenta (`DELETE /api/auth/me`) admite 5 intentos cada 15 minutos por usuario. Pedir el enlace de recuperación admite 10 solicitudes cada 15 minutos por IP y 3 por correo; restablecer la contraseña, 10 cada 15 minutos por IP. Al superar un límite responden `429 TOO_MANY_REQUESTS` con `Retry-After`. El conteo vive en la memoria del proceso: se reinicia al reiniciar la API y no se comparte entre instancias.
 - Para pruebas manuales sin pasar por el inicio de sesión, `npm run token -- <id>` genera un token de un usuario existente; no funciona con `NODE_ENV=production`.
 
 ### Endpoints
@@ -160,7 +178,9 @@ Otros comandos:
 |---|---|---|
 | `GET /api/health` | — | Estado de la API (pública) |
 | `POST /api/auth/register` | HU-01 | Pública. `{ name, email, password, acceptTerms: true }` → `201 { token, user }`; `409 EMAIL_TAKEN` si el correo ya existe |
-| `POST /api/auth/login` | HU-02 | Pública. `{ email, password }` → `{ token, user }`; `401 INVALID_CREDENTIALS` |
+| `POST /api/auth/login` | HU-02 | Pública. `{ email, password, remember? }` → `{ token, user }`; `401 INVALID_CREDENTIALS`. `remember: true` emite un token de 7 días |
+| `POST /api/auth/password/forgot` | HU-02 | Pública. `{ email }` → `202 {}` exista o no la cuenta; envía el enlace solo a cuentas activas |
+| `POST /api/auth/password/reset` | HU-02 | Pública. `{ token, password }` → `204`; misma regla de contraseña que el registro. Enlace inválido, vencido o ya usado: `400 INVALID_RESET_TOKEN` |
 | `GET /api/auth/me` | HU-02 | `{ user }`, el usuario de la sesión |
 | `DELETE /api/auth/me` | HU-04 | `{ password }` → `204`; elimina la cuenta y todos sus datos. Contraseña incorrecta: `401 INVALID_CREDENTIALS` |
 | `GET /api/profile` | HU-05 | `{ profile: { name, email, birthDate, sex } }`; `birthDate` y `sex` son `null` si aún no se registraron |

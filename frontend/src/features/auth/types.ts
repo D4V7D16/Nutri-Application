@@ -9,6 +9,10 @@ export interface Credentials {
   password: string
 }
 
+export interface LoginData extends Credentials {
+  remember: boolean
+}
+
 export type Sex = 'female' | 'male'
 
 export interface AccountData extends Credentials {
@@ -60,18 +64,38 @@ export interface PasswordRequirement {
 
 export type LoginMode = 'login' | 'signup' | 'forgot'
 
+export interface LoginLocationState {
+  mode?: LoginMode
+  notice?: string
+}
+
 export interface LoginModeCopy {
+  eyebrow: string
   title: string
   subtitle: string
   submitLabel: string
+  submittingLabel: string
+  alertTitle: string
   switchPrompt: string
   switchAction: string
   switchTarget: LoginMode
 }
 
+export type ResetPasswordField = 'password' | 'confirmPassword'
+
+export interface ResetPasswordForm {
+  password: string
+  confirmPassword: string
+}
+
+export interface PasswordResetData {
+  token: string
+  password: string
+}
+
 export interface AuthContextValue {
   user: User | null
-  login: (credentials: Credentials) => Promise<void>
+  login: (data: LoginData) => Promise<void>
   signup: (data: SignupData) => Promise<SignupResult>
   logout: () => void
   deleteAccount: (password: string) => Promise<void>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { deleteAccountSchema, loginSchema, registerSchema } from "./schemas.ts";
+import { deleteAccountSchema, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from "./schemas.ts";
 
 const VALID = { name: " Ana ", email: "  Ana@Correo.COM ", password: "secreta#123", acceptTerms: true };
 
@@ -43,13 +43,28 @@ describe("register schema", () => {
 });
 
 describe("login and delete schemas", () => {
-  it("normalizes the email without checking its format", () => {
-    assert.deepEqual(loginSchema.parse({ email: " X@Y ", password: "a" }), { email: "x@y", password: "a" });
+  it("normalizes the email without checking its format and does not remember the session by default", () => {
+    assert.deepEqual(loginSchema.parse({ email: " X@Y ", password: "a" }), { email: "x@y", password: "a", remember: false });
+    assert.equal(loginSchema.parse({ email: "x@y", password: "a", remember: true }).remember, true);
   });
 
   it("require a password of at most 128 characters", () => {
     assert.equal(loginSchema.safeParse({ email: "a@b.co", password: "" }).success, false);
     assert.equal(deleteAccountSchema.safeParse({}).success, false);
     assert.equal(deleteAccountSchema.safeParse({ password: "a".repeat(129) }).success, false);
+  });
+});
+
+describe("password recovery schemas", () => {
+  it("requires a well-formed email to request a reset", () => {
+    assert.deepEqual(forgotPasswordSchema.parse({ email: " Ana@Correo.COM " }), { email: "ana@correo.com" });
+    assert.equal(forgotPasswordSchema.safeParse({ email: "ana@" }).success, false);
+  });
+
+  it("applies the registration password rules to the new password", () => {
+    const message = (password: string) => resetPasswordSchema.safeParse({ token: "abc", password }).error?.issues[0]?.message;
+    assert.equal(message("secret#12"), undefined);
+    assert.equal(message("secretaa1"), "La contraseña debe incluir al menos un carácter especial");
+    assert.equal(resetPasswordSchema.safeParse({ token: " ", password: "secret#12" }).success, false);
   });
 });

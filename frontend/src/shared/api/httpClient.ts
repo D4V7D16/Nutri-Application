@@ -1,6 +1,6 @@
 import { clearToken, getToken } from './tokenStore'
 
-const API_BASE_PATH = '/api'
+const API_BASE_URL = `${(import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '')}/api`
 const SESSION_REJECTED = { status: 401, code: 'UNAUTHORIZED' } as const
 
 const FALLBACK_ERRORS = {
@@ -56,7 +56,7 @@ function buildHeaders(token: string | null, hasBody: boolean): HeadersInit {
 async function send(path: string, { method = 'GET', body }: ApiRequestOptions, token: string | null): Promise<Response> {
   const hasBody = body !== undefined
   try {
-    return await fetch(`${API_BASE_PATH}${path}`, {
+    return await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers: buildHeaders(token, hasBody),
       body: hasBody ? JSON.stringify(body) : undefined,

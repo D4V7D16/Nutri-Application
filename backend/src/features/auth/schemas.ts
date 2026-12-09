@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { INVALID_RESET_TOKEN_MESSAGE } from "../../shared/http/errors.ts";
 
 export const PASSWORD_LIMITS = { min: 9, max: 128 } as const;
 const NAME_MAX_LENGTH = 100;
 const EMAIL_MAX_LENGTH = 250;
+const RESET_TOKEN_MAX_LENGTH = 128;
 
 const INVALID_EMAIL = "Ingresa un correo electrónico válido";
 const MISSING_PASSWORD = "Ingresa tu contraseña";
@@ -56,11 +58,26 @@ export const loginSchema = z.object({
     .min(1, { error: INVALID_EMAIL })
     .max(EMAIL_MAX_LENGTH, { error: INVALID_EMAIL }),
   password: currentPasswordSchema,
+  remember: z.boolean({ error: "Indica si deseas mantener la sesión iniciada" }).default(false),
 });
 
 export const deleteAccountSchema = z.object({
   password: currentPasswordSchema,
 });
 
+export const forgotPasswordSchema = z.object({
+  email: emailSchema,
+});
+
+export const resetPasswordSchema = z.object({
+  token: z
+    .string({ error: INVALID_RESET_TOKEN_MESSAGE })
+    .trim()
+    .min(1, { error: INVALID_RESET_TOKEN_MESSAGE })
+    .max(RESET_TOKEN_MAX_LENGTH, { error: INVALID_RESET_TOKEN_MESSAGE }),
+  password: newPasswordSchema,
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
