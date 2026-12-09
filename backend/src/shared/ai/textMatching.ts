@@ -27,8 +27,11 @@ function matchesAt(tokens: readonly string[], keywordTokens: readonly string[], 
 }
 
 // Whole-word match tolerating plurals on every word, so "res" does not match "fresca" and "salsas de soya" matches "salsa de soya".
-export function mentionsKeyword(text: string, keyword: string): boolean {
+// An occurrence that begins one of the excluded phrases ("harina de maiz" for "harina") does not count.
+export function mentionsKeyword(text: string, keyword: string, excludedPhrases: readonly string[] = []): boolean {
   const tokens = tokenize(text);
   const keywordTokens = tokenize(keyword);
-  return keywordTokens.length > 0 && tokens.some((_, start) => matchesAt(tokens, keywordTokens, start));
+  const excludedTokens = excludedPhrases.map(tokenize);
+  const isExcludedAt = (start: number) => excludedTokens.some((phrase) => matchesAt(tokens, phrase, start));
+  return keywordTokens.length > 0 && tokens.some((_, start) => matchesAt(tokens, keywordTokens, start) && !isExcludedAt(start));
 }

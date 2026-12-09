@@ -60,6 +60,13 @@ const ALCOHOL = [
   "sangria", "champana",
 ];
 const NON_KOSHER = ["bagre", "anguila", "tiburon", "conejo"];
+const GLUTEN_FREE_FLOURS = [
+  "harina de maiz", "harina precocida de maiz", "harina de arroz", "harina de almendra", "harina de yuca", "harina de garbanzo",
+  "harina de coco",
+];
+
+// Phrases that start with a restricted food but are safe, so plain "harina" is rejected and "harina de maiz" is not.
+const SAFE_PHRASES = new Map<string, readonly string[]>([["harina", GLUTEN_FREE_FLOURS]]);
 
 // Ported from the restriction keywords of the frontend demo generator, extended with the condition suggestions of HU-06.
 const RESTRICTION_RULES: readonly RestrictionRule[] = [
@@ -109,5 +116,5 @@ export function restrictedFoodsFor(conditions: readonly HealthCondition[]): stri
 }
 
 export function findRestrictedMentions(text: string, restrictedFoods: readonly string[]): string[] {
-  return restrictedFoods.filter((food) => mentionsKeyword(text, food));
+  return restrictedFoods.filter((food) => mentionsKeyword(text, food, SAFE_PHRASES.get(food)));
 }

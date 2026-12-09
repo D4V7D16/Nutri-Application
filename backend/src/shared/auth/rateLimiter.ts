@@ -1,4 +1,4 @@
-import type { Request, RequestHandler } from "express";
+import type { Request, RequestHandler, Response } from "express";
 import { tooManyRequests } from "../http/errors.ts";
 
 const DEFAULT_MAX_KEYS = 10_000;
@@ -57,12 +57,16 @@ export function createRateLimiter({ limit, windowMs, maxKeys = DEFAULT_MAX_KEYS,
     return { allowed: false, retryAfterSeconds: Math.ceil((window.resetAt - at) / MS_PER_SECOND) };
   };
 
-  return { consume, size: () => windows.size };
+  const reset = (key: string): void => {
+    windows.delete(key);
+  };
+
+  return { consume, reset, size: () => windows.size };
 }
 
-export function rateLimit(limiter: RateLimiter, keyOf: (req: Request) => string): RequestHandler {
+export function rateLimit(limiter: RateLimiter, keyOf: (req: Request, res: Response) => string): RequestHandler {
   return (req, res, next) => {
-    const { allowed, retryAfterSeconds } = limiter.consume(keyOf(req));
+    const { allowed, retryAfterSeconds } = limiter.consume(keyOf(req, res));
     if (!allowed) {
       res.set("Retry-After", String(retryAfterSeconds));
       throw tooManyRequests();

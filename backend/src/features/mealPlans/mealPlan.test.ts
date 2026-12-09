@@ -116,9 +116,13 @@ const RESTRICTION_CASES: readonly RestrictionCase[] = [
       "Sopa de fideos con pollo", "Pasta boloñesa", "Espaguetis con tomate", "Macarrones gratinados", "Empanadas de carne", "Arepa de trigo",
       "Tortilla de harina", "Pan integral con aguacate", "Galletas de soda", "Tostadas con mermelada", "Cuscús con verduras", "Sémola cocida",
       "Sopa de cebada", "Pan de centeno", "Avena en hojuelas", "Cerveza sin alcohol", "Pollo apanado", "Pescado rebozado", "Milanesa de res",
-      "Arroz con salsas de soya",
+      "Arroz con salsas de soya", "Torta de harina", "Pan de harina de trigo", "Arepa de harina de maíz y harina de trigo",
     ],
-    accepted: ["Agua de panela", "Pancita guisada", "Arepa de maíz con aguacate", "Arroz con pollo y ensalada"],
+    accepted: [
+      "Agua de panela", "Pancita guisada", "Arepa de maíz con aguacate", "Arroz con pollo y ensalada", "Arepa de harina de maíz",
+      "Arepa de harina precocida de maíz", "Colada de harina de arroz", "Torta de harinas de almendras", "Bollo de harina de yuca",
+      "Buñuelos de harina de garbanzo", "Torta de harina de coco",
+    ],
   },
   {
     restriction: condition("allergy", "Huevo"),

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { after, before, beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "node:test";
 import { createApp } from "../../app.ts";
 import { verifyAccessToken } from "../../shared/auth/accessToken.ts";
 import { hashPassword } from "../../shared/auth/password.ts";
@@ -60,7 +60,8 @@ const database: Database = { connection, transactionForUser: (_userId, work) => 
 let server: Server;
 let baseUrl: string;
 
-before(async () => {
+// A fresh app per test so the in-memory attempt limits start empty every time.
+beforeEach(async () => {
   const app = createApp({ database, jwtSecret: SECRET, today: () => "2026-12-08", ai: null });
   await new Promise<void>((resolve) => {
     server = app.listen(0, "127.0.0.1", () => resolve());
@@ -68,7 +69,8 @@ before(async () => {
   baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
 
-after(() => {
+afterEach(() => {
+  server.closeAllConnections();
   server.close();
 });
 
@@ -163,6 +165,24 @@ describe("POST /api/auth/login", () => {
     assert.ok(Number(blocked.headers.get("retry-after")) > 0);
     assert.equal((await send("POST", "/api/auth/login", { email: "otra@correo.com" })).status, 400);
   });
+
+  it("blocks an IP that rotates the email after 30 attempts, without affecting registration", async () => {
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      assert.equal((await send("POST", "/api/auth/login", { email: `rota${attempt}@correo.com` })).status, 400);
+    }
+    const blocked = await send<ErrorBody>("POST", "/api/auth/login", { email: "nueva@correo.com" });
+    assert.deepEqual([blocked.status, blocked.body.error.code], [429, "TOO_MANY_REQUESTS"]);
+    assert.ok(Number(blocked.headers.get("retry-after")) > 0);
+    assert.equal((await send("POST", "/api/auth/register", registration())).status, 201);
+  });
+
+  it("clears the attempts of the account after a successful login", async () => {
+    const email = "ana@correo.com";
+    for (let attempt = 0; attempt < 9; attempt += 1) assert.equal((await send("POST", "/api/auth/login", { email })).status, 400);
+    assert.equal((await login(email)).status, 200);
+    for (let attempt = 0; attempt < 10; attempt += 1) assert.equal((await send("POST", "/api/auth/login", { email })).status, 400);
+    assert.equal((await send("POST", "/api/auth/login", { email })).status, 429);
+  });
 });
 
 describe("/api/auth/me", () => {
@@ -198,5 +218,16 @@ describe("/api/auth/me", () => {
     assert.deepEqual([reply.status, reply.body], [204, null]);
     assert.equal(users.some((user) => user.id === 1), false);
     assert.equal((await send("GET", "/api/auth/me", undefined, body.token)).status, 401);
+  });
+
+  it("blocks the sixth deletion attempt of the same user with 429 and keeps the account", async () => {
+    const { body } = await login("ana@correo.com");
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      assert.equal((await send("DELETE", "/api/auth/me", { password: "otra#1234" }, body.token)).status, 401);
+    }
+    const blocked = await send<ErrorBody>("DELETE", "/api/auth/me", { password: PASSWORD }, body.token);
+    assert.deepEqual([blocked.status, blocked.body.error.code], [429, "TOO_MANY_REQUESTS"]);
+    assert.ok(Number(blocked.headers.get("retry-after")) > 0);
+    assert.equal(users.some((user) => user.id === 1), true);
   });
 });

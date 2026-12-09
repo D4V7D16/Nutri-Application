@@ -33,6 +33,15 @@ describe("rate limiter", () => {
     assert.equal(limiter.consume("b").allowed, true);
   });
 
+  it("starts a key over after a reset, leaving the other keys as they were", () => {
+    const { limiter } = limiterAt();
+    consumeTimes(limiter, "a", 4);
+    consumeTimes(limiter, "b", 4);
+    limiter.reset("a");
+    assert.deepEqual(consumeTimes(limiter, "a", 4), [true, true, true, false]);
+    assert.equal(limiter.consume("b").allowed, false);
+  });
+
   it("never keeps more keys than allowed, dropping expired ones first and then the oldest", () => {
     const { limiter, clock } = limiterAt(0, 2);
     limiter.consume("a");

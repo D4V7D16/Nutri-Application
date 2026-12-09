@@ -1,5 +1,5 @@
 import express, { type Express } from "express";
-import { createAttemptLimit } from "./features/auth/attemptLimit.ts";
+import { createAuthLimits } from "./features/auth/attemptLimit.ts";
 import { createAuthRouter } from "./features/auth/routes.ts";
 import { createAuthService } from "./features/auth/service.ts";
 import { createConditionsRouter } from "./features/conditions/routes.ts";
@@ -45,7 +45,7 @@ export function createApp({ database, jwtSecret, today, ai }: AppDependencies): 
     res.json({ status: "ok" });
   });
 
-  app.use("/api/auth", createAuthRouter(createAuthService(database, jwtSecret), authenticate, createAttemptLimit()));
+  app.use("/api/auth", createAuthRouter(createAuthService(database, jwtSecret), authenticate, createAuthLimits()));
   app.use("/api/profile", authenticate, createProfileRouter(createProfileService(database, today)));
   app.use("/api/health-conditions", authenticate, createConditionsRouter(createConditionsService(database)));
   app.use("/api/measurements", authenticate, createMeasurementsRouter(createMeasurementsService(database, today)));

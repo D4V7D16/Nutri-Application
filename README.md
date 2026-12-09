@@ -148,7 +148,7 @@ Otros comandos:
 
 - Las contraseñas se guardan con scrypt (`node:crypto`) y sal aleatoria. Deben tener entre 9 y 128 caracteres, al menos un número y un carácter especial, igual que el formulario de registro.
 - Un correo desconocido, una cuenta inactiva o una contraseña incorrecta responden lo mismo: `401 INVALID_CREDENTIALS`.
-- Registro e inicio de sesión admiten 10 intentos cada 15 minutos por IP y correo; después responden `429 TOO_MANY_REQUESTS` con `Retry-After`. El conteo vive en la memoria del proceso: se reinicia al reiniciar la API y no se comparte entre instancias.
+- Registro e inicio de sesión admiten 10 intentos cada 15 minutos por IP y correo, y 30 por IP sin importar el correo; un inicio de sesión correcto reinicia el conteo de su correo. Eliminar la cuenta (`DELETE /api/auth/me`) admite 5 intentos cada 15 minutos por usuario. Al superar un límite responden `429 TOO_MANY_REQUESTS` con `Retry-After`. El conteo vive en la memoria del proceso: se reinicia al reiniciar la API y no se comparte entre instancias.
 - Para pruebas manuales sin pasar por el inicio de sesión, `npm run token -- <id>` genera un token de un usuario existente; no funciona con `NODE_ENV=production`.
 
 ### Endpoints
