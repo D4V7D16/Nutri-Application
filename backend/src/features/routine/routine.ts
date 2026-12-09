@@ -3,7 +3,9 @@ import { AppError, ERROR_CODE, type ErrorDetail } from "../../shared/http/errors
 import { addDays } from "../../shared/lib/dates.ts";
 import { CONDITION_TYPE, type ConditionType, type HealthCondition } from "../conditions/types.ts";
 import { GOAL_TYPE, type Goal, type GoalType } from "../goals/types.ts";
+import { plausibleAge } from "../mealPlans/nutrition.ts";
 import { ACTIVITY_LEVEL, type ActivityLevel, type Measurement } from "../measurements/types.ts";
+import type { Profile } from "../profile/types.ts";
 import { ROUTINE_LEVEL, type ExerciseTemplate, type RoutineContext, type RoutineDraft, type RoutineFacts, type RoutineLevel } from "./types.ts";
 
 export const ROUTINE_LENGTH_DAYS = 7;
@@ -79,8 +81,14 @@ export function toRoutineFacts(measurement: Measurement | null, goal: Goal | nul
   };
 }
 
-// Everything the AI generator needs; it throws the same prerequisite error as toRoutineFacts.
-export function toRoutineContext(measurement: Measurement | null, goal: Goal | null, conditions: readonly HealthCondition[]): RoutineContext {
+// Everything the AI generator needs; age and sex are prompt context only and never change the level.
+export function toRoutineContext(
+  measurement: Measurement | null,
+  goal: Goal | null,
+  conditions: readonly HealthCondition[],
+  profile: Profile | null,
+  today: string,
+): RoutineContext {
   const required = requirePrerequisites(measurement, goal);
   const facts = toRoutineFacts(required.measurement, required.goal, conditions);
   return {
@@ -90,6 +98,8 @@ export function toRoutineContext(measurement: Measurement | null, goal: Goal | n
     weightKg: required.measurement.weightKg,
     heightCm: required.measurement.heightCm,
     targetWeightKg: required.goal.targetWeightKg,
+    age: profile ? plausibleAge(profile.birthDate, today) : null,
+    sex: profile?.sex ?? null,
     conditions: [...conditions],
   };
 }

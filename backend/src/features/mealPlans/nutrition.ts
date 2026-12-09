@@ -1,6 +1,7 @@
 import { GOAL_TYPE, type GoalType } from "../goals/types.ts";
 import { ACTIVITY_LEVEL, type ActivityLevel } from "../measurements/types.ts";
-import { SEX, type EnergyFacts, type Sex } from "./types.ts";
+import { SEX, type Sex } from "../profile/types.ts";
+import type { EnergyFacts } from "./types.ts";
 
 const ACTIVITY_FACTOR: Record<ActivityLevel, number> = {
   [ACTIVITY_LEVEL.SEDENTARY]: 1.2,
@@ -41,8 +42,16 @@ export function dailyKcalTarget(facts: EnergyFacts): number {
   return Math.round(Math.max(adjusted, floor) / ROUNDING_KCAL) * ROUNDING_KCAL;
 }
 
+const MAX_AGE_YEARS = 120;
+
 // Whole years between a YYYY-MM-DD birth date and today; birthdays not reached this year do not count.
 export function ageOn(birthDate: string, today: string): number {
   const years = Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4));
   return today.slice(5) < birthDate.slice(5) ? years - 1 : years;
+}
+
+// The age of a saved birth date, or null when it is impossible, so a bad row falls back to the neutral estimate.
+export function plausibleAge(birthDate: string, today: string): number | null {
+  const age = ageOn(birthDate, today);
+  return birthDate < today && age <= MAX_AGE_YEARS ? age : null;
 }

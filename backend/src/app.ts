@@ -1,4 +1,7 @@
 import express, { type Express } from "express";
+import { createAttemptLimit } from "./features/auth/attemptLimit.ts";
+import { createAuthRouter } from "./features/auth/routes.ts";
+import { createAuthService } from "./features/auth/service.ts";
 import { createConditionsRouter } from "./features/conditions/routes.ts";
 import { createConditionsService } from "./features/conditions/service.ts";
 import { createGoalsRouter } from "./features/goals/routes.ts";
@@ -9,6 +12,8 @@ import { createMeasurementsRouter } from "./features/measurements/routes.ts";
 import { createMeasurementsService } from "./features/measurements/service.ts";
 import { createPantryRouter } from "./features/pantry/routes.ts";
 import { createPantryService } from "./features/pantry/service.ts";
+import { createProfileRouter } from "./features/profile/routes.ts";
+import { createProfileService } from "./features/profile/service.ts";
 import { createRoutineRouter } from "./features/routine/routes.ts";
 import { createRoutineService } from "./features/routine/service.ts";
 import { createSetupRouter } from "./features/setup/routes.ts";
@@ -40,6 +45,8 @@ export function createApp({ database, jwtSecret, today, ai }: AppDependencies): 
     res.json({ status: "ok" });
   });
 
+  app.use("/api/auth", createAuthRouter(createAuthService(database, jwtSecret), authenticate, createAttemptLimit()));
+  app.use("/api/profile", authenticate, createProfileRouter(createProfileService(database, today)));
   app.use("/api/health-conditions", authenticate, createConditionsRouter(createConditionsService(database)));
   app.use("/api/measurements", authenticate, createMeasurementsRouter(createMeasurementsService(database, today)));
   app.use("/api/goals", authenticate, createGoalsRouter(createGoalsService(database, today)));

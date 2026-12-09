@@ -3,9 +3,8 @@ import { useRequiredUser } from '@/features/auth'
 import { usePantry } from '@/features/pantry'
 import { ProfessionalSupportBanner } from '@/features/warnings'
 import { ROUTES } from '@/shared/config/routes'
-import { dayNumberSince } from '@/shared/lib/date'
 import { formatLongDate } from '@/shared/lib/format'
-import { PageHeader, Pill } from '@/shared/ui'
+import { PageHeader } from '@/shared/ui'
 import { useDailyPlan } from '../hooks/useDailyPlan'
 import { CaloriesCard } from './CaloriesCard'
 import { MealListCard } from './MealListCard'
@@ -24,7 +23,6 @@ export function PlanPage() {
         eyebrow="Tu bienestar, a tu ritmo"
         title={`¡Hola, ${user.name}! ✨`}
         subtitle={formatLongDate(new Date())}
-        aside={<Pill>🔥 Día {dayNumberSince(user.createdAt)}</Pill>}
       />
       <ProfessionalSupportBanner />
       <div className="grid">

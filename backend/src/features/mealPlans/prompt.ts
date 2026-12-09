@@ -6,7 +6,8 @@ import type { GoalType } from "../goals/types.ts";
 import type { ActivityLevel } from "../measurements/types.ts";
 import type { PantryItem, PantryUnit } from "../pantry/types.ts";
 import { MEAL_PLAN_LENGTH_DAYS } from "./mealPlan.ts";
-import { MEAL_TYPE, type MealPlanContext, type Sex } from "./types.ts";
+import type { Sex } from "../profile/types.ts";
+import { MEAL_TYPE, type MealPlanContext } from "./types.ts";
 
 export const KCAL_PROMPT_TOLERANCE_PERCENT = 10;
 

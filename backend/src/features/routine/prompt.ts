@@ -4,6 +4,7 @@ import { calculateBmi } from "../../shared/lib/bodyMetrics.ts";
 import type { ConditionType, HealthCondition, Severity } from "../conditions/types.ts";
 import type { GoalType } from "../goals/types.ts";
 import type { ActivityLevel } from "../measurements/types.ts";
+import type { Sex } from "../profile/types.ts";
 import { ROUTINE_LENGTH_DAYS } from "./routine.ts";
 import type { RoutineContext, RoutineLevel } from "./types.ts";
 
@@ -41,6 +42,8 @@ const SEVERITY_LABELS: Record<Severity, string> = {
   moderate: "moderada",
   severe: "severa",
 };
+
+const SEX_LABELS: Record<Sex, string> ={ female: "femenino", male: "masculino" };
 
 const SYSTEM_PROMPT = [
   "Eres el asistente de orientación en actividad física de una aplicación colombiana de hábitos saludables.",
@@ -101,14 +104,16 @@ function describeCondition(condition: HealthCondition): string {
   return `- ${parts.filter(Boolean).join(" | ")}`;
 }
 
+// Age and sex appear only when the profile has them; they are context, the level above still rules.
 function describeUser(context: RoutineContext): string[] {
-  const target = context.targetWeightKg === null ? [] : [`- peso objetivo: ${context.targetWeightKg} kg`];
   return [
     `- nivel de la rutina: ${LEVEL_LABELS[context.level]}`,
     `- objetivo activo: ${GOAL_LABELS[context.facts.goalType]}`,
     `- nivel de actividad física: ${ACTIVITY_LABELS[context.facts.activityLevel]}`,
     `- peso: ${context.weightKg} kg, estatura: ${context.heightCm} cm, IMC: ${calculateBmi(context.weightKg, context.heightCm)}`,
-    ...target,
+    ...(context.targetWeightKg === null ? [] : [`- peso objetivo: ${context.targetWeightKg} kg`]),
+    ...(context.age === null ? [] : [`- edad: ${context.age} años`]),
+    ...(context.sex === null ? [] : [`- sexo: ${SEX_LABELS[context.sex]}`]),
     `- requiere bajo impacto: ${context.lowImpact ? "sí" : "no"}`,
   ];
 }

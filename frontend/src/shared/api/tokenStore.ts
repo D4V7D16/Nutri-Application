@@ -14,9 +14,8 @@ function notifyListeners(): void {
   listeners.forEach((listener) => listener())
 }
 
-// The stored token wins; the dev token from VITE_DEV_ACCESS_TOKEN only covers the time before a real login exists.
 export function getToken(): string | null {
-  return readStoredToken() ?? (import.meta.env.VITE_DEV_ACCESS_TOKEN || null)
+  return readStoredToken()
 }
 
 export function setToken(token: string): void {

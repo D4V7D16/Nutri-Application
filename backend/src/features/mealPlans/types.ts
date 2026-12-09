@@ -3,6 +3,7 @@ import type { HealthCondition } from "../conditions/types.ts";
 import type { GoalType } from "../goals/types.ts";
 import type { ActivityLevel } from "../measurements/types.ts";
 import type { PantryItem } from "../pantry/types.ts";
+import type { Sex } from "../profile/types.ts";
 
 export const MEAL_TYPE = {
   BREAKFAST: "breakfast",
@@ -12,18 +13,6 @@ export const MEAL_TYPE = {
 } as const;
 
 export type MealType = (typeof MEAL_TYPE)[keyof typeof MEAL_TYPE];
-
-export const SEX = {
-  FEMALE: "female",
-  MALE: "male",
-} as const;
-
-export type Sex = (typeof SEX)[keyof typeof SEX];
-
-export interface PersonalData {
-  birthDate: string | null;
-  sex: Sex | null;
-}
 
 export interface MealPlanItemDraft {
   dayNumber: number;

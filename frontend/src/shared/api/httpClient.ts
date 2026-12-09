@@ -13,6 +13,7 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 export interface ApiRequestOptions {
   method?: HttpMethod
   body?: unknown
+  token?: string
 }
 
 export interface ApiErrorDetail {
@@ -81,14 +82,19 @@ function toApiError(status: number, body: unknown): ApiError {
   return new ApiError(status, code, message, details ?? [])
 }
 
-// JSON request against the backend; a 401 UNAUTHORIZED drops the stored token (a wrong-password 401 does not).
+function isSessionRejected(error: ApiError): boolean {
+  return error.status === SESSION_REJECTED.status && error.code === SESSION_REJECTED.code
+}
+
+// JSON request with the stored token, or an explicit one not stored yet; a rejected stored token is dropped (a wrong-password 401 is not).
 export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const token = getToken()
+  const usesStoredToken = options.token === undefined
+  const token = options.token ?? getToken()
   const response = await send(path, options, token)
   if (response.status === 204) return undefined as T
   const body = await readJson(response)
   if (response.ok) return body as T
   const error = toApiError(response.status, body)
-  if (token && error.status === SESSION_REJECTED.status && error.code === SESSION_REJECTED.code) clearToken()
+  if (usesStoredToken && token && isSessionRejected(error)) clearToken()
   throw error
 }

@@ -1,143 +1,83 @@
 import type { SubmitEvent } from 'react'
-import { Button, FieldShell } from '@/shared/ui'
-import { LOGIN_MODE_COPY } from '../constants'
+import { FieldError } from '@/shared/api'
+import { todayIsoDate } from '@/shared/lib/date'
+import { Button, FieldShell, InputField, SelectField } from '@/shared/ui'
+import { LOGIN_MODE_COPY, SEX_OPTIONS, TERMS_LABEL } from '../constants'
 import type { LoginFormController } from '../hooks/useLoginForm'
+import { calculateAge } from '../lib/personalData'
 import { PasswordField } from './PasswordField'
+import { PasswordGuide } from './PasswordGuide'
 import './LoginForm.css'
 
+const ALERT_TITLES = { login: 'No pudimos iniciar sesión', signup: 'No pudimos crear tu cuenta' } as const
+
 export function LoginForm({ form }: { form: LoginFormController }) {
-  const isForgotMode = form.mode === 'forgot'
-
-  const passwordRequirements = [
-    {
-      id: 'length',
-      label: 'Más de 8 caracteres (mínimo 9)',
-      valid: form.password.length > 8,
-    },
-    {
-      id: 'number',
-      label: 'Al menos un número (0–9)',
-      valid: /\d/.test(form.password),
-    },
-    {
-      id: 'special',
-      label: 'Al menos un carácter especial (!, @, #, etc.)',
-      valid: /[^\p{L}\p{N}\s]/u.test(form.password),
-    },
-  ]
-
-  const fulfilledRequirements = passwordRequirements.filter((requirement) => requirement.valid).length
+  const { mode, form: values, fieldErrors } = form
+  const isSignup = mode === 'signup'
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    void form.submit()
+    form.submit()
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} noValidate={isSignup}>
+      {isSignup && (
+        <>
+          <FieldShell id="signupName" label="Nombre">
+            <input
+              id="signupName"
+              placeholder="¿Cómo te llamas?"
+              autoComplete="name"
+              required
+              value={values.name}
+              onChange={(event) => form.setField('name', event.target.value)}
+            />
+          </FieldShell>
+          <FieldError message={fieldErrors.name} />
+        </>
+      )}
+
       <FieldShell id="loginEmail" label="Correo electrónico">
         <input
           id="loginEmail"
           type="email"
           placeholder="tu@correo.com"
-          autoComplete="username"
+          autoComplete={isSignup ? 'email' : 'username'}
           required
-          value={form.email}
-          onChange={(event) => {
-            form.clearAuthError()
-            form.setEmail(event.target.value)
-          }}
+          value={values.email}
+          onChange={(event) => form.setField('email', event.target.value)}
         />
       </FieldShell>
+      <FieldError message={fieldErrors.email} />
 
-      {!isForgotMode && (
-        <PasswordField
-          value={form.password}
-          isVisible={form.isPasswordVisible}
-          showForgotLink={form.mode === 'login'}
-          onValueChange={(value) => {
-            form.clearAuthError()
-            form.setPassword(value)
-          }}
-          onToggleVisibility={form.togglePasswordVisibility}
-          onForgot={() => form.changeMode('forgot')}
-        />
+      {mode !== 'forgot' && (
+        <>
+          <PasswordField
+            value={values.password}
+            isVisible={form.isPasswordVisible}
+            showForgotLink={mode === 'login'}
+            autoComplete={isSignup ? 'new-password' : 'current-password'}
+            onValueChange={(value) => form.setField('password', value)}
+            onToggleVisibility={form.togglePasswordVisibility}
+            onForgot={() => form.changeMode('forgot')}
+          />
+          <FieldError message={fieldErrors.password} />
+        </>
       )}
 
-      {form.mode === 'login' && form.authError && (
+      {isSignup && <SignupExtras form={form} />}
+
+      {mode !== 'forgot' && form.authError && (
         <div className="auth-login-alert" role="alert">
-          <strong>No pudimos iniciar sesión</strong>
+          <strong>{ALERT_TITLES[mode]}</strong>
           <p>{form.authError}</p>
         </div>
       )}
 
-      {form.mode === 'signup' && (
-        <div className="password-guide">
-          <div className="password-guide-header">
-            <strong>Seguridad de tu contraseña</strong>
-            <span>{fulfilledRequirements} de 3 requisitos</span>
-          </div>
-
-          <div
-            className="password-guide-progress"
-            role="progressbar"
-            aria-label="Requisitos de contraseña cumplidos"
-            aria-valuenow={fulfilledRequirements}
-            aria-valuemin={0}
-            aria-valuemax={3}
-          >
-            <span style={{ width: `${(fulfilledRequirements / 3) * 100}%` }} />
-          </div>
-
-          <ul className="password-guide-list">
-            {passwordRequirements.map((requirement) => (
-              <li key={requirement.id} className={requirement.valid ? 'valid' : ''}>
-                <span aria-hidden="true">{requirement.valid ? '✓' : '○'}</span>
-                {requirement.label}
-              </li>
-            ))}
-          </ul>
-
-          <div className="password-guide-footer">
-            <span>{form.password.length} caracteres ingresados</span>
-            <span>{fulfilledRequirements === 3 ? '✓ Requisitos completos' : 'Pendiente'}</span>
-          </div>
-        </div>
-      )}
-
-      {form.mode === 'signup' && (
-        <>
-          <FieldShell id="confirmPassword" label="Confirmar contraseña">
-            <input
-              id="confirmPassword"
-              type="password"
-              placeholder="Repite tu contraseña"
-              autoComplete="new-password"
-              required
-              value={form.confirmPassword}
-              onChange={(event) => form.setConfirmPassword(event.target.value)}
-            />
-          </FieldShell>
-
-          {form.confirmPassword.length > 0 && (
-            <p
-              className={`password-match ${form.password === form.confirmPassword ? 'is-valid' : 'is-invalid'}`}
-              role="status"
-              aria-live="polite"
-            >
-              {form.password === form.confirmPassword ? '✓ Las contraseñas coinciden' : '✕ Las contraseñas no coinciden'}
-            </p>
-          )}
-        </>
-      )}
-
-      {form.mode === 'login' && (
+      {mode === 'login' && (
         <label className="remember-row">
-          <input
-            type="checkbox"
-            checked={form.rememberMe}
-            onChange={(event) => form.setRememberMe(event.target.checked)}
-          />
+          <input type="checkbox" checked={form.rememberMe} onChange={(event) => form.setRememberMe(event.target.checked)} />
           Recordarme en este dispositivo
         </label>
       )}
@@ -146,15 +86,73 @@ export function LoginForm({ form }: { form: LoginFormController }) {
         {form.isSubmitting ? (
           <>
             <span className="login-spinner" aria-hidden="true" />
-            {form.mode === 'signup' ? 'Creando cuenta...' : 'Iniciando sesión...'}
+            {isSignup ? 'Creando cuenta...' : 'Iniciando sesión...'}
           </>
         ) : (
           <>
-            {LOGIN_MODE_COPY[form.mode].submitLabel}
+            {LOGIN_MODE_COPY[mode].submitLabel}
             <span>→</span>
           </>
         )}
       </Button>
     </form>
+  )
+}
+
+function SignupExtras({ form }: { form: LoginFormController }) {
+  const { form: values, fieldErrors } = form
+  const passwordsMatch = values.password === values.confirmPassword
+  const age = calculateAge(values.birthDate)
+
+  return (
+    <>
+      <PasswordGuide password={values.password} />
+
+      <FieldShell id="confirmPassword" label="Confirmar contraseña">
+        <input
+          id="confirmPassword"
+          type="password"
+          placeholder="Repite tu contraseña"
+          autoComplete="new-password"
+          required
+          value={values.confirmPassword}
+          onChange={(event) => form.setField('confirmPassword', event.target.value)}
+        />
+      </FieldShell>
+
+      {values.confirmPassword.length > 0 && (
+        <p className={`password-match ${passwordsMatch ? 'is-valid' : 'is-invalid'}`} role="status" aria-live="polite">
+          {passwordsMatch ? '✓ Las contraseñas coinciden' : '✕ Las contraseñas no coinciden'}
+        </p>
+      )}
+      <FieldError message={fieldErrors.confirmPassword} />
+
+      <InputField
+        id="signupBirthDate"
+        label="Fecha de nacimiento"
+        type="date"
+        autoComplete="bday"
+        required
+        max={todayIsoDate()}
+        hint={age === null ? undefined : `${age} años`}
+        value={values.birthDate}
+        onValueChange={(value) => form.setField('birthDate', value)}
+      />
+      <FieldError message={fieldErrors.birthDate} />
+
+      <SelectField id="signupSex" label="Sexo" value={values.sex} options={SEX_OPTIONS} onValueChange={(value) => form.setField('sex', value)} />
+      <FieldError message={fieldErrors.sex} />
+
+      <label className="remember-row">
+        <input
+          type="checkbox"
+          required
+          checked={values.acceptTerms}
+          onChange={(event) => form.setField('acceptTerms', event.target.checked)}
+        />
+        {TERMS_LABEL}
+      </label>
+      <FieldError message={fieldErrors.acceptTerms} />
+    </>
   )
 }

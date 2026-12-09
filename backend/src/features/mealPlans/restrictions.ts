@@ -7,28 +7,65 @@ interface RestrictionRule {
 }
 
 const PEANUT = ["mani", "cacahuate", "cacahuete"];
-const TREE_NUTS = ["frutos secos", "nuez", "nueces", "almendra", "maranon", "pistacho", "avellana", "macadamia", "pecana"];
-const SHELLFISH = ["marisco", "camaron", "langostino", "langosta", "cangrejo", "jaiba", "calamar", "pulpo", "mejillon", "almeja", "ostra", "piangua"];
-const FISH = ["pescado", "atun", "salmon", "tilapia", "mojarra", "trucha", "bagre", "sardina", "bocachico", "merluza", "robalo", "corvina", "bacalao"];
-const EGG = ["huevo", "omelet", "omelette", "mayonesa", "merengue"];
-const DAIRY = [
-  "leche", "lacteo", "lactosa", "queso", "quesillo", "cuajada", "yogur", "yogurt", "kumis", "kefir", "mantequilla", "crema de leche",
-  "arequipe", "suero costeno", "requeson", "helado", "pandebono", "pan de bono", "almojabana", "bunuelo",
+const TREE_NUTS = [
+  "frutos secos", "nuez", "almendra", "maranon", "anacardo", "pistacho", "avellana", "macadamia", "pecana", "castana", "mazapan", "turron",
+  "nutella",
 ];
-const WHEAT = ["trigo", "pan", "pasta", "espagueti", "macarron", "galleta", "tostada", "harina de trigo", "cuscus", "seitan"];
-const GLUTEN = [...WHEAT, "gluten", "cebada", "centeno", "avena", "malta"];
-const SOY = ["soya", "soja", "tofu"];
-const FRUCTOSE = ["fructosa", "miel", "agave", "mango", "manzana", "pera", "sandia", "jugo"];
-const PORK = ["cerdo", "tocino", "tocineta", "chicharron", "jamon", "chorizo", "salchicha", "salchichon", "morcilla", "lechona"];
-const MEAT = ["carne", "res", "ternera", "pollo", "pavo", "gallina", "higado", "lomo", "sobrebarriga", "bistec", "hamburguesa", ...PORK];
+const SHELLFISH = [
+  "marisco", "crustaceo", "molusco", "camaron", "langostino", "langosta", "cangrejo", "jaiba", "calamar", "pulpo", "mejillon", "almeja",
+  "ostra", "piangua", "chipichipi", "caracol", "vieira", "gamba", "paella", "ceviche",
+];
+const FISH = [
+  "pescado", "atun", "salmon", "tilapia", "mojarra", "trucha", "bagre", "sardina", "bocachico", "merluza", "robalo", "corvina", "bacalao",
+  "pargo", "cachama", "anchoa", "arenque", "lenguado", "surimi", "sushi", "ceviche",
+];
+const EGG = [
+  "huevo", "clara", "yema", "omelet", "omelette", "revoltillo", "perico", "tortilla espanola", "mayonesa", "alioli", "salsa tartara",
+  "merengue", "flan", "carbonara", "apanado", "apanada", "rebozado", "rebozada", "empanizado", "empanizada", "pancake", "panqueque", "crepe",
+  "crepa", "waffle", "ponque", "bizcocho", "brownie", "bunuelo", "almojabana", "pandebono", "pan de bono",
+];
+const DAIRY = [
+  "leche", "lacteo", "lactosa", "queso", "quesito", "quesillo", "quesadilla", "cuajada", "requeson", "mozzarella", "mozarela", "ricotta",
+  "ricota", "parmesano", "mascarpone", "cheddar", "yogur", "yogurt", "kumis", "kefir", "suero", "mantequilla", "ghee", "crema", "nata",
+  "chantilly", "natilla", "flan", "arequipe", "manjar", "helado", "pandebono", "pan de bono", "pandeyuca", "pan de yuca", "almojabana",
+  "bunuelo",
+];
+const WHEAT = [
+  "trigo", "harina", "pan", "pancito", "panecillo", "sanduche", "sandwich", "hamburguesa", "perro caliente", "pizza", "pasta", "fideo", "tallarin", "espagueti", "spaghetti",
+  "macarron", "lasana", "ravioli", "galleta", "tostada", "cuscus", "semola", "bulgur", "seitan", "espelta", "empanada", "apanado", "apanada",
+  "rebozado", "rebozada", "empanizado", "empanizada", "milanesa", "croqueta", "pancake", "panqueque", "crepe", "crepa", "waffle", "ponque",
+  "bizcocho", "brownie", "salsa de soya", "salsa de soja",
+];
+// Oats are included because Colombian oats are not certified gluten-free and are commonly cross-contaminated.
+const GLUTEN = [...WHEAT, "gluten", "cebada", "centeno", "avena", "granola", "muesli", "malta", "cerveza", "refajo", "salsa inglesa"];
+const SOY = ["soya", "soja", "tofu", "tempeh", "edamame", "miso"];
+const FRUCTOSE = [
+  "fructosa", "miel", "agave", "jarabe", "almibar", "mango", "manzana", "pera", "sandia", "uva", "cereza", "higo", "mermelada", "jugo",
+  "nectar", "gaseosa",
+];
+const PORK = [
+  "cerdo", "puerco", "marrano", "tocino", "tocineta", "beicon", "bacon", "panceta", "chicharron", "jamon", "pernil", "chorizo", "salchicha",
+  "salchipapa", "perro caliente", "salchichon", "butifarra", "longaniza", "mortadela", "salami", "pepperoni", "embutido", "morcilla", "lechona",
+  "tamal", "bandeja paisa", "manteca", "gelatina", "grenetina",
+];
+const MEAT = [
+  "carne", "res", "ternera", "pollo", "pavo", "gallina", "pato", "codorniz", "cordero", "conejo", "chivo", "higado", "lomo", "pechuga",
+  "costilla", "chuleta", "churrasco", "sobrebarriga", "bistec", "hamburguesa", "albondiga", "mondongo", "ajiaco", "sancocho", "alitas",
+  ...PORK,
+];
 const VEGETARIAN = [...MEAT, ...FISH, ...SHELLFISH];
-const ALCOHOL = ["alcohol", "vino", "cerveza", "licor", "aguardiente", "ron"];
+const HONEY = ["miel", "jalea real"];
+const ALCOHOL = [
+  "alcohol", "vino", "cerveza", "refajo", "licor", "aguardiente", "ron", "chicha", "canelazo", "whisky", "vodka", "tequila", "brandy",
+  "sangria", "champana",
+];
+const NON_KOSHER = ["bagre", "anguila", "tiburon", "conejo"];
 
 // Ported from the restriction keywords of the frontend demo generator, extended with the condition suggestions of HU-06.
 const RESTRICTION_RULES: readonly RestrictionRule[] = [
-  { triggers: ["mani", "cacahuate"], foods: PEANUT },
-  { triggers: ["frutos secos", "nuez", "nueces", "almendra"], foods: TREE_NUTS },
-  { triggers: ["marisco", "camaron", "crustaceo"], foods: SHELLFISH },
+  { triggers: ["mani", "cacahuate", "cacahuete"], foods: PEANUT },
+  { triggers: ["frutos secos", "nuez", "almendra"], foods: TREE_NUTS },
+  { triggers: ["marisco", "camaron", "crustaceo", "molusco"], foods: SHELLFISH },
   { triggers: ["pescado"], foods: FISH },
   { triggers: ["huevo"], foods: EGG },
   { triggers: ["leche", "lactosa", "lacteo"], foods: DAIRY },
@@ -36,11 +73,12 @@ const RESTRICTION_RULES: readonly RestrictionRule[] = [
   { triggers: ["gluten", "celiaca", "celiaco", "celiaquia"], foods: GLUTEN },
   { triggers: ["soya", "soja"], foods: SOY },
   { triggers: ["fructosa"], foods: FRUCTOSE },
-  { triggers: ["cerdo"], foods: PORK },
+  { triggers: ["cerdo", "puerco"], foods: PORK },
+  { triggers: ["alcohol"], foods: ALCOHOL },
   { triggers: ["vegetariana", "vegetariano"], foods: VEGETARIAN },
-  { triggers: ["vegana", "vegano"], foods: [...VEGETARIAN, ...DAIRY, ...EGG, "miel"] },
+  { triggers: ["vegana", "vegano"], foods: [...VEGETARIAN, ...DAIRY, ...EGG, ...HONEY] },
   { triggers: ["halal"], foods: [...PORK, ...ALCOHOL] },
-  { triggers: ["kosher"], foods: [...PORK, ...SHELLFISH] },
+  { triggers: ["kosher"], foods: [...PORK, ...SHELLFISH, ...NON_KOSHER] },
 ];
 
 // Conditions whose own description words name foods to avoid; a disease description ("diabetes tipo 2") does not.

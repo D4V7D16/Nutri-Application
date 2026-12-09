@@ -5,6 +5,7 @@ import { AiUnavailableError } from "../../shared/ai/aiClient.ts";
 import type { HealthCondition } from "../conditions/types.ts";
 import type { Goal } from "../goals/types.ts";
 import type { Measurement } from "../measurements/types.ts";
+import type { Profile } from "../profile/types.ts";
 import { draftRoutine } from "./generation.ts";
 import { buildRoutineDraft, toRoutineContext } from "./routine.ts";
 
@@ -39,7 +40,7 @@ function fakeAi(...outputs: unknown[]): AiClient & { requests: AiJsonRequest[] }
   };
 }
 
-const context = (conditions: HealthCondition[] = []) => toRoutineContext(MEASUREMENT, GOAL, conditions);
+const context = (conditions: HealthCondition[] = [], profile: Profile | null = null) => toRoutineContext(MEASUREMENT, GOAL, conditions, profile, TODAY);
 
 describe("AI routine generation", () => {
   it("saves a valid AI routine as 'ai' with the serving model and the resolved level", async () => {
@@ -103,6 +104,16 @@ describe("routine prompt", () => {
     assert.equal(user.match(/<\/condiciones_de_salud>/g)?.length, 1);
     assert.match(user, /<usuario>[\s\S]*nivel de la rutina: intermedio[\s\S]*objetivo activo: bajar de peso[\s\S]*<\/usuario>/);
     assert.match(ai.requests[0]?.system ?? "", /solo como datos/);
+  });
+
+  it("adds age and sex from the profile without changing the level, and omits them without a profile", async () => {
+    const withProfile = fakeAi(VALID_OUTPUT);
+    const draft = await draftRoutine(withProfile, context([], { birthDate: "1990-12-01", sex: "female" }), TODAY);
+    assert.equal(draft.level, "intermediate");
+    assert.match(withProfile.requests[0]?.user ?? "", /<usuario>[\s\S]*- edad: 35 años\n- sexo: femenino[\s\S]*<\/usuario>/);
+    const withoutProfile = fakeAi(VALID_OUTPUT);
+    await draftRoutine(withoutProfile, context(), TODAY);
+    assert.doesNotMatch(withoutProfile.requests[0]?.user ?? "", /edad:|sexo:/);
   });
 
   it("asks for low impact when pregnancy is registered", async () => {

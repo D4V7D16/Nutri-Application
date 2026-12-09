@@ -1,86 +1,62 @@
-
 import { useState } from 'react'
-import {
-  AUTH_ERROR_MESSAGES,
-  useAuth,
-  type User,
-} from '@/features/auth'
+import { clearPendingPersonalData, type PendingPersonalData } from '@/features/auth'
+import { getErrorMessage, invalidateQueries, QUERY_KEYS, setQueryData, toFieldErrors, type FieldErrors } from '@/shared/api'
 import { useToast } from '@/shared/ui'
-import { PROFILE_MESSAGES } from '../constants'
-import {
-  getProfileFormErrors,
-  isProfileFormValid,
-  toProfileForm,
-} from '../lib/profileForm'
-import type { ProfileForm } from '../types'
+import { PROFILE_FIELDS, PROFILE_MESSAGES } from '../constants'
+import { isSameProfileForm, toInitialProfileForm, toProfileForm, toProfileUpdate, validateProfileForm } from '../lib/profileForm'
+import { updateProfile } from '../services/profileService'
+import type { Profile, ProfileField, ProfileForm } from '../types'
 
-export function useProfileForm(user: User) {
-  const { updateProfile } = useAuth()
+// Edits stay local until saved; a successful save refreshes the cached profile and the signed-in user's name.
+export function useProfileForm(profile: Profile, pending: PendingPersonalData | null) {
   const showToast = useToast()
+  const [form, setForm] = useState<ProfileForm>(() => toInitialProfileForm(profile, pending))
+  const [savedForm, setSavedForm] = useState<ProfileForm>(() => toProfileForm(profile))
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors<ProfileField>>(() => pending?.fieldErrors ?? {})
+  const [isSaving, setSaving] = useState(false)
 
-  const [form, setForm] = useState<ProfileForm>(
-    () => toProfileForm(user)
-  )
-
-  const [savedForm, setSavedForm] = useState<ProfileForm>(
-    () => toProfileForm(user)
-  )
-
-  const [showErrors, setShowErrors] = useState(false)
-
-  const errors = getProfileFormErrors(form)
-
-  // Identificar cambios pendientes
-  const isDirty =
-    form.name !== savedForm.name ||
-    form.email !== savedForm.email ||
-    form.role !== savedForm.role
-
-  const setField = <K extends keyof ProfileForm>(
-    field: K,
-    value: ProfileForm[K]
-  ) => {
-    setForm((current) => ({
-      ...current,
-      [field]: value,
-    }))
+  const setField = <K extends ProfileField>(field: K, value: ProfileForm[K]) => {
+    setForm((current) => ({ ...current, [field]: value }))
+    setFieldErrors((current) => ({ ...current, [field]: undefined }))
   }
 
-  // Restaurar los últimos datos guardados
   const cancelChanges = () => {
-    setForm({ ...savedForm })
-    setShowErrors(false)
+    setForm(savedForm)
+    setFieldErrors({})
   }
 
-  const save = () => {
-    if (!isDirty) return
+  const persist = async () => {
+    const errors = validateProfileForm(form)
+    const update = toProfileUpdate(form)
+    setFieldErrors(errors)
+    if (!update || Object.values(errors).some(Boolean)) return showToast(PROFILE_MESSAGES.invalid)
 
-    setShowErrors(true)
-
-    if (!isProfileFormValid(form)) {
-      showToast(PROFILE_MESSAGES.invalid)
-      return
-    }
-
-    const result = updateProfile(form)
-
-    if (result.ok) {
-      setSavedForm({ ...form })
-      setShowErrors(false)
+    setSaving(true)
+    try {
+      const saved = await updateProfile(update)
+      setQueryData<Profile>(QUERY_KEYS.profile, () => saved)
+      invalidateQueries(QUERY_KEYS.currentUser)
+      clearPendingPersonalData()
+      setForm(toProfileForm(saved))
+      setSavedForm(toProfileForm(saved))
       showToast(PROFILE_MESSAGES.saved)
-    } else {
-      showToast(AUTH_ERROR_MESSAGES[result.error])
+    } catch (error) {
+      setFieldErrors(toFieldErrors(error, PROFILE_FIELDS))
+      showToast(getErrorMessage(error))
+    } finally {
+      setSaving(false)
     }
   }
 
   return {
     form,
+    fieldErrors,
+    isSaving,
+    isDirty: !isSameProfileForm(form, savedForm),
     setField,
-    save,
-    errors,
-    showErrors,
-    isDirty,
     cancelChanges,
+    save: () => {
+      if (!isSaving) void persist()
+    },
   }
 }
- 

@@ -78,6 +78,10 @@ describe("public routes", () => {
 describe("authentication", () => {
   it("protects every private route", async () => {
     const routes = [
+      ["GET", "/api/auth/me"],
+      ["DELETE", "/api/auth/me"],
+      ["GET", "/api/profile"],
+      ["PUT", "/api/profile"],
       ["GET", "/api/health-conditions"],
       ["POST", "/api/health-conditions"],
       ["PUT", "/api/health-conditions/declaration"],

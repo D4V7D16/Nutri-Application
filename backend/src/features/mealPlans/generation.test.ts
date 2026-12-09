@@ -10,14 +10,13 @@ import type { PantryItem } from "../pantry/types.ts";
 import { buildFallbackMealPlan } from "./fallback.ts";
 import { draftMealPlan } from "./generation.ts";
 import { toMealPlanContext } from "./mealPlan.ts";
-import type { MealPlanDraft, PersonalData } from "./types.ts";
+import type { MealPlanDraft } from "./types.ts";
 
 const TODAY = "2026-12-08";
 const MODEL = "claude-opus-5-5";
 
 const MEASUREMENT: Measurement = { id: "1", weightKg: 70, heightCm: 170, activityLevel: "moderate", measuredAt: TODAY, createdAt: "" };
 const GOAL: Goal = { id: "2", type: "maintain", targetWeightKg: null, targetDate: null, status: "active", createdAt: "" };
-const NO_PROFILE: PersonalData = { birthDate: null, sex: null };
 
 function condition(type: HealthCondition["type"], description: string, notes = ""): HealthCondition {
   return { id: "3", type, description, severity: "severe", diagnosedByProfessional: "yes", underTreatment: null, notes, createdAt: "", updatedAt: "" };
@@ -29,8 +28,25 @@ function pantryItem(name: string): PantryItem {
 
 const PEANUT_AND_LACTOSE = [condition("allergy", "Maní"), condition("intolerance", "Lactosa")];
 
+const ALL_RESTRICTIONS = [
+  condition("disease", "Enfermedad celíaca"),
+  condition("allergy", "Huevo"),
+  condition("intolerance", "Lactosa"),
+  condition("allergy", "Maní"),
+  condition("allergy", "Frutos secos"),
+  condition("allergy", "Mariscos"),
+  condition("allergy", "Pescado"),
+  condition("allergy", "Soya"),
+  condition("intolerance", "Fructosa"),
+  condition("dietary_restriction", "Sin cerdo"),
+  condition("dietary_restriction", "Vegetariana"),
+  condition("dietary_restriction", "Vegana"),
+  condition("dietary_restriction", "Halal"),
+  condition("dietary_restriction", "Kosher"),
+];
+
 const context = (conditions: HealthCondition[] = [], pantry: PantryItem[] = []) =>
-  toMealPlanContext({ measurement: MEASUREMENT, goal: GOAL, conditions, pantry, personal: NO_PROFILE }, TODAY);
+  toMealPlanContext({ measurement: MEASUREMENT, goal: GOAL, conditions, pantry, profile: null }, TODAY);
 
 // Four meals that add up to the target exactly: 25 % + 35 % + 15 % + 25 %.
 function week(target: number, describe: (day: number, mealType: string) => string = () => "Arroz con pollo y ensalada") {
@@ -121,6 +137,14 @@ describe("AI meal plan generation", () => {
     assert.deepEqual(mentionsAny(draft, ["mani", "leche", "queso", "yogur"]), []);
   });
 
+  it("rejects noodle soup for a celiac user", async () => {
+    const celiac = context([condition("disease", "Enfermedad celíaca")]);
+    const withNoodles = (day: number, mealType: string) => (day === 2 && mealType === "lunch" ? "Sopa de fideos con pollo" : "Arroz con pollo y ensalada");
+    const ai = fakeAi(week(celiac.dailyKcalTarget, withNoodles), week(celiac.dailyKcalTarget, withNoodles));
+    assert.equal((await draftMealPlan(ai, celiac, TODAY)).generationMode, "fallback");
+    assert.match(ai.requests[1]?.user ?? "", /Día 2, almuerzo: menciona alimentos prohibidos para este usuario \(fideo\)/);
+  });
+
   it("accepts the same foods when no condition restricts them", async () => {
     const withPeanut = (day: number) => (day === 3 ? "Tostada con mantequilla de maní" : "Arroz con pollo y ensalada");
     assert.equal((await draftMealPlan(fakeAi(week(context().dailyKcalTarget, withPeanut)), context(), TODAY)).generationMode, "ai");
@@ -155,6 +179,15 @@ describe("fallback meal plan", () => {
   it("drops meat and fish for a vegetarian restriction", () => {
     const plan = buildFallbackMealPlan(context([condition("dietary_restriction", "Vegetariana")]), TODAY);
     assert.deepEqual(mentionsAny(plan, ["pollo", "pescado", "carne"]), []);
+  });
+
+  it("never outputs a restricted food for each restriction alone or for all of them together", () => {
+    const pantry = ["Pan tajado", "Queso campesino", "Fideos", "Huevos", "Atún en lata", "Tocineta", "Arroz", "Lentejas"].map(pantryItem);
+    for (const conditions of [...ALL_RESTRICTIONS.map((restriction) => [restriction]), ALL_RESTRICTIONS]) {
+      const restricted = context(conditions, pantry);
+      const label = conditions.map((restriction) => restriction.description).join(", ");
+      assert.deepEqual(mentionsAny(buildFallbackMealPlan(restricted, TODAY), restricted.restrictedFoods), [], label);
+    }
   });
 });
 

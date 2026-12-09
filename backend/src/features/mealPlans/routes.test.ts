@@ -24,6 +24,7 @@ interface ItemRow {
 }
 
 let hasPrerequisites = true;
+let hasProfile = true;
 let savedItems: ItemRow[] = [];
 let savedPlan: unknown[] = [];
 
@@ -54,6 +55,7 @@ async function execute(sql: string, values: unknown[] = []): Promise<unknown> {
   if (sql.includes("from health_conditions")) {
     return rows([{ id: 1, type: "allergy", description: "Maní", severity: "severe", diagnosed_by_professional: "yes", under_treatment: null, notes: "", created_at: CREATED, updated_at: CREATED }]);
   }
+  if (sql.includes("profiles")) return rows(hasProfile && values[0] === USER_ID ? [{ user_id: USER_ID, birth_date: "1990-05-01", sex: "female" }] : []);
   if (sql.includes("from pantry_items")) return rows([{ id: 1, name: "Pechuga de pollo", quantity: 500, unit: "g", category: "proteins", updated_at: CREATED }]);
   if (sql.startsWith("insert into meal_plans ")) {
     savedPlan = values;
@@ -96,6 +98,7 @@ after(() => {
 
 beforeEach(() => {
   hasPrerequisites = true;
+  hasProfile = true;
   savedItems = [];
   savedPlan = [];
 });
@@ -142,22 +145,25 @@ describe("meal plan routes", () => {
     assert.deepEqual(body.error.details?.map((detail) => detail.field), ["measurement", "goal"]);
   });
 
-  it("reject an invalid profile before reaching the database", async () => {
-    const { status, body } = await send<ErrorBody>("POST", "/api/meal-plans/generate", '{"birthDate":"1990-13-01"}');
-    assert.deepEqual([status, body.error.code], [400, "VALIDATION_ERROR"]);
-  });
 });
 
 describe("meal plan generation route", () => {
   it("saves and returns the fallback plan when AI is disabled, without the user's allergen", async () => {
-    const { status, body } = await send<{ plan: MealPlan }>("POST", "/api/meal-plans/generate", '{"birthDate":"1990-05-01","sex":"female"}');
+    const { status, body } = await send<{ plan: MealPlan }>("POST", "/api/meal-plans/generate");
     assert.equal(status, 201);
     assert.equal(body.plan.id, String(NEW_PLAN_ID));
     assert.equal(body.plan.generationMode, "fallback");
     assert.deepEqual([body.plan.startDate, body.plan.endDate], [TODAY, "2026-12-14"]);
     assert.equal(body.plan.items.length, 28);
-    assert.ok(body.plan.dailyKcalTarget >= 1200);
     assert.ok(body.plan.items.every((item) => !mentionsKeyword(item.description, "mani")));
     assert.ok(body.plan.items.some((item) => item.description.includes("Pechuga de pollo")));
+  });
+
+  it("sizes the target with the saved profile, ignores a body, and uses the neutral estimate without a profile", async () => {
+    const fromProfile = await send<{ plan: MealPlan }>("POST", "/api/meal-plans/generate", '{"birthDate":"2000-01-01","sex":"male"}');
+    assert.equal(fromProfile.body.plan.dailyKcalTarget, 1450);
+    hasProfile = false;
+    const neutral = await send<{ plan: MealPlan }>("POST", "/api/meal-plans/generate");
+    assert.equal(neutral.body.plan.dailyKcalTarget, 1610);
   });
 });

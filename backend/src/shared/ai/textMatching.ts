@@ -10,15 +10,25 @@ export function tokenize(text: string): string[] {
   return normalizeText(text).split(NON_LETTERS).filter(Boolean);
 }
 
-function isSameWord(token: string, keyword: string): boolean {
-  return [token, `${token}s`, `${token}es`].includes(keyword) || [`${keyword}s`, `${keyword}es`].includes(token);
+// Spanish regular plurals: "pan/panes", "fideo/fideos", "nuez/nueces".
+function pluralForms(word: string): string[] {
+  return [word, `${word}s`, `${word}es`, ...(word.endsWith("z") ? [`${word.slice(0, -1)}ces`] : [])];
 }
 
-// Whole-word match tolerating simple plurals, so "res" does not match "fresca"; multi-word keywords match as phrases.
+function isSameWord(token: string, keyword: string): boolean {
+  return pluralForms(token).includes(keyword) || pluralForms(keyword).includes(token);
+}
+
+function matchesAt(tokens: readonly string[], keywordTokens: readonly string[], start: number): boolean {
+  return keywordTokens.every((keywordToken, offset) => {
+    const token = tokens[start + offset];
+    return token !== undefined && isSameWord(token, keywordToken);
+  });
+}
+
+// Whole-word match tolerating plurals on every word, so "res" does not match "fresca" and "salsas de soya" matches "salsa de soya".
 export function mentionsKeyword(text: string, keyword: string): boolean {
   const tokens = tokenize(text);
   const keywordTokens = tokenize(keyword);
-  const [single] = keywordTokens;
-  if (keywordTokens.length === 1 && single) return tokens.some((token) => isSameWord(token, single));
-  return ` ${tokens.join(" ")} `.includes(` ${keywordTokens.join(" ")} `);
+  return keywordTokens.length > 0 && tokens.some((_, start) => matchesAt(tokens, keywordTokens, start));
 }

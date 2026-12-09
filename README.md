@@ -142,13 +142,26 @@ Otros comandos:
 
 ### Autenticación
 
-Las rutas privadas reciben `Authorization: Bearer <token>`: un JWT HS256 firmado con `JWT_SECRET`, con `users.id` en `sub` y fecha de expiración. El inicio de sesión (HU-02) debe emitirlo con `signAccessToken` (`backend/src/shared/auth/accessToken.ts`). Mientras tanto, en desarrollo se usa `npm run token -- <id>`, que no funciona con `NODE_ENV=production`.
+1. `POST /api/auth/register` o `POST /api/auth/login` devuelven `{ token, user }`.
+2. Las rutas privadas reciben `Authorization: Bearer <token>`: un JWT HS256 firmado con `JWT_SECRET`, con `users.id` en `sub`, que vence a las 8 horas.
+3. El cierre de sesión (HU-03) ocurre en el cliente: descarta el token. No hay endpoint porque los tokens no se guardan en el servidor; una cuenta eliminada o inactiva deja de ser aceptada aunque su token no haya vencido.
+
+- Las contraseñas se guardan con scrypt (`node:crypto`) y sal aleatoria. Deben tener entre 9 y 128 caracteres, al menos un número y un carácter especial, igual que el formulario de registro.
+- Un correo desconocido, una cuenta inactiva o una contraseña incorrecta responden lo mismo: `401 INVALID_CREDENTIALS`.
+- Registro e inicio de sesión admiten 10 intentos cada 15 minutos por IP y correo; después responden `429 TOO_MANY_REQUESTS` con `Retry-After`. El conteo vive en la memoria del proceso: se reinicia al reiniciar la API y no se comparte entre instancias.
+- Para pruebas manuales sin pasar por el inicio de sesión, `npm run token -- <id>` genera un token de un usuario existente; no funciona con `NODE_ENV=production`.
 
 ### Endpoints
 
 | Método y ruta | Historia | Descripción |
 |---|---|---|
 | `GET /api/health` | — | Estado de la API (pública) |
+| `POST /api/auth/register` | HU-01 | Pública. `{ name, email, password, acceptTerms: true }` → `201 { token, user }`; `409 EMAIL_TAKEN` si el correo ya existe |
+| `POST /api/auth/login` | HU-02 | Pública. `{ email, password }` → `{ token, user }`; `401 INVALID_CREDENTIALS` |
+| `GET /api/auth/me` | HU-02 | `{ user }`, el usuario de la sesión |
+| `DELETE /api/auth/me` | HU-04 | `{ password }` → `204`; elimina la cuenta y todos sus datos. Contraseña incorrecta: `401 INVALID_CREDENTIALS` |
+| `GET /api/profile` | HU-05 | `{ profile: { name, email, birthDate, sex } }`; `birthDate` y `sex` son `null` si aún no se registraron |
+| `PUT /api/profile` | HU-05 | `{ name, birthDate: "YYYY-MM-DD", sex: "female" \| "male" }` → `{ profile }`; edad entre 13 y 120 años |
 | `GET /api/health-conditions` | HU-06 | `{ conditions, noConditionsDeclared }` |
 | `POST /api/health-conditions` | HU-06 | Registra una condición |
 | `PUT /api/health-conditions/:id` | HU-06 | Edita una condición |

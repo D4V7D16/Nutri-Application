@@ -1,11 +1,9 @@
 import { Router } from "express";
 import { currentUserId } from "../../shared/auth/authMiddleware.ts";
-import { parseInput } from "../../shared/http/validation.ts";
 import { parseIdOrNotFound } from "../../shared/lib/ids.ts";
-import { generateMealPlanSchema } from "./schemas.ts";
 import type { MealPlansService } from "./service.ts";
 
-// `/generate` is registered before `/:id`; measurement, goal, conditions and pantry come from saved data, not from the body.
+// `/generate` is registered before `/:id`; every fact, the profile included, comes from saved data, not from the body.
 export function createMealPlansRouter(service: MealPlansService): Router {
   const router = Router();
 
@@ -13,9 +11,8 @@ export function createMealPlansRouter(service: MealPlansService): Router {
     res.json(await service.list(currentUserId(res)));
   });
 
-  router.post("/generate", async (req, res) => {
-    const personal = parseInput(generateMealPlanSchema, req.body);
-    res.status(201).json({ plan: await service.generate(currentUserId(res), personal) });
+  router.post("/generate", async (_req, res) => {
+    res.status(201).json({ plan: await service.generate(currentUserId(res)) });
   });
 
   router.get("/:id", async (req, res) => {

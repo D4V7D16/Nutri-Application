@@ -1,22 +1,7 @@
-export type UserRole = 'user' | 'student' | 'nutritionist'
-
-export interface StoredUser {
+export interface User {
   id: string
   name: string
   email: string
-  passwordHash: string
-  passwordSalt: string
-  role: UserRole
-  createdAt: string
-  updatedAt: string
-  isActive: boolean
-}
-
-export type User = Omit<StoredUser, 'passwordHash' | 'passwordSalt'>
-
-export interface Session {
-  userId: string
-  startedAt: string
 }
 
 export interface Credentials {
@@ -24,11 +9,54 @@ export interface Credentials {
   password: string
 }
 
-export type UserProfileUpdate = Pick<User, 'name' | 'email' | 'role'>
+export type Sex = 'female' | 'male'
 
-export type AuthErrorCode = 'invalid_credentials' | 'email_taken'
+export interface AccountData extends Credentials {
+  name: string
+}
 
-export type AuthResult = { ok: true; user: User } | { ok: false; error: AuthErrorCode }
+export interface PersonalData {
+  name: string
+  birthDate: string
+  sex: Sex
+}
+
+export type SignupData = AccountData & Omit<PersonalData, 'name'>
+
+export type PersonalDataField = keyof PersonalData
+
+export interface PendingPersonalData {
+  draft: PersonalData
+  message: string
+  fieldErrors: Partial<Record<PersonalDataField, string>>
+}
+
+export interface SignupResult {
+  personalDataSaved: boolean
+}
+
+export interface AuthSession {
+  token: string
+  user: User
+}
+
+export type SignupField = 'name' | 'email' | 'password' | 'confirmPassword' | 'birthDate' | 'sex' | 'acceptTerms'
+
+export interface SignupForm {
+  name: string
+  email: string
+  password: string
+  confirmPassword: string
+  birthDate: string
+  sex: Sex | ''
+  acceptTerms: boolean
+}
+
+export interface PasswordRequirement {
+  id: 'length' | 'number' | 'special'
+  label: string
+  valid: boolean
+}
 
 export type LoginMode = 'login' | 'signup' | 'forgot'
 
@@ -43,10 +71,8 @@ export interface LoginModeCopy {
 
 export interface AuthContextValue {
   user: User | null
-  login: (credentials: Credentials) => Promise<AuthResult>
-  signup: (credentials: Credentials) => Promise<AuthResult>
-  loginDemo: () => Promise<void>
+  login: (credentials: Credentials) => Promise<void>
+  signup: (data: SignupData) => Promise<SignupResult>
   logout: () => void
-  updateProfile: (update: UserProfileUpdate) => AuthResult
-  resetAllData: () => void
+  deleteAccount: (password: string) => Promise<void>
 }

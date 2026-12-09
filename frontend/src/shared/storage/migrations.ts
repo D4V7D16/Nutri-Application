@@ -1,8 +1,9 @@
 import { createRepository, listKeysWithPrefix, removeKeys } from './localStorageRepository'
-import { LEGACY_STORAGE_ENTITIES, STORAGE_ENTITIES, userScopedKeyPrefix, type StorageEntity } from './storageKeys'
+import { LEGACY_STORAGE_ENTITIES, STORAGE_ENTITIES, storageKey, userScopedKeyPrefix, type StorageEntity } from './storageKeys'
 
 interface Migration {
   version: number
+  dropEntities?: readonly StorageEntity[]
   dropUserScopedEntities: readonly StorageEntity[]
 }
 
@@ -27,6 +28,7 @@ const MIGRATIONS: readonly Migration[] = [
       STORAGE_ENTITIES.dailyLogs,
     ],
   },
+  { version: 6, dropEntities: [LEGACY_STORAGE_ENTITIES.users, LEGACY_STORAGE_ENTITIES.session], dropUserScopedEntities: [] },
 ]
 
 export const CURRENT_SCHEMA_VERSION = Math.max(LEGACY_SCHEMA_VERSION, ...MIGRATIONS.map((migration) => migration.version))
@@ -34,10 +36,11 @@ export const CURRENT_SCHEMA_VERSION = Math.max(LEGACY_SCHEMA_VERSION, ...MIGRATI
 const schemaVersionRepository = createRepository<number>(STORAGE_ENTITIES.schemaVersion, () => LEGACY_SCHEMA_VERSION)
 
 function applyMigration(migration: Migration): void {
+  removeKeys((migration.dropEntities ?? []).map(storageKey))
   migration.dropUserScopedEntities.forEach((entity) => removeKeys(listKeysWithPrefix(userScopedKeyPrefix(entity))))
 }
 
-// Drops per-user data that is incompatible or now served by the backend; users and the session are never touched.
+// Drops local data that is incompatible or now served by the backend, including the old browser-only users and session.
 export function runStorageMigrations(): void {
   const storedVersion = schemaVersionRepository.read()
   if (storedVersion >= CURRENT_SCHEMA_VERSION) return

@@ -1,4 +1,4 @@
-import { STORAGE_ENTITIES, STORAGE_NAMESPACE, storageKey, userScopedStorageKey, type StorageEntity } from './storageKeys'
+import { STORAGE_NAMESPACE, storageKey, userScopedStorageKey, type StorageEntity } from './storageKeys'
 
 const STORAGE_CHANGE_EVENT = 'nutrivida:storage-change'
 
@@ -103,8 +103,7 @@ export function listKeysWithPrefix(prefix: string): string[] {
   return Object.keys(localStorage).filter((key) => key.startsWith(prefix))
 }
 
-// Keeps the schema version so a reset never re-triggers migrations on the fresh data.
-export function clearAppStorage(): void {
-  const versionKey = storageKey(STORAGE_ENTITIES.schemaVersion)
-  removeKeys(listKeysWithPrefix(`${STORAGE_NAMESPACE}:`).filter((key) => key !== versionKey))
+// Removes every per-user key of one account, e.g. after the account is deleted.
+export function clearUserScopedStorage(userId: string): void {
+  removeKeys(listKeysWithPrefix(`${STORAGE_NAMESPACE}:`).filter((key) => key.endsWith(`:${userId}`)))
 }

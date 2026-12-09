@@ -1,24 +1,49 @@
-import { sha256Hex } from '@/shared/lib/crypto'
-import type { StoredUser, User } from '../types'
+import type { FieldErrors } from '@/shared/api'
+import { AUTH_VALIDATION_MESSAGES, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../constants'
+import type { PasswordRequirement, SignupField, SignupForm } from '../types'
+import { getBirthDateError, getSexError } from './personalData'
 
-export function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase()
-}
-
-export function deriveNameFromEmail(email: string): string {
-  return email.split('@')[0]
-}
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function isCredentialsInputValid(email: string, password: string): boolean {
   return email.includes('@') && password.trim() !== ''
 }
 
-// Salted SHA-256 so the plain password never reaches storage; this is a demo, not a production KDF.
-export function hashPassword(password: string, salt: string): Promise<string> {
-  return sha256Hex(`${salt}:${password}`)
+export function getPasswordRequirements(password: string): PasswordRequirement[] {
+  return [
+    { id: 'length', label: `Mínimo ${PASSWORD_MIN_LENGTH} caracteres`, valid: password.length >= PASSWORD_MIN_LENGTH },
+    { id: 'number', label: 'Al menos un número (0-9)', valid: /\d/.test(password) },
+    { id: 'special', label: 'Al menos un carácter especial (!, @, #, etc.)', valid: /[^\p{L}\p{N}\s]/u.test(password) },
+  ]
 }
 
-export function toPublicUser(stored: StoredUser): User {
-  const { id, name, email, role, createdAt, updatedAt, isActive } = stored
-  return { id, name, email, role, createdAt, updatedAt, isActive }
+function getEmailError(email: string): string | undefined {
+  if (email.trim() === '') return AUTH_VALIDATION_MESSAGES.emailRequired
+  return EMAIL_PATTERN.test(email.trim()) ? undefined : AUTH_VALIDATION_MESSAGES.emailInvalid
+}
+
+function getPasswordError(password: string): string | undefined {
+  if (password.length > PASSWORD_MAX_LENGTH) return AUTH_VALIDATION_MESSAGES.passwordTooLong
+  return getPasswordRequirements(password).every(({ valid }) => valid) ? undefined : AUTH_VALIDATION_MESSAGES.passwordWeak
+}
+
+function getConfirmPasswordError({ password, confirmPassword }: SignupForm): string | undefined {
+  if (confirmPassword === '') return AUTH_VALIDATION_MESSAGES.confirmRequired
+  return password === confirmPassword ? undefined : AUTH_VALIDATION_MESSAGES.passwordMismatch
+}
+
+export function validateSignupForm(form: SignupForm): FieldErrors<SignupField> {
+  return {
+    name: form.name.trim() === '' ? AUTH_VALIDATION_MESSAGES.nameRequired : undefined,
+    email: getEmailError(form.email),
+    password: getPasswordError(form.password),
+    confirmPassword: getConfirmPasswordError(form),
+    birthDate: getBirthDateError(form.birthDate),
+    sex: getSexError(form.sex),
+    acceptTerms: form.acceptTerms ? undefined : AUTH_VALIDATION_MESSAGES.termsRequired,
+  }
+}
+
+export function hasFieldErrors(errors: FieldErrors<string>): boolean {
+  return Object.values(errors).some(Boolean)
 }
