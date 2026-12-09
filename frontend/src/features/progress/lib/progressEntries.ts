@@ -1,7 +1,6 @@
-import type { MeasurementDraft, Mood } from '@/features/measurements'
+import { ACTIVITY_LEVEL_OPTIONS, type ActivityLevel, type MeasurementDraft } from '@/features/measurements'
 import { HEIGHT_RANGE_CM, WEIGHT_DECIMALS, WEIGHT_RANGE_KG } from '@/shared/config/measurementRanges'
 import { isValidNumberInput } from '@/shared/lib/number'
-import { BASELINE_ENTRY_LABEL, MOOD_OPTIONS } from '../constants'
 import type { ProgressEntryInput } from '../types'
 
 export function isEntryInputValid(input: ProgressEntryInput): boolean {
@@ -18,10 +17,10 @@ export function toMeasurementDraft(input: ProgressEntryInput): MeasurementDraft 
     weightKg: Number(input.weightKg),
     heightCm: Number(input.heightCm),
     activityLevel: input.activityLevel,
-    mood: input.mood,
   }
 }
 
-export function getMoodLabel(mood: Mood | undefined): string {
-  return MOOD_OPTIONS.find((option) => option.value === mood)?.label ?? BASELINE_ENTRY_LABEL
+export function getActivityLabel(activityLevel: ActivityLevel): string {
+  const label = ACTIVITY_LEVEL_OPTIONS.find((option) => option.value === activityLevel)?.label ?? activityLevel
+  return `Actividad: ${label.toLowerCase()}`
 }

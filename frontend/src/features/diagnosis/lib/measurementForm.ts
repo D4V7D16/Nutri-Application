@@ -26,10 +26,10 @@ export function toBmiPreview(form: MeasurementForm, latest: Measurement | null):
   return latest && { weightKg: latest.weightKg, heightCm: latest.heightCm, measuredAt: latest.measuredAt }
 }
 
-export function toMeasurementDraft(form: MeasurementForm, measuredAt: string): MeasurementDraft | null {
+// The measurement date is left to the backend, which records it as today.
+export function toMeasurementDraft(form: MeasurementForm): MeasurementDraft | null {
   if (validateMeasurementForm(form) !== null || form.activityLevel === '') return null
   return {
-    measuredAt,
     weightKg: Number(form.weightKg),
     heightCm: Number(form.heightCm),
     activityLevel: form.activityLevel,

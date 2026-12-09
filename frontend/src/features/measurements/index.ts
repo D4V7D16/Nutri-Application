@@ -1,4 +1,5 @@
 export { useMeasurements } from './hooks/useMeasurements'
-export { getLatestMeasurement, saveMeasurement, seedDemoMeasurements } from './services/measurementsService'
-export { ACTIVITY_LEVEL_OPTIONS } from './constants'
-export type { ActivityLevel, ActivityLevelOption, Measurement, MeasurementDraft, Mood } from './types'
+export { createMeasurement } from './services/measurementsService'
+export { getLatestMeasurement, seedDemoMeasurements } from './services/legacyMeasurementsStorage'
+export { ACTIVITY_LEVEL_OPTIONS, MEASUREMENT_FIELDS } from './constants'
+export type { ActivityLevel, ActivityLevelOption, Measurement, MeasurementDraft, MeasurementField } from './types'

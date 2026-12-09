@@ -1,2 +1,2 @@
 export { ProgressPage } from './components/ProgressPage'
-export type { ProgressEntryInput, ProgressSaveResult } from './types'
+export type { ProgressEntryInput } from './types'

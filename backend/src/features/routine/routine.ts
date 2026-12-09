@@ -1,11 +1,12 @@
+import { GENERATION_MODE } from "../../shared/ai/aiClient.ts";
 import { AppError, ERROR_CODE, type ErrorDetail } from "../../shared/http/errors.ts";
 import { addDays } from "../../shared/lib/dates.ts";
 import { CONDITION_TYPE, type ConditionType, type HealthCondition } from "../conditions/types.ts";
 import { GOAL_TYPE, type Goal, type GoalType } from "../goals/types.ts";
 import { ACTIVITY_LEVEL, type ActivityLevel, type Measurement } from "../measurements/types.ts";
-import { ROUTINE_LEVEL, type ExerciseTemplate, type RoutineDraft, type RoutineFacts, type RoutineLevel } from "./types.ts";
+import { ROUTINE_LEVEL, type ExerciseTemplate, type RoutineContext, type RoutineDraft, type RoutineFacts, type RoutineLevel } from "./types.ts";
 
-const ROUTINE_LENGTH_DAYS = 7;
+export const ROUTINE_LENGTH_DAYS = 7;
 
 const MISSING_PREREQUISITES: Record<"measurement" | "goal", ErrorDetail> = {
   measurement: { field: "measurement", message: "Registra al menos una medición." },
@@ -61,22 +62,54 @@ const EXERCISES_BY_GOAL: Record<GoalType, readonly ExerciseTemplate[]> = {
 };
 
 // HU-13 shares the HU-11 prerequisites; every missing one is reported, not just the first.
-export function toRoutineFacts(measurement: Measurement | null, goal: Goal | null, conditions: readonly HealthCondition[]): RoutineFacts {
+function requirePrerequisites(measurement: Measurement | null, goal: Goal | null): { measurement: Measurement; goal: Goal } {
   if (!measurement || !goal) {
     const details = [!measurement && MISSING_PREREQUISITES.measurement, !goal && MISSING_PREREQUISITES.goal].filter((detail) => detail !== false);
     throw new AppError(409, ERROR_CODE.PREREQUISITES_MISSING, details.map((detail) => detail.message).join(" "), details);
   }
-  return { activityLevel: measurement.activityLevel, goalType: goal.type, conditionTypes: conditions.map((condition) => condition.type) };
+  return { measurement, goal };
+}
+
+export function toRoutineFacts(measurement: Measurement | null, goal: Goal | null, conditions: readonly HealthCondition[]): RoutineFacts {
+  const required = requirePrerequisites(measurement, goal);
+  return {
+    activityLevel: required.measurement.activityLevel,
+    goalType: required.goal.type,
+    conditionTypes: conditions.map((condition) => condition.type),
+  };
+}
+
+// Everything the AI generator needs; it throws the same prerequisite error as toRoutineFacts.
+export function toRoutineContext(measurement: Measurement | null, goal: Goal | null, conditions: readonly HealthCondition[]): RoutineContext {
+  const required = requirePrerequisites(measurement, goal);
+  const facts = toRoutineFacts(required.measurement, required.goal, conditions);
+  return {
+    facts,
+    level: resolveRoutineLevel(facts),
+    lowImpact: requiresLowImpact(facts.conditionTypes),
+    weightKg: required.measurement.weightKg,
+    heightCm: required.measurement.heightCm,
+    targetWeightKg: required.goal.targetWeightKg,
+    conditions: [...conditions],
+  };
+}
+
+export function requiresLowImpact(conditionTypes: readonly ConditionType[]): boolean {
+  return conditionTypes.some((type) => LOW_IMPACT_CONDITIONS.includes(type));
 }
 
 export function resolveRoutineLevel({ activityLevel, conditionTypes }: Pick<RoutineFacts, "activityLevel" | "conditionTypes">): RoutineLevel {
-  if (conditionTypes.some((type) => LOW_IMPACT_CONDITIONS.includes(type))) return ROUTINE_LEVEL.BEGINNER;
+  if (requiresLowImpact(conditionTypes)) return ROUTINE_LEVEL.BEGINNER;
   return LEVEL_BY_ACTIVITY[activityLevel];
+}
+
+export function routineWeek(today: string): Pick<RoutineDraft, "startDate" | "endDate"> {
+  return { startDate: today, endDate: addDays(today, ROUTINE_LENGTH_DAYS - 1) };
 }
 
 // A week starting today: the level template plus the exercise that supports the active goal.
 export function buildRoutineDraft(facts: RoutineFacts, today: string): RoutineDraft {
   const level = resolveRoutineLevel(facts);
   const exercises = [...EXERCISES_BY_LEVEL[level], ...EXERCISES_BY_GOAL[facts.goalType]].sort((a, b) => a.dayNumber - b.dayNumber);
-  return { level, startDate: today, endDate: addDays(today, ROUTINE_LENGTH_DAYS - 1), exercises };
+  return { level, ...routineWeek(today), generationMode: GENERATION_MODE.FALLBACK, aiModel: null, exercises };
 }

@@ -1,40 +1,52 @@
 import { useState } from 'react'
-import { ACTIVITY_LEVEL_OPTIONS, type ActivityLevel } from '@/features/measurements'
+import { ACTIVITY_LEVEL_OPTIONS, type ActivityLevel, type MeasurementField } from '@/features/measurements'
+import { FieldError, type FieldErrors } from '@/shared/api'
 import { HEIGHT_RANGE_CM, WEIGHT_RANGE_KG } from '@/shared/config/measurementRanges'
 import { todayIsoDate } from '@/shared/lib/date'
 import { Button, Card, CardHeader, InputField, SelectField } from '@/shared/ui'
-import { DEFAULT_MOOD, MOOD_OPTIONS } from '../constants'
+import { PROGRESS_MESSAGES } from '../constants'
 import type { ProgressEntryInput } from '../types'
 
+const DEFAULT_ACTIVITY_LEVEL: ActivityLevel = 'moderate'
+
+const ACTIVITY_SELECT_OPTIONS = ACTIVITY_LEVEL_OPTIONS.map(({ value, label }) => ({ value, label }))
+
 interface NewEntryCardProps {
-  onSave: (input: ProgressEntryInput) => boolean
   defaultHeightCm: number | null
-  defaultActivityLevel: ActivityLevel
+  defaultActivityLevel: ActivityLevel | null
+  isSaving: boolean
+  fieldErrors: FieldErrors<MeasurementField>
+  onSave: (input: ProgressEntryInput) => Promise<boolean>
 }
 
-export function NewEntryCard({ onSave, defaultHeightCm, defaultActivityLevel }: NewEntryCardProps) {
+export function NewEntryCard({ defaultHeightCm, defaultActivityLevel, isSaving, fieldErrors, onSave }: NewEntryCardProps) {
   const [input, setInput] = useState<ProgressEntryInput>(() => ({
     measuredAt: todayIsoDate(),
     weightKg: '',
     heightCm: defaultHeightCm !== null ? String(defaultHeightCm) : '',
-    activityLevel: defaultActivityLevel,
-    mood: DEFAULT_MOOD,
+    activityLevel: defaultActivityLevel ?? DEFAULT_ACTIVITY_LEVEL,
   }))
 
   const setField = <K extends keyof ProgressEntryInput>(field: K, value: ProgressEntryInput[K]) => {
     setInput((current) => ({ ...current, [field]: value }))
   }
 
-  const handleSave = () => {
-    if (onSave(input)) setField('weightKg', '')
+  const handleSave = async () => {
+    if (await onSave(input)) setField('weightKg', '')
   }
-
-  const activityOptions = ACTIVITY_LEVEL_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))
 
   return (
     <Card>
       <CardHeader title="+ Nuevo registro" />
-      <InputField id="entryDate" label="Fecha" type="date" value={input.measuredAt} onValueChange={(v) => setField('measuredAt', v)} />
+      <InputField
+        id="entryDate"
+        label="Fecha"
+        type="date"
+        max={todayIsoDate()}
+        value={input.measuredAt}
+        onValueChange={(value) => setField('measuredAt', value)}
+      />
+      <FieldError message={fieldErrors.measuredAt} />
       <InputField
         id="entryWeight"
         label="Peso (kg)"
@@ -44,8 +56,9 @@ export function NewEntryCard({ onSave, defaultHeightCm, defaultActivityLevel }: 
         step=".1"
         placeholder="Ej. 68.5"
         value={input.weightKg}
-        onValueChange={(v) => setField('weightKg', v)}
+        onValueChange={(value) => setField('weightKg', value)}
       />
+      <FieldError message={fieldErrors.weightKg} />
       <InputField
         id="entryHeight"
         label="Estatura (cm)"
@@ -55,24 +68,19 @@ export function NewEntryCard({ onSave, defaultHeightCm, defaultActivityLevel }: 
         step="1"
         placeholder="Ej. 165"
         value={input.heightCm}
-        onValueChange={(v) => setField('heightCm', v)}
+        onValueChange={(value) => setField('heightCm', value)}
       />
+      <FieldError message={fieldErrors.heightCm} />
       <SelectField
         id="entryActivity"
         label="Nivel de actividad"
         value={input.activityLevel}
-        options={activityOptions}
-        onValueChange={(v) => setField('activityLevel', v as ActivityLevel)}
+        options={ACTIVITY_SELECT_OPTIONS}
+        onValueChange={(value) => setField('activityLevel', value)}
       />
-      <SelectField
-        id="entryMood"
-        label="Como te sentiste hoy?"
-        value={input.mood}
-        options={MOOD_OPTIONS}
-        onValueChange={(v) => setField('mood', v)}
-      />
-      <Button fullWidth onClick={handleSave}>
-        Guardar registro
+      <FieldError message={fieldErrors.activityLevel} />
+      <Button fullWidth disabled={isSaving} onClick={() => void handleSave()}>
+        {isSaving ? PROGRESS_MESSAGES.saving : 'Guardar registro'}
       </Button>
     </Card>
   )

@@ -1,21 +1,7 @@
-import { useRequiredUser } from '@/features/auth'
-import { useMeasurements } from '@/features/measurements'
-import { computeSetupStatus } from '../lib/setupStatus'
-import type { SetupStatus } from '../types'
-import { useGoals } from './useGoals'
-import { useHealthConditions } from './useHealthConditions'
+import { QUERY_KEYS, useApiQuery } from '@/shared/api'
+import { fetchSetupStatus } from '../services/setupStatusService'
 
-// Completion of the three setup steps for the signed-in user; reactive to every save.
-export function useSetupStatus(): SetupStatus {
-  const user = useRequiredUser()
-  const { conditions, noConditionsDeclared } = useHealthConditions(user.id)
-  const { latest } = useMeasurements(user.id)
-  const { active } = useGoals(user.id)
-
-  return computeSetupStatus({
-    conditionCount: conditions.length,
-    noConditionsDeclared,
-    hasMeasurement: latest !== null,
-    hasActiveGoal: active !== null,
-  })
+// Completion of the three setup steps, computed by the backend and refreshed after every save.
+export function useSetupStatus() {
+  return useApiQuery(QUERY_KEYS.setupStatus, fetchSetupStatus)
 }

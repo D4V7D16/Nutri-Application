@@ -1,22 +1,13 @@
-import { getLatestMeasurement } from '@/features/measurements'
-import { evaluateGoalWarnings } from '@/features/warnings'
-import { createUserScopedRepository, STORAGE_ENTITIES } from '@/shared/storage'
-import { applyGoalSave, findActiveGoal } from '../lib/goals'
-import type { Goal, GoalForm, GoalOutcome } from '../types'
+import { apiRequest, invalidateQueries, QUERY_KEYS } from '@/shared/api'
+import type { Goal, GoalInput, GoalList } from '../types'
 
-export const goalsRepository = createUserScopedRepository<Goal[]>(STORAGE_ENTITIES.goals, () => [])
-
-export function getActiveGoal(userId: string): Goal | null {
-  return findActiveGoal(goalsRepository(userId).read())
+export function fetchGoals(): Promise<GoalList> {
+  return apiRequest<GoalList>('/goals')
 }
 
-// Persists the goal change and checks the target against the latest height.
-export function saveGoal(userId: string, form: GoalForm, outcome: GoalOutcome | null): void {
-  const repository = goalsRepository(userId)
-  repository.write(applyGoalSave(repository.read(), form, outcome))
-  const active = getActiveGoal(userId)
-  evaluateGoalWarnings(userId, {
-    targetWeightKg: active?.targetWeightKg ?? null,
-    heightCm: getLatestMeasurement(userId)?.heightCm ?? null,
-  })
+// Creates, edits or replaces the active goal; the backend checks the target against the latest measurement.
+export async function saveActiveGoal(input: GoalInput): Promise<Goal> {
+  const goal = await apiRequest<Goal>('/goals/active', { method: 'PUT', body: input })
+  invalidateQueries(QUERY_KEYS.goals, QUERY_KEYS.setupStatus, QUERY_KEYS.warnings)
+  return goal
 }

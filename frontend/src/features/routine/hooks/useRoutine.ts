@@ -1,33 +1,44 @@
-import { useEffect, useState } from 'react'
-import { loadOrCreateRoutine, readCurrentRoutine, routineRepository } from '../services/routineService'
-import type { Routine, RoutineStatus } from '../types'
+import { useRef, useState } from 'react'
+import { getErrorMessage, setQueryData, useApiQuery, type ApiErrorDetail } from '@/shared/api'
+import { ROUTINE_QUERY_KEY } from '../constants'
+import { getMissingPrerequisites } from '../lib/routineDays'
+import { fetchCurrentRoutine, generateRoutine } from '../services/routineService'
+import type { Routine } from '../types'
 
-interface RoutineState {
-  routine: Routine | null
-  status: RoutineStatus
+interface GenerationFeedback {
+  error: string
+  missing: ApiErrorDetail[]
 }
 
-export function useRoutine(userId: string): RoutineState & { generate: () => void } {
-  // Without a current routine (none yet, or its week ended) the page shows the "Generar" button.
-  const [state, setState] = useState<RoutineState>(() => ({ routine: readCurrentRoutine(userId), status: 'ready' }))
+const NO_FEEDBACK: GenerationFeedback = { error: '', missing: [] }
 
-  const isGenerating = state.status === 'loading'
+function toFailureFeedback(error: unknown): GenerationFeedback {
+  const missing = getMissingPrerequisites(error)
+  return missing.length > 0 ? { error: '', missing } : { error: getErrorMessage(error), missing: [] }
+}
 
-  useEffect(() => {
-    if (!isGenerating) return
-    let isActive = true
-    loadOrCreateRoutine(userId)
-      .then((routine) => isActive && setState({ routine, status: 'ready' }))
-      .catch(() => isActive && setState({ routine: null, status: 'error' }))
-    return () => {
-      isActive = false
+// Current routine from the API plus on-demand generation; the ref blocks a second request while one is running.
+export function useRoutine() {
+  const query = useApiQuery(ROUTINE_QUERY_KEY, fetchCurrentRoutine)
+  const [isGenerating, setGenerating] = useState(false)
+  const [feedback, setFeedback] = useState<GenerationFeedback>(NO_FEEDBACK)
+  const inFlight = useRef(false)
+
+  const generate = async () => {
+    if (inFlight.current) return
+    inFlight.current = true
+    setGenerating(true)
+    setFeedback(NO_FEEDBACK)
+    try {
+      const routine = await generateRoutine()
+      setQueryData<Routine | null>(ROUTINE_QUERY_KEY, () => routine)
+    } catch (error) {
+      setFeedback(toFailureFeedback(error))
+    } finally {
+      inFlight.current = false
+      setGenerating(false)
     }
-  }, [userId, isGenerating])
-
-  const generate = () => {
-    routineRepository(userId).write(null)
-    setState({ routine: null, status: 'loading' })
   }
 
-  return { ...state, generate }
+  return { query, routine: query.data ?? null, isGenerating, feedback, generate }
 }

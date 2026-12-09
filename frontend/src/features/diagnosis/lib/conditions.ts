@@ -1,6 +1,5 @@
-import { createId } from '@/shared/lib/id'
 import { CONDITION_TYPE_OPTIONS, PROFESSIONAL_SUMMARY, TYPES_WITH_SEVERITY, TYPES_WITH_TREATMENT } from '../constants'
-import type { ConditionFormError, HealthCondition, HealthConditionDraft, HealthConditionType } from '../types'
+import type { ConditionFormError, HealthCondition, HealthConditionDraft, HealthConditionInput, HealthConditionType } from '../types'
 
 export function requiresSeverity(type: HealthConditionType | ''): boolean {
   return type !== '' && TYPES_WITH_SEVERITY.includes(type)
@@ -23,20 +22,16 @@ export function validateConditionDraft(draft: HealthConditionDraft): ConditionFo
   return null
 }
 
-// Builds the stored entity from a validated draft, dropping fields the chosen type does not use.
-export function toHealthCondition(draft: HealthConditionDraft, existing: HealthCondition | null): HealthCondition | null {
+// Builds the request body from a validated draft, dropping fields the chosen type does not use.
+export function toConditionInput(draft: HealthConditionDraft): HealthConditionInput | null {
   if (validateConditionDraft(draft) !== null || draft.type === '' || draft.diagnosedByProfessional === '') return null
-  const now = new Date().toISOString()
   return {
-    id: existing?.id ?? createId(),
     type: draft.type,
     description: draft.description.trim(),
     severity: requiresSeverity(draft.type) && draft.severity !== '' ? draft.severity : null,
     diagnosedByProfessional: draft.diagnosedByProfessional,
     underTreatment: asksTreatment(draft.type) ? draft.underTreatment === 'yes' : null,
     notes: draft.notes.trim(),
-    createdAt: existing?.createdAt ?? now,
-    updatedAt: now,
   }
 }
 
@@ -49,11 +44,6 @@ export function toConditionDraft(condition: HealthCondition): HealthConditionDra
     underTreatment: condition.underTreatment === null ? '' : condition.underTreatment ? 'yes' : 'no',
     notes: condition.notes,
   }
-}
-
-export function upsertCondition(conditions: readonly HealthCondition[], condition: HealthCondition): HealthCondition[] {
-  const exists = conditions.some((item) => item.id === condition.id)
-  return exists ? conditions.map((item) => (item.id === condition.id ? condition : item)) : [...conditions, condition]
 }
 
 export function describeCondition(condition: HealthCondition): string {

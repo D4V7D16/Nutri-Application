@@ -25,17 +25,27 @@ export type ProfessionalConfirmation = 'yes' | 'no' | 'unsure'
 
 export type YesNo = 'yes' | 'no'
 
-export interface HealthCondition {
-  id: string
+export interface HealthConditionInput {
   type: HealthConditionType
   description: string
   severity: Severity | null
   diagnosedByProfessional: ProfessionalConfirmation
   underTreatment: boolean | null
   notes: string
+}
+
+export interface HealthCondition extends HealthConditionInput {
+  id: string
   createdAt: string
   updatedAt: string
 }
+
+export interface HealthConditionList {
+  conditions: HealthCondition[]
+  noConditionsDeclared: boolean
+}
+
+export type ConditionField = keyof HealthConditionInput
 
 export interface HealthConditionDraft {
   type: HealthConditionType | ''
@@ -53,10 +63,6 @@ export type ConditionFormError =
   | 'missing_professional'
   | 'missing_treatment'
 
-export interface HealthSetup {
-  noConditionsDeclared: boolean
-}
-
 export interface HealthConditionTypeOption {
   value: HealthConditionType
   label: string
@@ -69,6 +75,8 @@ export interface MeasurementForm {
   heightCm: string
   activityLevel: ActivityLevel | ''
 }
+
+export type MeasurementFormField = keyof MeasurementForm
 
 export type MeasurementFormError = 'invalid_weight' | 'invalid_height' | 'missing_activity'
 
@@ -92,6 +100,20 @@ export interface Goal {
   status: GoalStatus
   createdAt: string
 }
+
+export interface GoalInput {
+  type: GoalType
+  targetWeightKg: number | null
+  targetDate: string | null
+  previousOutcome: GoalOutcome | null
+}
+
+export interface GoalList {
+  active: Goal | null
+  history: Goal[]
+}
+
+export type GoalField = keyof GoalInput
 
 export interface GoalForm {
   type: GoalType | ''

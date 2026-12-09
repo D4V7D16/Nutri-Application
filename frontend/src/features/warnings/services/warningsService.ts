@@ -1,30 +1,21 @@
-import { createUserScopedRepository, STORAGE_ENTITIES } from '@/shared/storage'
-import { CONDITION_RULES, evaluateRules, GOAL_RULES, MEASUREMENT_RULES } from '../lib/rules'
-import { appendNewWarnings, markRead } from '../lib/warningList'
-import type { ConditionRuleInput, GoalRuleInput, MeasurementRuleInput, Warning, WarningDraft } from '../types'
+import { apiRequest, setQueryData, QUERY_KEYS } from '@/shared/api'
+import type { Warning, WarningList } from '../types'
 
-export const warningsRepository = createUserScopedRepository<Warning[]>(STORAGE_ENTITIES.warnings, () => [])
-
-function recordWarnings(userId: string, drafts: readonly WarningDraft[]): void {
-  if (drafts.length === 0) return
-  const repository = warningsRepository(userId)
-  repository.write(appendNewWarnings(repository.read(), drafts, new Date().toISOString()))
+export function fetchWarnings(): Promise<WarningList> {
+  return apiRequest<WarningList>('/warnings')
 }
 
-export function evaluateMeasurementWarnings(userId: string, input: MeasurementRuleInput): void {
-  recordWarnings(userId, evaluateRules(MEASUREMENT_RULES, input))
+function replaceWarning(list: WarningList | undefined, updated: Warning): WarningList {
+  const warnings = (list?.warnings ?? []).map((warning) => (warning.id === updated.id ? updated : warning))
+  return { warnings, unreadCount: warnings.filter((warning) => warning.readAt === null).length }
 }
 
-export function evaluateGoalWarnings(userId: string, input: GoalRuleInput): void {
-  recordWarnings(userId, evaluateRules(GOAL_RULES, input))
+export async function markWarningAsRead(warningId: string): Promise<void> {
+  const updated = await apiRequest<Warning>(`/warnings/${encodeURIComponent(warningId)}/read`, { method: 'PATCH' })
+  setQueryData<WarningList>(QUERY_KEYS.warnings, (current) => replaceWarning(current, updated))
 }
 
-export function evaluateConditionWarnings(userId: string, input: ConditionRuleInput): void {
-  recordWarnings(userId, evaluateRules(CONDITION_RULES, input))
-}
-
-// Marks one warning as read, or every unread warning when no id is given.
-export function markWarningsAsRead(userId: string, warningId: string | null): void {
-  const repository = warningsRepository(userId)
-  repository.write(markRead(repository.read(), warningId, new Date().toISOString()))
+export async function markAllWarningsAsRead(): Promise<void> {
+  const list = await apiRequest<WarningList>('/warnings/read', { method: 'PATCH' })
+  setQueryData<WarningList>(QUERY_KEYS.warnings, () => list)
 }

@@ -31,7 +31,7 @@ let activeToken: string;
 
 before(async () => {
   activeToken = await signAccessToken(ACTIVE_USER_ID, SECRET);
-  const app = createApp({ database, jwtSecret: SECRET, today: () => "2026-11-25" });
+  const app = createApp({ database, jwtSecret: SECRET, today: () => "2026-11-25", ai: null });
   await new Promise<void>((resolve) => {
     server = app.listen(0, "127.0.0.1", () => resolve());
   });

@@ -1,4 +1,4 @@
-export { STORAGE_ENTITIES, STORAGE_NAMESPACE, storageKey, userScopedStorageKey } from './storageKeys'
+export { LEGACY_STORAGE_ENTITIES, STORAGE_ENTITIES, STORAGE_NAMESPACE, storageKey, userScopedStorageKey } from './storageKeys'
 export type { StorageEntity } from './storageKeys'
 export { clearAppStorage, createRepository, createUserScopedRepository } from './localStorageRepository'
 export type { Repository } from './localStorageRepository'

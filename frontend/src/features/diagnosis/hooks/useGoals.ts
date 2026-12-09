@@ -1,8 +1,7 @@
-import { useRepositoryValue } from '@/shared/storage'
-import { findActiveGoal, goalHistory } from '../lib/goals'
-import { goalsRepository } from '../services/goalsService'
+import { QUERY_KEYS, useApiQuery } from '@/shared/api'
+import { fetchGoals } from '../services/goalsService'
 
-export function useGoals(userId: string) {
-  const goals = useRepositoryValue(goalsRepository(userId))
-  return { goals, active: findActiveGoal(goals), history: goalHistory(goals) }
+export function useGoals() {
+  const query = useApiQuery(QUERY_KEYS.goals, fetchGoals)
+  return { query, active: query.data?.active ?? null, history: query.data?.history ?? [] }
 }

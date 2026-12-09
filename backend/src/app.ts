@@ -12,6 +12,7 @@ import { createSetupService } from "./features/setup/service.ts";
 import { createWarningsRouter } from "./features/warnings/routes.ts";
 import { createWarningsService } from "./features/warnings/service.ts";
 import { createAuthMiddleware } from "./shared/auth/authMiddleware.ts";
+import type { AiClient } from "./shared/ai/aiClient.ts";
 import type { Database } from "./shared/db/database.ts";
 import { handleErrors, handleUnknownRoute } from "./shared/http/errorMiddleware.ts";
 import type { Clock } from "./shared/lib/dates.ts";
@@ -20,10 +21,11 @@ export interface AppDependencies {
   database: Database;
   jwtSecret: string;
   today: Clock;
+  ai: AiClient | null;
 }
 
 // Authentication is attached per protected route so other features can add public endpoints.
-export function createApp({ database, jwtSecret, today }: AppDependencies): Express {
+export function createApp({ database, jwtSecret, today, ai }: AppDependencies): Express {
   const app = express();
   const authenticate = createAuthMiddleware(database, jwtSecret);
 
@@ -39,7 +41,7 @@ export function createApp({ database, jwtSecret, today }: AppDependencies): Expr
   app.use("/api/goals", authenticate, createGoalsRouter(createGoalsService(database, today)));
   app.use("/api/setup-status", authenticate, createSetupRouter(createSetupService(database)));
   app.use("/api/warnings", authenticate, createWarningsRouter(createWarningsService(database)));
-  app.use("/api/routine", authenticate, createRoutineRouter(createRoutineService(database, today)));
+  app.use("/api/routine", authenticate, createRoutineRouter(createRoutineService(database, today, ai)));
 
   app.use(handleUnknownRoute);
   app.use(handleErrors);

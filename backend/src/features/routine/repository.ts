@@ -1,4 +1,5 @@
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import type { GenerationMode } from "../../shared/ai/aiClient.ts";
 import type { Queryable } from "../../shared/db/database.ts";
 import type { Routine, RoutineDraft, RoutineLevel } from "./types.ts";
 
@@ -7,6 +8,7 @@ interface RoutineRow extends RowDataPacket {
   level: RoutineLevel;
   start_date: string;
   end_date: string;
+  generation_mode: GenerationMode;
   created_at: Date;
 }
 
@@ -19,7 +21,7 @@ interface ExerciseRow extends RowDataPacket {
   duration_seconds: number | null;
 }
 
-const COLUMNS = "id, level, start_date, end_date, created_at";
+const COLUMNS = "id, level, start_date, end_date, generation_mode, created_at";
 
 // Exercises are read by routine id, so an older routine that overlaps never mixes in.
 async function withExercises(connection: Queryable, row: RoutineRow): Promise<Routine> {
@@ -32,6 +34,7 @@ async function withExercises(connection: Queryable, row: RoutineRow): Promise<Ro
     level: row.level,
     startDate: row.start_date,
     endDate: row.end_date,
+    generationMode: row.generation_mode,
     createdAt: row.created_at.toISOString(),
     exercises: exercises.map((exercise) => ({
       id: String(exercise.id),
@@ -63,8 +66,8 @@ export async function findRoutine(connection: Queryable, userId: number, routine
 
 export async function insertRoutine(connection: Queryable, userId: number, draft: RoutineDraft): Promise<number> {
   const [result] = await connection.execute<ResultSetHeader>(
-    "insert into routines (user_id, level, start_date, end_date) values (?, ?, ?, ?)",
-    [userId, draft.level, draft.startDate, draft.endDate],
+    "insert into routines (user_id, level, start_date, end_date, generation_mode, ai_model) values (?, ?, ?, ?, ?, ?)",
+    [userId, draft.level, draft.startDate, draft.endDate, draft.generationMode, draft.aiModel],
   );
   for (const exercise of draft.exercises) {
     await connection.execute(

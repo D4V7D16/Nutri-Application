@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_AI_MODEL } from "../shared/ai/anthropicClient.ts";
 
 const DEFAULT_PORT = 3000;
 const DEFAULT_TIMEZONE = "America/Bogota";
@@ -28,6 +29,8 @@ const envSchema = z.object({
     .string({ error: "JWT_SECRET is required" })
     .min(MIN_SECRET_LENGTH, { error: `JWT_SECRET must have at least ${MIN_SECRET_LENGTH} characters` }),
   APP_TIMEZONE: z.string().refine(isTimeZone, { error: "APP_TIMEZONE is not a valid time zone" }).default(DEFAULT_TIMEZONE),
+  API_KEY: z.string().optional(),
+  AI_MODEL: z.string().default(DEFAULT_AI_MODEL),
 });
 
 export type Env = z.infer<typeof envSchema>;

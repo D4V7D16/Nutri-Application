@@ -1,14 +1,15 @@
-import { useRepositoryValue } from '@/shared/storage'
-import { sortNewestFirst } from '../lib/measurements'
-import { measurementsRepository, saveMeasurement } from '../services/measurementsService'
-import type { MeasurementDraft } from '../types'
+import { QUERY_KEYS, useApiQuery } from '@/shared/api'
+import { createMeasurement, fetchMeasurements } from '../services/measurementsService'
 
-export function useMeasurements(userId: string) {
-  const measurements = sortNewestFirst(useRepositoryValue(measurementsRepository(userId)))
+// Measurement history from the backend, newest first.
+export function useMeasurements() {
+  const query = useApiQuery(QUERY_KEYS.measurements, fetchMeasurements)
+  const measurements = query.data ?? []
 
   return {
+    query,
     measurements,
     latest: measurements[0] ?? null,
-    addMeasurement: (draft: MeasurementDraft) => saveMeasurement(userId, draft),
+    addMeasurement: createMeasurement,
   }
 }

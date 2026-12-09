@@ -1,10 +1,9 @@
 import { WEIGHT_DECIMALS, WEIGHT_RANGE_KG } from '@/shared/config/measurementRanges'
 import { daysBetween } from '@/shared/lib/date'
-import { createId } from '@/shared/lib/id'
 import { formatDecimal, formatShortDate } from '@/shared/lib/format'
 import { isValidNumberInput } from '@/shared/lib/number'
 import { GOAL_OPTIONS } from '../constants'
-import type { Goal, GoalForm, GoalFormError, GoalOutcome, GoalType } from '../types'
+import type { Goal, GoalForm, GoalFormError, GoalInput, GoalOutcome, GoalType } from '../types'
 
 export function getGoalTitle(type: GoalType): string {
   return GOAL_OPTIONS.find((option) => option.value === type)?.title ?? type
@@ -49,34 +48,17 @@ export function validateGoalForm(form: GoalForm, currentWeightKg: number | null,
   return null
 }
 
-export function findActiveGoal(goals: readonly Goal[]): Goal | null {
-  return goals.find((goal) => goal.status === 'active') ?? null
-}
-
-export function goalHistory(goals: readonly Goal[]): Goal[] {
-  return goals.filter((goal) => goal.status !== 'active').sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-}
-
 // A different type replaces the active goal; the same type is an in-place edit.
-export function requiresReplacement(goals: readonly Goal[], type: GoalType): boolean {
-  const active = findActiveGoal(goals)
+export function requiresReplacement(active: Goal | null, type: GoalType): boolean {
   return active !== null && active.type !== type
 }
 
-function goalFields(form: GoalForm, type: GoalType): Pick<Goal, 'type' | 'targetWeightKg' | 'targetDate'> {
+export function toGoalInput(form: GoalForm, previousOutcome: GoalOutcome | null): GoalInput | null {
+  if (form.type === '') return null
   return {
-    type,
-    targetWeightKg: needsTargetWeight(type) ? Number(form.targetWeightKg) : null,
+    type: form.type,
+    targetWeightKg: needsTargetWeight(form.type) ? Number(form.targetWeightKg) : null,
     targetDate: form.targetDate || null,
+    previousOutcome,
   }
-}
-
-// Updates the active goal in place, or closes it with the given outcome and appends a new active goal.
-export function applyGoalSave(goals: readonly Goal[], form: GoalForm, outcome: GoalOutcome | null): Goal[] {
-  if (form.type === '') return [...goals]
-  const fields = goalFields(form, form.type)
-  const active = findActiveGoal(goals)
-  if (active && active.type === form.type) return goals.map((goal) => (goal.id === active.id ? { ...goal, ...fields } : goal))
-  const closed = goals.map((goal): Goal => (goal.status === 'active' ? { ...goal, status: outcome ?? 'abandoned' } : goal))
-  return [...closed, { ...fields, id: createId(), status: 'active', createdAt: new Date().toISOString() }]
 }

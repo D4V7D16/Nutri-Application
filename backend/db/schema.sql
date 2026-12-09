@@ -104,6 +104,8 @@ CREATE TABLE routines (
     level enum('beginner', 'intermediate', 'advanced') not null,
     start_date date not null,
     end_date date not null,
+    generation_mode enum('ai', 'fallback') not null default 'fallback',
+    ai_model varchar(100) null,
     created_at timestamp not null default current_timestamp,
     foreign key (user_id) references users(id) on delete cascade
 );

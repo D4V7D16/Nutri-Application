@@ -1,7 +1,7 @@
 import type { Measurement } from '@/features/measurements'
 import { formatDecimal } from '@/shared/lib/format'
 import { Card, CardHeader, EmptyState, ListRow } from '@/shared/ui'
-import { getMoodLabel } from '../lib/progressEntries'
+import { getActivityLabel } from '../lib/progressEntries'
 
 export function HistoryCard({ entries }: { entries: readonly Measurement[] }) {
   return (
@@ -16,7 +16,7 @@ export function HistoryCard({ entries }: { entries: readonly Measurement[] }) {
               key={entry.id}
               icon="📅"
               title={`${entry.measuredAt} · ${formatDecimal(entry.weightKg)} kg`}
-              subtitle={getMoodLabel(entry.mood)}
+              subtitle={getActivityLabel(entry.activityLevel)}
             />
           ))}
         </div>
