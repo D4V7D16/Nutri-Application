@@ -1,7 +1,5 @@
-import { useRequiredUser } from '@/features/auth'
 import { useGoals } from '@/features/diagnosis'
 import { QueryFallback } from '@/shared/api'
-import { dayNumberSince } from '@/shared/lib/date'
 import { PageHeader, Pill } from '@/shared/ui'
 import { PROGRESS_MESSAGES } from '../constants'
 import { useProgress } from '../hooks/useProgress'
@@ -11,7 +9,6 @@ import { ProgressSummaryCard } from './ProgressSummaryCard'
 import { WeightChartCard } from './WeightChartCard'
 
 function ProgressContent() {
-  const user = useRequiredUser()
   const progress = useProgress()
   const { active } = useGoals()
 
@@ -22,7 +19,6 @@ function ProgressContent() {
       <ProgressSummaryCard
         currentWeightKg={progress.latest?.weightKg ?? null}
         entryCount={progress.entries.length}
-        planDay={dayNumberSince(user.createdAt)}
       />
       <NewEntryCard
         defaultHeightCm={progress.latest?.heightCm ?? null}

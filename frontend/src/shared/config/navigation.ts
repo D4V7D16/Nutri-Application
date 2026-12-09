@@ -9,6 +9,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { path: ROUTES.plan, label: 'Mi plan', shortLabel: 'Plan', icon: '▤' },
+  { path: ROUTES.weeklyPlan, label: 'Plan semanal', shortLabel: 'Semana', icon: '▥' },
   { path: ROUTES.pantry, label: 'Despensa', shortLabel: 'Despensa', icon: '▦' },
   { path: ROUTES.diagnosis, label: 'Diagnóstico', shortLabel: 'Diagnóstico', icon: '♧' },
   { path: ROUTES.progress, label: 'Progreso', shortLabel: 'Progreso', icon: '⌁' },

@@ -2,6 +2,7 @@ import type { GenerationMode } from "../../shared/ai/aiClient.ts";
 import type { ConditionType, HealthCondition } from "../conditions/types.ts";
 import type { GoalType } from "../goals/types.ts";
 import type { ActivityLevel } from "../measurements/types.ts";
+import type { Sex } from "../profile/types.ts";
 
 export const ROUTINE_LEVEL = {
   BEGINNER: "beginner",
@@ -51,5 +52,7 @@ export interface RoutineContext {
   weightKg: number;
   heightCm: number;
   targetWeightKg: number | null;
+  age: number | null;
+  sex: Sex | null;
   conditions: HealthCondition[];
 }

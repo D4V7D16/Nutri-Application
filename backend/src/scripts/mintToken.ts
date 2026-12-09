@@ -2,7 +2,7 @@ import { loadEnv, NODE_ENV } from "../config/env.ts";
 import { signAccessToken } from "../shared/auth/accessToken.ts";
 import { parseId } from "../shared/lib/ids.ts";
 
-// Development helper until the login endpoint (HU-02) issues tokens.
+// Development helper to call the API as an existing user without going through POST /api/auth/login.
 async function main(): Promise<void> {
   const env = loadEnv();
   if (env.NODE_ENV === NODE_ENV.PRODUCTION) throw new Error("Tokens cannot be minted in production");

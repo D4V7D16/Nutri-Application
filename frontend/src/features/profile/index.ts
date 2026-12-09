@@ -1,2 +1,4 @@
 export { ProfilePage } from './components/ProfilePage'
-export type { AlertPreferences } from './types'
+export { useProfile } from './hooks/useProfile'
+export { isPersonalDataIncomplete } from './lib/profileForm'
+export type { AlertPreferences, Profile } from './types'

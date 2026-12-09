@@ -3,7 +3,6 @@ import { type AiClient, type AiJsonRequest, type AiJsonResponse, AiUnavailableEr
 
 export const DEFAULT_AI_MODEL = "claude-opus-5-5";
 
-const REQUEST_TIMEOUT_MS = 120_000;
 const MAX_RETRIES = 1;
 const MAX_TOKENS = 16_000;
 const EFFORT = "medium";
@@ -12,8 +11,12 @@ const SERVER_SIDE_FALLBACK_BETA = "server-side-fallback-2026-07-01";
 type MessageParams = Anthropic.Beta.Messages.MessageCreateParamsNonStreaming;
 type Message = Anthropic.Beta.Messages.BetaMessage;
 
+export interface AnthropicRequestOptions {
+  signal: AbortSignal;
+}
+
 export interface AnthropicMessagesApi {
-  create(params: MessageParams): Promise<Message>;
+  create(params: MessageParams, options: AnthropicRequestOptions): Promise<Message>;
 }
 
 export interface AnthropicClientOptions {
@@ -44,15 +47,16 @@ function toResponse(message: Message): AiJsonResponse {
   }
 }
 
+// The signal, unlike the SDK's per-attempt `timeout`, also bounds reading the body and the SDK's own retry and backoff.
 export function createAnthropicAiClient(messages: AnthropicMessagesApi, model: string): AiClient {
   return {
-    async generateJson(request) {
-      return toResponse(await messages.create(toRequest(model, request)));
+    async generateJson(request, { timeoutMs }) {
+      return toResponse(await messages.create(toRequest(model, request), { signal: AbortSignal.timeout(timeoutMs) }));
     },
   };
 }
 
 export function createAiClientFromKey({ apiKey, model }: AnthropicClientOptions): AiClient {
-  const client = new Anthropic({ apiKey, timeout: REQUEST_TIMEOUT_MS, maxRetries: MAX_RETRIES });
+  const client = new Anthropic({ apiKey, maxRetries: MAX_RETRIES });
   return createAnthropicAiClient(client.beta.messages, model);
 }

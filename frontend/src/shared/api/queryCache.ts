@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { ApiError } from './httpClient'
-import { subscribeToToken } from './tokenStore'
+import { getToken, subscribeToToken } from './tokenStore'
 
 type QueryStatus = 'loading' | 'success' | 'error'
 
@@ -131,4 +131,16 @@ export function invalidateAllQueries(): void {
   invalidateQueries(...entries.keys())
 }
 
-subscribeToToken(invalidateAllQueries)
+// Drops every cached response when the session changes, so one account never sees another account's data.
+function resetAllQueries(): void {
+  const hasSession = getToken() !== null
+  entries.forEach((entry) => {
+    entry.version += 1
+    entry.inFlight = false
+    entry.stale = true
+    setState(entry, INITIAL_STATE)
+    if (hasSession && entry.listeners.size > 0) load(entry)
+  })
+}
+
+subscribeToToken(resetAllQueries)

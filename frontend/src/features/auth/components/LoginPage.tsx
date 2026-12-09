@@ -1,50 +1,27 @@
-import { APP_NAME } from '@/shared/config/app'
-import { Button, Logo } from '@/shared/ui'
+import { useLocation } from 'react-router'
 import { LOGIN_MODE_COPY } from '../constants'
 import { useLoginForm } from '../hooks/useLoginForm'
+import { readLoginLocationState } from '../lib/loginLocationState'
+import { AuthNotice } from './AuthFeedback'
+import { AuthScreen } from './AuthScreen'
 import { LoginForm } from './LoginForm'
-import { LoginHero } from './LoginHero'
 
+// Other screens can open it in a given mode or with a notice (e.g. after a password reset) through router state.
 export function LoginPage() {
-  const form = useLoginForm()
+  const { mode: initialMode, notice } = readLoginLocationState(useLocation().state)
+  const form = useLoginForm(initialMode)
   const copy = LOGIN_MODE_COPY[form.mode]
 
   return (
-    <section className="login-screen">
-      <LoginHero />
-      <div className="login-panel">
-        <div className="login-form-wrap">
-          <div className="login-mobile-brand">
-            <Logo />
-            <strong>{APP_NAME}</strong>
-          </div>
-          
-          <div className="eyebrow">
-            {form.mode === 'signup'
-              ? 'COMIENZA TU BIENESTAR'
-              : form.mode === 'forgot'
-                ? 'RECUPERA TU ACCESO'
-                : 'BIENVENIDO DE NUEVO'}
-          </div>
-
-          <h2>{copy.title}</h2>
-          <p className="sub">{copy.subtitle}</p>
-          <LoginForm form={form} />
-          <div className="login-divider">
-            <span>o</span>
-          </div>
-          <Button variant="secondary" fullWidth onClick={() => void form.enterDemo()}>
-            Explorar demostración
-          </Button>
-          <p className="signup-copy">
-            {copy.switchPrompt}{' '}
-            <button type="button" className="text-link" onClick={() => form.changeMode(copy.switchTarget)}>
-              {copy.switchAction}
-            </button>
-          </p>
-          <p className="login-privacy">♧ Tus datos son importantes. Este prototipo no envía información a ningún servidor.</p>
-        </div>
-      </div>
-    </section>
+    <AuthScreen eyebrow={copy.eyebrow} title={copy.title} subtitle={copy.subtitle}>
+      {notice && form.mode === 'login' && <AuthNotice>{notice}</AuthNotice>}
+      <LoginForm form={form} />
+      <p className="signup-copy">
+        {copy.switchPrompt}{' '}
+        <button type="button" className="text-link" onClick={() => form.changeMode(copy.switchTarget)}>
+          {copy.switchAction}
+        </button>
+      </p>
+    </AuthScreen>
   )
 }

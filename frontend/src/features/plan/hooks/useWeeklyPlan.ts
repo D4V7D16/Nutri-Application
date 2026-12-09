@@ -1,63 +1,49 @@
 import { useState } from 'react'
-import type { User } from '@/features/auth'
-import { useRepositoryValue } from '@/shared/storage'
+import { QUERY_KEYS, setQueryData } from '@/shared/api'
+import { useGeneration } from '@/shared/generation'
 import { WEEKLY_PLAN_MESSAGES } from '../constants'
-import { findSelectedPlan, groupPlanByDay, mergePlanHistory, sortPlansNewestFirst } from '../lib/planHistory'
-import {
-  generateNewMealPlan,
-  getMissingPlanPrerequisites,
-  mealPlanHistoryRepository,
-  mealPlanRepository,
-} from '../services/mealPlanService'
+import { generateMealPlan } from '../services/mealPlanService'
+import type { MealPlan, MealPlans } from '../types'
+import { useMealPlans } from './useMealPlans'
 
-interface Feedback {
-  error: string
-  notice: string
+// The new plan becomes current and the replaced one moves to the read-only history, as the backend stores them.
+function promotePlan(plans: MealPlans | undefined, plan: MealPlan): MealPlans {
+  const previous = plans?.previous ?? []
+  const replaced = plans?.current
+  return { current: plan, previous: replaced && replaced.id !== plan.id ? [replaced, ...previous] : previous }
 }
 
-const EMPTY_FEEDBACK: Feedback = { error: '', notice: '' }
+async function generateAndStorePlan(): Promise<void> {
+  const plan = await generateMealPlan()
+  setQueryData<MealPlans>(QUERY_KEYS.mealPlans, (plans) => promotePlan(plans, plan))
+}
 
-// Weekly plan state: current plan, read-only history, selection and on-demand generation behind the prerequisites.
-export function useWeeklyPlan(user: User) {
-  const current = useRepositoryValue(mealPlanRepository(user.id))
-  const storedHistory = useRepositoryValue(mealPlanHistoryRepository(user.id))
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [isGenerating, setGenerating] = useState(false)
-  const [feedback, setFeedback] = useState<Feedback>(EMPTY_FEEDBACK)
-  const history = sortPlansNewestFirst(mergePlanHistory(storedHistory, current))
-  const selected = findSelectedPlan(history, current, selectedId)
-
-  const runGeneration = async () => {
-    setGenerating(true)
-    setFeedback(EMPTY_FEEDBACK)
-    try {
-      await generateNewMealPlan(user.id)
-      setSelectedId(null)
-      setFeedback({ error: '', notice: WEEKLY_PLAN_MESSAGES.generated })
-    } catch {
-      setFeedback({ error: WEEKLY_PLAN_MESSAGES.failed, notice: '' })
-    } finally {
-      setGenerating(false)
-    }
-  }
-
-  const generatePlan = async () => {
-    const missing = getMissingPlanPrerequisites(user)
-    if (missing.length > 0) return setFeedback({ error: missing.join(' '), notice: '' })
-    await runGeneration()
-  }
+// Weekly plan from the API plus on-demand generation; replacing a current plan needs confirmation first.
+export function useWeeklyPlan() {
+  const { query, current, previous } = useMealPlans()
+  const { isGenerating, feedback, generate } = useGeneration({
+    request: generateAndStorePlan,
+    successNotice: WEEKLY_PLAN_MESSAGES.generated,
+  })
+  const [isConfirmingReplace, setConfirmingReplace] = useState(false)
 
   return {
+    query,
     current,
-    history,
-    selected,
-    days: selected ? groupPlanByDay(selected) : [],
-    isSelectedCurrent: selected !== null && selected.id === current?.id,
+    previous,
     isGenerating,
+    isConfirmingReplace,
     feedback,
-    generatePlan,
-    selectPlan: setSelectedId,
-    showCurrentPlan: () => setSelectedId(null),
+    requestGeneration: () => {
+      if (isGenerating) return
+      if (current) return setConfirmingReplace(true)
+      void generate()
+    },
+    confirmReplace: () => {
+      setConfirmingReplace(false)
+      void generate()
+    },
+    cancelReplace: () => setConfirmingReplace(false),
   }
 }
 

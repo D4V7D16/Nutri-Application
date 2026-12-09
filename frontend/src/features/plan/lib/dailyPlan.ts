@@ -1,26 +1,23 @@
 import { daysBetween } from '@/shared/lib/date'
-import type { CalorieSummary, DailyLog, MealPlan, MealPlanItem, PlannedMeal } from '../types'
+import { MEAL_DISPLAY_ORDER } from '../constants'
+import type { CalorieSummary, MealPlan, MealPlanItem, PlannedMeal } from '../types'
 
-function planLengthInDays(plan: MealPlan): number {
-  return Math.max(1, ...plan.items.map((item) => item.dayNumber))
+export function sortByMealOrder(items: readonly MealPlanItem[]): MealPlanItem[] {
+  return [...items].sort((a, b) => MEAL_DISPLAY_ORDER.indexOf(a.mealType) - MEAL_DISPLAY_ORDER.indexOf(b.mealType))
 }
 
-// The plan repeats cyclically, so any date maps to one of its days.
+// Meals of the plan day that falls on the date; none before the start date or after the end date.
 export function selectItemsForDate(plan: MealPlan, isoDate: string): MealPlanItem[] {
-  const length = planLengthInDays(plan)
-  const offset = ((daysBetween(plan.startDate, isoDate) % length) + length) % length
-  return plan.items.filter((item) => item.dayNumber === offset + 1)
+  const dayNumber = daysBetween(plan.startDate, isoDate) + 1
+  return sortByMealOrder(plan.items.filter((item) => item.dayNumber === dayNumber))
 }
 
-export function toPlannedMeals(items: readonly MealPlanItem[], log: DailyLog): PlannedMeal[] {
-  return items.map((item) => ({ ...item, done: log.completedMealItemIds.includes(item.id) }))
+export function toPlannedMeals(items: readonly MealPlanItem[], completedIds: readonly string[]): PlannedMeal[] {
+  return items.map((item) => ({ ...item, done: completedIds.includes(item.id) }))
 }
 
-export function toggleMealInLog(log: DailyLog, mealItemId: string): DailyLog {
-  const completed = log.completedMealItemIds.includes(mealItemId)
-    ? log.completedMealItemIds.filter((id) => id !== mealItemId)
-    : [...log.completedMealItemIds, mealItemId]
-  return { ...log, completedMealItemIds: completed }
+export function toggleId(ids: readonly string[], id: string): string[] {
+  return ids.includes(id) ? ids.filter((candidate) => candidate !== id) : [...ids, id]
 }
 
 export function calculateCalorieSummary(meals: readonly PlannedMeal[], target: number): CalorieSummary {
@@ -30,7 +27,7 @@ export function calculateCalorieSummary(meals: readonly PlannedMeal[], target: n
     consumed,
     target,
     remaining: Math.max(0, target - consumed),
-    percent: Math.min(100, Math.round((consumed / target) * 100)),
+    percent: target > 0 ? Math.min(100, Math.round((consumed / target) * 100)) : 0,
     completedMeals: doneMeals.length,
     totalMeals: meals.length,
   }

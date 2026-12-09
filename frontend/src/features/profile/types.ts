@@ -1,10 +1,19 @@
-import type { UserRole } from '@/features/auth'
+import type { Sex } from '@/features/auth'
+
+export interface Profile {
+  name: string
+  email: string
+  birthDate: string | null
+  sex: Sex | null
+}
 
 export interface ProfileForm {
   name: string
-  email: string
-  role: UserRole
+  birthDate: string
+  sex: Sex | ''
 }
+
+export type ProfileField = keyof ProfileForm
 
 export interface AlertPreferences {
   mealReminders: boolean

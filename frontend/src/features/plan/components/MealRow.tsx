@@ -1,5 +1,5 @@
 import { ListRow } from '@/shared/ui'
-import { MEAL_TYPE_LABELS } from '../constants'
+import { MEAL_TYPE_ICONS, MEAL_TYPE_LABELS } from '../constants'
 import type { PlannedMeal } from '../types'
 
 interface MealRowProps {
@@ -12,7 +12,7 @@ export function MealRow({ meal, onToggle }: MealRowProps) {
     <ListRow
       kind="meal"
       className={meal.done ? 'done' : undefined}
-      icon={meal.icon}
+      icon={MEAL_TYPE_ICONS[meal.mealType]}
       eyebrow={MEAL_TYPE_LABELS[meal.mealType]}
       title={meal.description}
       subtitle={`${meal.estimatedKcal} kcal`}

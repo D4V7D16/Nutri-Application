@@ -1,66 +1,35 @@
-import { useState, type ReactNode } from 'react'
-import { clearAppStorage } from '@/shared/storage'
-import {
-  authenticate,
-  endSession,
-  ensureDemoUser,
-  readSessionUser,
-  registerUser,
-  startSession,
-  updateUser,
-} from '../services/authService'
-import type { AuthContextValue, AuthResult, Credentials, User, UserProfileUpdate } from '../types'
+import { useSyncExternalStore, type ReactNode } from 'react'
+import { getToken, QUERY_KEYS, QueryFallback, subscribeToToken, useApiQuery } from '@/shared/api'
+import { Button } from '@/shared/ui'
+import { AUTH_MESSAGES } from '../constants'
+import { fetchCurrentUser } from '../services/authService'
 import { AuthContext } from './AuthContext'
+import { createAuthValue, logout } from './authActions'
 
 interface AuthProviderProps {
   children: ReactNode
-  onDemoUserCreated?: (userId: string) => Promise<void>
 }
 
-// Owns the session state; demo seeding is injected so auth stays unaware of other features.
-export function AuthProvider({ children, onDemoUserCreated }: AuthProviderProps) {
-  const [user, setUser] = useState<User | null>(readSessionUser)
+// The stored token is the session: without one the app is anonymous, with one the user comes from GET /auth/me.
+export function AuthProvider({ children }: AuthProviderProps) {
+  const token = useSyncExternalStore(subscribeToToken, getToken)
+  if (!token) return <AuthContext value={createAuthValue(null)}>{children}</AuthContext>
+  return <SessionProvider>{children}</SessionProvider>
+}
 
-  const signIn = (result: AuthResult): AuthResult => {
-    if (result.ok) {
-      startSession(result.user.id)
-      setUser(result.user)
-    }
-    return result
-  }
+// An expired token makes /auth/me answer 401, which clears it and falls back to the anonymous branch.
+function SessionProvider({ children }: AuthProviderProps) {
+  const session = useApiQuery(QUERY_KEYS.currentUser, fetchCurrentUser)
+  if (session.data) return <AuthContext value={createAuthValue(session.data)}>{children}</AuthContext>
 
-  const loginDemo = async () => {
-    const { user: demoUser, created } = await ensureDemoUser()
-    if (created) await onDemoUserCreated?.(demoUser.id)
-    signIn({ ok: true, user: demoUser })
-  }
-
-  const updateProfile = (update: UserProfileUpdate): AuthResult => {
-    if (!user) throw new Error('updateProfile requires an active session')
-    const result = updateUser(user.id, update)
-    if (result.ok) setUser(result.user)
-    return result
-  }
-
-  const logout = () => {
-    endSession()
-    setUser(null)
-  }
-
-  const resetAllData = () => {
-    clearAppStorage()
-    setUser(null)
-  }
-
-  const value: AuthContextValue = {
-    user,
-    login: async (credentials: Credentials) => signIn(await authenticate(credentials)),
-    signup: async (credentials: Credentials) => signIn(await registerUser(credentials)),
-    loginDemo,
-    logout,
-    updateProfile,
-    resetAllData,
-  }
-
-  return <AuthContext value={value}>{children}</AuthContext>
+  return (
+    <main className="main">
+      <QueryFallback queries={[session]} loadingLabel={AUTH_MESSAGES.sessionLoading} />
+      {session.error && (
+        <Button variant="secondary" compact onClick={logout}>
+          Cerrar sesión
+        </Button>
+      )}
+    </main>
+  )
 }

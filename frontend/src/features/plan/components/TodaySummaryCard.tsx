@@ -4,7 +4,7 @@ import type { CalorieSummary } from '../types'
 
 interface TodaySummaryCardProps {
   summary: CalorieSummary
-  pantryCount: number
+  pantryCount: number | null
 }
 
 export function TodaySummaryCard({ summary, pantryCount }: TodaySummaryCardProps) {
@@ -13,7 +13,7 @@ export function TodaySummaryCard({ summary, pantryCount }: TodaySummaryCardProps
       <CardHeader title="♧ Resumen de hoy" />
       <StatGrid>
         <Stat value={`${summary.completedMeals}/${summary.totalMeals}`} label="Comidas" />
-        <Stat value={pantryCount} label="Alimentos" />
+        <Stat value={pantryCount ?? '—'} label="Alimentos" />
         <Stat value={`${DAILY_MOVEMENT_MINUTES}m`} label="Movimiento" />
       </StatGrid>
       <div className="notice">

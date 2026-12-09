@@ -16,8 +16,12 @@ export interface AiJsonResponse {
   model: string;
 }
 
+export interface AiCallOptions {
+  timeoutMs: number;
+}
+
 export interface AiClient {
-  generateJson(request: AiJsonRequest): Promise<AiJsonResponse>;
+  generateJson(request: AiJsonRequest, options: AiCallOptions): Promise<AiJsonResponse>;
 }
 
 export class AiUnavailableError extends Error {

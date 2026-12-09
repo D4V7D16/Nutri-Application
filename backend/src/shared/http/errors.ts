@@ -7,6 +7,10 @@ export const ERROR_CODE = {
   DATE_NOT_FUTURE: "DATE_NOT_FUTURE",
   DATE_IN_FUTURE: "DATE_IN_FUTURE",
   UNAUTHORIZED: "UNAUTHORIZED",
+  INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
+  EMAIL_TAKEN: "EMAIL_TAKEN",
+  INVALID_RESET_TOKEN: "INVALID_RESET_TOKEN",
+  TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
   NOT_FOUND: "NOT_FOUND",
   CONDITIONS_EXIST: "CONDITIONS_EXIST",
   MEASUREMENT_REQUIRED: "MEASUREMENT_REQUIRED",
@@ -43,6 +47,22 @@ export function badRequest(code: ErrorCode, message: string, details?: readonly 
 
 export function unauthorized(): AppError {
   return new AppError(401, ERROR_CODE.UNAUTHORIZED, "Inicia sesión para continuar");
+}
+
+// One message for unknown email, inactive account and wrong password, so none of them can be probed.
+export function invalidCredentials(): AppError {
+  return new AppError(401, ERROR_CODE.INVALID_CREDENTIALS, "Correo o contraseña incorrectos");
+}
+
+export const INVALID_RESET_TOKEN_MESSAGE = "El enlace para restablecer la contraseña no es válido o ya venció.";
+
+// One answer for unknown, expired and already used tokens.
+export function invalidResetToken(): AppError {
+  return badRequest(ERROR_CODE.INVALID_RESET_TOKEN, INVALID_RESET_TOKEN_MESSAGE);
+}
+
+export function tooManyRequests(): AppError {
+  return new AppError(429, ERROR_CODE.TOO_MANY_REQUESTS, "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.");
 }
 
 export function notFound(message = "No encontramos el recurso solicitado"): AppError {
