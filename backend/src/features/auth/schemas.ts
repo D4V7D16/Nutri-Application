@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { INVALID_RESET_TOKEN_MESSAGE } from "../../shared/http/errors.ts";
 
-export const PASSWORD_LIMITS = { min: 9, max: 128 } as const;
+export const PASSWORD_LIMITS = { min: 8, max: 128 } as const;
 const NAME_MAX_LENGTH = 100;
 const EMAIL_MAX_LENGTH = 250;
 const RESET_TOKEN_MAX_LENGTH = 128;

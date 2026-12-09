@@ -62,7 +62,7 @@ export function ConditionsTab({ mode, onStepSaved }: ConditionsTabProps) {
         No tengo ninguna condición para registrar
       </label>
       {mode === 'first-run' && (
-        <Button variant="light" fullWidth disabled={!isLoaded || step.isUpdating} onClick={step.continueStep}>
+        <Button variant="light" fullWidth disabled={!isLoaded || step.isUpdating || step.editor.isSaving} onClick={step.continueStep}>
           {STEP_BUTTON_LABELS['first-run']}
         </Button>
       )}

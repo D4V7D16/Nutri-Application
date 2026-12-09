@@ -4,6 +4,7 @@ import { evaluateConditionRules, evaluateGoalRules, evaluateMeasurementRules } f
 import type { MeasurementSample } from "./types.ts";
 
 const LONG_DESCRIPTION = "x".repeat(255);
+const PROFESSIONAL_RECOMMENDATION = /Te recomendamos consultar a un profesional de la salud\./;
 
 function sample(weightKg: number, measuredAt = "2026-11-25", heightCm = 170): MeasurementSample {
   return { weightKg, heightCm, measuredAt };
@@ -82,9 +83,50 @@ describe("condition rules", () => {
     assert.notEqual(key("maní"), key("mariscos"));
   });
 
+  it("names the declared disease and recommends a professional", () => {
+    const [draft] = evaluateConditionRules({ type: "disease", severity: null, description: "diabetes tipo 2" });
+    assert.match(draft?.message ?? "", /diabetes tipo 2/);
+    assert.match(draft?.message ?? "", PROFESSIONAL_RECOMMENDATION);
+    assert.equal(draft?.suggestsProfessional, true);
+  });
+
+  it("names the allergen of a severe allergy and recommends a professional", () => {
+    const [draft] = evaluateConditionRules({ type: "allergy", severity: "severe", description: "maní" });
+    assert.match(draft?.message ?? "", /alergia severa a maní/);
+    assert.match(draft?.message ?? "", PROFESSIONAL_RECOMMENDATION);
+    assert.equal(draft?.suggestsProfessional, true);
+  });
+
+  it("keys diseases by condition so each one warns", () => {
+    const key = (description: string) =>
+      evaluateConditionRules({ type: "disease", severity: null, description })[0]?.dedupeKey;
+    assert.equal(key("diabetes tipo 2"), "MEDICAL_CONDITION:diabetes tipo 2");
+    assert.notEqual(key("diabetes tipo 2"), key("hipertensión"));
+  });
+
   it("fits the column sizes with the longest description", () => {
-    const [draft] = evaluateConditionRules({ type: "allergy", severity: "severe", description: LONG_DESCRIPTION });
-    assert.ok((draft?.dedupeKey.length ?? Infinity) <= 300);
-    assert.ok((draft?.message.length ?? Infinity) <= 500);
+    for (const type of ["allergy", "disease"]) {
+      const [draft] = evaluateConditionRules({ type, severity: "severe", description: LONG_DESCRIPTION });
+      assert.ok((draft?.dedupeKey.length ?? Infinity) <= 300);
+      assert.ok((draft?.message.length ?? Infinity) <= 500);
+    }
+  });
+});
+
+describe("professional recommendation", () => {
+  it("is stated explicitly in every warning flagged as suggesting a professional", () => {
+    const drafts = [
+      ...evaluateMeasurementRules({ current: sample(50, "2026-11-25"), previous: sample(60, "2026-11-11") }),
+      ...evaluateMeasurementRules({ current: sample(100), previous: null }),
+      ...evaluateGoalRules({ targetWeightKg: 50, heightCm: 170 }),
+      ...evaluateConditionRules({ type: "disease", severity: null, description: "diabetes tipo 2" }),
+      ...evaluateConditionRules({ type: "allergy", severity: "severe", description: "maní" }),
+      ...evaluateConditionRules({ type: "pregnancy_lactation", severity: null, description: "embarazo" }),
+    ];
+    assert.equal(drafts.length, 7);
+    for (const draft of drafts) {
+      assert.equal(draft.suggestsProfessional, true, draft.ruleCode);
+      assert.match(draft.message, PROFESSIONAL_RECOMMENDATION, draft.ruleCode);
+    }
   });
 });

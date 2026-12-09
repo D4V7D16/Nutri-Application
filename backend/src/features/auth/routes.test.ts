@@ -119,7 +119,7 @@ let baseUrl: string;
 
 // A fresh app per test so the in-memory attempt limits start empty every time.
 beforeEach(async () => {
-  const app = createApp({ database, jwtSecret: SECRET, today: () => "2026-12-08", ai: null, mailer, appUrl: APP_URL });
+  const app = createApp({ database, jwtSecret: SECRET, today: () => "2026-12-08", ai: null, mailer, appUrl: APP_URL, trustProxy: 1 });
   await new Promise<void>((resolve) => {
     server = app.listen(0, "127.0.0.1", () => resolve());
   });
@@ -160,18 +160,27 @@ interface SessionBody {
   user: { id: string; name: string; email: string };
 }
 
-async function send<T>(method: string, path: string, body?: unknown, token?: string): Promise<Reply<T>> {
+async function request<T>(method: string, path: string, body: unknown, headers: Record<string, string>): Promise<Reply<T>> {
   const response = await fetch(baseUrl + path, {
     method,
-    headers: { "content-type": "application/json", ...(token && { authorization: `Bearer ${token}` }) },
+    headers: { "content-type": "application/json", ...headers },
     ...(body !== undefined && { body: JSON.stringify(body) }),
   });
   const text = await response.text();
   return { status: response.status, body: (text ? JSON.parse(text) : null) as T, headers: response.headers };
 }
 
+function send<T>(method: string, path: string, body?: unknown, token?: string): Promise<Reply<T>> {
+  return request<T>(method, path, body, token ? { authorization: `Bearer ${token}` } : {});
+}
+
 async function login(email: string, password = PASSWORD, remember?: boolean) {
   return send<SessionBody & ErrorBody>("POST", "/api/auth/login", { email, password, remember });
+}
+
+// The app trusts one proxy hop, so X-Forwarded-For sets the client IP Express sees.
+function loginFrom(client: string, email: string, password = PASSWORD) {
+  return request<ErrorBody>("POST", "/api/auth/login", { email, password }, { "x-forwarded-for": client });
 }
 
 function registration(overrides: Record<string, unknown> = {}) {
@@ -283,12 +292,22 @@ describe("POST /api/auth/login", () => {
     assert.equal((await send("POST", "/api/auth/register", registration())).status, 201);
   });
 
-  it("clears the attempts of the account after a successful login", async () => {
+  it("blocks the eleventh attempt for the same email even when each attempt comes from a different IP", async () => {
+    const email = "nadie@correo.com";
+    for (let attempt = 0; attempt < 10; attempt += 1) assert.equal((await loginFrom(`203.0.113.${attempt}`, email)).status, 401);
+    const blocked = await loginFrom("198.51.100.7", " NADIE@correo.com");
+    assert.deepEqual([blocked.status, blocked.body.error.code], [429, "TOO_MANY_REQUESTS"]);
+    assert.ok(Number(blocked.headers.get("retry-after")) > 0);
+    assert.equal((await loginFrom("198.51.100.7", "ana@correo.com", "otra#1234")).status, 401);
+  });
+
+  it("clears the attempts of the account after a successful login from any IP", async () => {
     const email = "ana@correo.com";
-    for (let attempt = 0; attempt < 9; attempt += 1) assert.equal((await send("POST", "/api/auth/login", { email })).status, 400);
-    assert.equal((await login(email)).status, 200);
-    for (let attempt = 0; attempt < 10; attempt += 1) assert.equal((await send("POST", "/api/auth/login", { email })).status, 400);
-    assert.equal((await send("POST", "/api/auth/login", { email })).status, 429);
+    const wrong = (attempt: number) => loginFrom(`203.0.113.${attempt}`, email, "otra#1234");
+    for (let attempt = 0; attempt < 9; attempt += 1) assert.equal((await wrong(attempt)).status, 401);
+    assert.equal((await loginFrom("198.51.100.7", email)).status, 200);
+    for (let attempt = 0; attempt < 10; attempt += 1) assert.equal((await wrong(attempt)).status, 401);
+    assert.equal((await wrong(10)).status, 429);
   });
 });
 

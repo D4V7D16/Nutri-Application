@@ -13,7 +13,7 @@ import {
 const RAPID_CHANGE_MIN_DAYS = 3;
 const RAPID_CHANGE_MAX_KG_PER_WEEK = 1;
 const DAYS_PER_WEEK = 7;
-const PROFESSIONAL_SUPPORT_NOTE = "Si tienes dudas, un profesional de la salud puede orientarte.";
+const PROFESSIONAL_SUPPORT_NOTE = "Te recomendamos consultar a un profesional de la salud.";
 
 const RULE_CONDITION_VALUES = {
   DISEASE: "disease",
@@ -22,8 +22,13 @@ const RULE_CONDITION_VALUES = {
   SEVERE: "severe",
 } as const;
 
-function professionalWarning(ruleCode: WarningRuleCode, message: string): WarningDraft {
-  return { ruleCode, dedupeKey: ruleCode, message, suggestsProfessional: true };
+function professionalWarning(ruleCode: WarningRuleCode, message: string, dedupeKey: string = ruleCode): WarningDraft {
+  return { ruleCode, dedupeKey, message, suggestsProfessional: true };
+}
+
+// Keyed by the declared condition so each one gets its own warning naming it.
+function perConditionWarning(ruleCode: WarningRuleCode, description: string, message: string): WarningDraft {
+  return professionalWarning(ruleCode, message, `${ruleCode}:${description}`);
 }
 
 const bmiLow: WarningRule<MeasurementRuleInput> = ({ current }) => {
@@ -67,31 +72,30 @@ const targetBmiLow: WarningRule<GoalRuleInput> = ({ targetWeightKg, heightCm }) 
   );
 };
 
-const medicalCondition: WarningRule<ConditionRuleInput> = ({ type }) =>
+const medicalCondition: WarningRule<ConditionRuleInput> = ({ type, description }) =>
   type !== RULE_CONDITION_VALUES.DISEASE
     ? null
-    : professionalWarning(
+    : perConditionWarning(
         WARNING_RULE.MEDICAL_CONDITION,
-        `Registraste una condición médica. Los planes de NutriVida son orientativos y se ajustan a lo que nos cuentas. ${PROFESSIONAL_SUPPORT_NOTE}`,
+        description,
+        `Registraste una condición médica: ${description}. Los planes de NutriVida son orientativos y se ajustan a lo que nos cuentas. ${PROFESSIONAL_SUPPORT_NOTE}`,
       );
 
-// Keyed by allergen so a second severe allergy still produces its own warning.
 const severeAllergy: WarningRule<ConditionRuleInput> = ({ type, severity, description }) =>
   type !== RULE_CONDITION_VALUES.ALLERGY || severity !== RULE_CONDITION_VALUES.SEVERE
     ? null
-    : {
-        ruleCode: WARNING_RULE.SEVERE_ALLERGY,
-        dedupeKey: `${WARNING_RULE.SEVERE_ALLERGY}:${description}`,
-        message: `Registraste una alergia severa a ${description}. Los planes la tendrán en cuenta, pero revisa siempre las etiquetas de los alimentos.`,
-        suggestsProfessional: false,
-      };
+    : perConditionWarning(
+        WARNING_RULE.SEVERE_ALLERGY,
+        description,
+        `Registraste una alergia severa a ${description}. Los planes la tendrán en cuenta, pero revisa siempre las etiquetas de los alimentos. ${PROFESSIONAL_SUPPORT_NOTE}`,
+      );
 
 const pregnancyLactation: WarningRule<ConditionRuleInput> = ({ type }) =>
   type !== RULE_CONDITION_VALUES.PREGNANCY_LACTATION
     ? null
     : professionalWarning(
         WARNING_RULE.PREGNANCY_LACTATION,
-        "Los planes de NutriVida son orientativos y no están diseñados para el embarazo o la lactancia. Un profesional de la salud puede ayudarte a ajustarlos.",
+        `Los planes de NutriVida son orientativos y no están diseñados para el embarazo o la lactancia. ${PROFESSIONAL_SUPPORT_NOTE}`,
       );
 
 function evaluateRules<Input>(rules: readonly WarningRule<Input>[], input: Input): WarningDraft[] {
