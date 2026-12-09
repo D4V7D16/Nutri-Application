@@ -12,6 +12,11 @@ export function sortPlansNewestFirst(plans: readonly MealPlan[]): MealPlan[] {
   return [...plans].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
 
+// Plans replaced by the current one, newest first.
+export function selectPreviousPlans(history: readonly MealPlan[], currentId: string | null): MealPlan[] {
+  return sortPlansNewestFirst(history.filter((plan) => plan.id !== currentId))
+}
+
 // The selected history plan, falling back to the current plan when nothing (or an unknown id) is selected.
 export function findSelectedPlan(history: readonly MealPlan[], current: MealPlan | null, selectedId: string | null): MealPlan | null {
   if (!selectedId) return current

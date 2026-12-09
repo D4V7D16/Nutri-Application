@@ -10,6 +10,7 @@ import {
 } from '../constants'
 import type {
   ExpiryStatus,
+  LegacyPantryCategory,
   LegacyPantryUnit,
   PantryCategory,
   PantryCategoryGroup,
@@ -34,8 +35,13 @@ export function normalizePantryUnit(unit: PantryUnit | LegacyPantryUnit | undefi
   return unit === 'unidades' ? 'unit' : unit
 }
 
+// Items saved before fruits and vegetables were split used 'produce'; they now count as vegetables.
+function normalizePantryCategory(category: PantryCategory | LegacyPantryCategory): PantryCategory {
+  return category === 'produce' ? 'vegetables' : category
+}
+
 export function normalizePantryItem(item: StoredPantryItem): PantryItem {
-  return { ...item, unit: normalizePantryUnit(item.unit) }
+  return { ...item, unit: normalizePantryUnit(item.unit), category: normalizePantryCategory(item.category) }
 }
 
 function parseLegacyQuantityValue(quantity: string): string {

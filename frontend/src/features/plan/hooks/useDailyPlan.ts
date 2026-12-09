@@ -9,7 +9,7 @@ import { useMealPlan } from './useMealPlan'
 // Today's meals, calorie summary and activity, with the toasts the mockup shows on each toggle.
 export function useDailyPlan(userId: string) {
   const today = todayIsoDate()
-  const { plan, status } = useMealPlan(userId)
+  const { plan, history, status } = useMealPlan(userId)
   const { log, toggleMeal, toggleActivity } = useDailyLog(userId, today)
   const showToast = useToast()
 
@@ -32,5 +32,6 @@ export function useDailyPlan(userId: string) {
     activityDone: log.activityDone,
     toggleMealDone,
     toggleActivityDone,
+    history,
   }
 }

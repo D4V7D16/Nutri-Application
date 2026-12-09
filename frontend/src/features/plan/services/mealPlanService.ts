@@ -1,7 +1,7 @@
 import type { User } from '@/features/auth'
 import { getActiveGoal, getHealthConditions } from '@/features/diagnosis'
 import { getLatestMeasurement } from '@/features/measurements'
-import { getPantryItemNames } from '@/features/pantry'
+import { getPantryFoods } from '@/features/pantry'
 import { todayIsoDate } from '@/shared/lib/date'
 import { createUserScopedRepository, STORAGE_ENTITIES } from '@/shared/storage'
 import { createEmptyDailyLog, DAILY_KCAL_TARGET, DEMO_COMPLETED_MEALS } from '../constants'
@@ -31,7 +31,7 @@ async function generateAndStore(userId: string): Promise<MealPlan> {
     dailyKcalTarget: DAILY_KCAL_TARGET,
     goalType: getActiveGoal(userId)?.type ?? null,
     healthConditions: getHealthConditions(userId).map(({ type, description }) => ({ type, description })),
-    pantryItems: getPantryItemNames(userId),
+    pantryFoods: getPantryFoods(userId),
     latestMeasurement: getLatestMeasurement(userId),
   })
   mealPlanRepository(userId).write(plan)

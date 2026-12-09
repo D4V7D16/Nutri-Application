@@ -43,19 +43,3 @@ export function getBlockedKeywords(conditions: readonly MealPlanCondition[]): st
 export function isFoodAllowed(text: string, blockedKeywords: readonly string[]): boolean {
   return !blockedKeywords.some((keyword) => mentionsKeyword(text, keyword))
 }
-
-export function filterAllowedFoods(texts: readonly string[], blockedKeywords: readonly string[]): string[] {
-  return texts.filter((text) => isFoodAllowed(text, blockedKeywords))
-}
-
-// Allowed options, or the first allowed fallback when every option is blocked.
-export function allowedMealOptions(
-  options: readonly string[],
-  fallbacks: readonly string[],
-  blockedKeywords: readonly string[],
-): string[] {
-  const allowed = filterAllowedFoods(options, blockedKeywords)
-  if (allowed.length > 0) return allowed
-  const safeFallback = filterAllowedFoods(fallbacks, blockedKeywords)[0] ?? fallbacks[fallbacks.length - 1]
-  return [safeFallback]
-}

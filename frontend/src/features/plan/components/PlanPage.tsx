@@ -9,6 +9,7 @@ import { PageHeader, Pill } from '@/shared/ui'
 import { useDailyPlan } from '../hooks/useDailyPlan'
 import { CaloriesCard } from './CaloriesCard'
 import { MealListCard } from './MealListCard'
+import { MealPlanHistory } from './MealPlanHistory'
 import { MovementCard } from './MovementCard'
 import { TodaySummaryCard } from './TodaySummaryCard'
 import { WeeklyPlanSection } from './WeeklyPlanSection'
@@ -44,6 +45,7 @@ export function PlanPage() {
       <div className="weekly-plan-wrap">
         <WeeklyPlanSection user={user} />
       </div>
+      <MealPlanHistory plans={plan.history} />
     </section>
   )
 }

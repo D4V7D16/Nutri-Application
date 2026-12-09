@@ -29,17 +29,24 @@ export interface MealPlanInput {
   dailyKcalTarget: number
   goalType: GoalType | null
   healthConditions: MealPlanCondition[]
-  pantryItems?: string[]
+  pantryFoods?: PantryFood[]
   latestMeasurement?: { weightKg: number; heightCm: number; activityLevel: string } | null
 }
 
 // Swap point for a real generator (e.g. a serverless function calling an AI API).
 export type GenerateMealPlan = (input: MealPlanInput) => Promise<MealPlan>
 
-export interface MealOptionSet {
+export interface PantryFood {
+  name: string
+  expiryDate: string | null
+}
+
+export interface MealOption {
+  mealType: MealType
+  description: string
   icon: string
-  kcal: number
-  options: readonly string[]
+  calories: number
+  keywords: readonly string[]
 }
 
 export interface PlanDay {

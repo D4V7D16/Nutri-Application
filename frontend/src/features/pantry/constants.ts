@@ -9,11 +9,13 @@ import type {
 } from './types'
 
 export const PANTRY_CATEGORIES: readonly PantryCategoryOption[] = [
-  { value: 'produce', label: 'Frutas y verduras', icon: '🥬' },
+  { value: 'fruits', label: 'Frutas', icon: '🍎' },
+  { value: 'vegetables', label: 'Verduras', icon: '🥬' },
   { value: 'proteins', label: 'Proteínas', icon: '🍗' },
   { value: 'grains', label: 'Carbohidratos', icon: '🌾' },
   { value: 'dairy', label: 'Lácteos', icon: '🥛' },
-  { value: 'other', label: 'Otros', icon: '🥑' },
+  { value: 'fats', label: 'Grasas', icon: '🥑' },
+  { value: 'other', label: 'Otros', icon: '📦' },
 ]
 
 export const PANTRY_FILTERS: readonly SelectOption<PantryFilter>[] = [
@@ -45,9 +47,9 @@ export const PANTRY_MESSAGES = {
 } as const
 
 export const DEMO_PANTRY_ITEMS: readonly DemoPantryItem[] = [
-  { name: 'Manzanas', icon: '🍏', category: 'produce', quantity: '4 unidades', expiresInDays: 5 },
+  { name: 'Manzanas', icon: '🍏', category: 'fruits', quantity: '4 unidades', expiresInDays: 5 },
   { name: 'Pechuga de pollo', icon: '🍗', category: 'proteins', quantity: '500 g', expiresInDays: 2 },
   { name: 'Avena en hojuelas', icon: '🌾', category: 'grains', quantity: '1 kg', expiresInDays: null },
-  { name: 'Espinacas', icon: '🥬', category: 'produce', quantity: '1 bolsa', expiresInDays: 1 },
+  { name: 'Espinacas', icon: '🥬', category: 'vegetables', quantity: '1 bolsa', expiresInDays: 1 },
   { name: 'Leche descremada', icon: '🥛', category: 'dairy', quantity: '1 litro', expiresInDays: 4 },
 ]

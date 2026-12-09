@@ -6,10 +6,10 @@ import type { StoredPantryItem } from '../types'
 
 export const pantryRepository = createUserScopedRepository<StoredPantryItem[]>(STORAGE_ENTITIES.pantryItems, () => [])
 
-export function getPantryItemNames(userId: string): string[] {
+export function getPantryFoods(userId: string): Array<Pick<StoredPantryItem, 'name' | 'expiryDate'>> {
   return pantryRepository(userId)
     .read()
-    .map((item) => item.name)
+    .map(({ name, expiryDate }) => ({ name, expiryDate }))
 }
 
 // Expiry dates are relative to the seed day so the demo tags match the mockup on first login.

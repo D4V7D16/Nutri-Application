@@ -1,5 +1,5 @@
 import type { GoalType, HealthConditionType } from '@/features/diagnosis'
-import type { DailyLog, MealOptionSet, MealType } from './types'
+import type { DailyLog, MealOption, MealType } from './types'
 
 export const DAILY_KCAL_TARGET = 1800
 
@@ -18,51 +18,13 @@ export const MEAL_TYPE_LABELS: Record<MealType, string> = {
 
 export const MEAL_DISPLAY_ORDER: readonly MealType[] = ['breakfast', 'lunch', 'snack', 'dinner']
 
-export const DAILY_MEAL_SEQUENCE: readonly MealType[] = ['breakfast', 'lunch', 'snack', 'snack', 'dinner']
-
-export const MEAL_OPTIONS: Record<MealType, MealOptionSet> = {
-  breakfast: {
-    icon: '🥣',
-    kcal: 380,
-    options: [
-      'Avena cocida con banano y canela',
-      'Arepa de maíz con huevo y tomate',
-      'Tostadas integrales con aguacate y fruta',
-    ],
-  },
-  lunch: {
-    icon: '🍲',
-    kcal: 620,
-    options: [
-      'Pollo a la plancha con arroz y ensalada',
-      'Lentejas guisadas con papa y verduras',
-      'Pescado al horno con quinoa y vegetales',
-    ],
-  },
-  snack: {
-    icon: '🍎',
-    kcal: 180,
-    options: [
-      'Manzana con semillas de calabaza',
-      'Fruta fresca con avena',
-      'Palitos de zanahoria con hummus',
-    ],
-  },
-  dinner: {
-    icon: '🥗',
-    kcal: 430,
-    options: [
-      'Ensalada de garbanzos con vegetales',
-      'Tortilla de verduras con papa',
-      'Crema de verduras con tostada integral',
-    ],
-  },
+// Shown when every option of a meal type conflicts with the registered restrictions.
+export const PENDING_REVIEW_MEAL: Omit<MealOption, 'mealType'> = {
+  description: 'Comida pendiente de revisión según las restricciones registradas',
+  icon: '⚠️',
+  calories: 0,
+  keywords: [],
 }
-
-export const FALLBACK_MEAL_DESCRIPTIONS: readonly string[] = [
-  'Preparación sencilla de verduras, cereal integral y proteína tolerada',
-  'Plato sencillo adaptado a tus restricciones',
-]
 
 export const KCAL_GOAL_FACTORS: Partial<Record<GoalType, number>> = {
   gain_muscle: 1.08,
@@ -70,8 +32,6 @@ export const KCAL_GOAL_FACTORS: Partial<Record<GoalType, number>> = {
 }
 
 export const VERY_ACTIVE_KCAL_FACTOR = 1.05
-
-export const PANTRY_SUGGESTION_MIN_LENGTH = 3
 
 export const RESTRICTING_CONDITION_TYPES: readonly HealthConditionType[] = ['allergy', 'intolerance', 'dietary_restriction']
 

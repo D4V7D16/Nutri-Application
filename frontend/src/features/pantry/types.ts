@@ -1,6 +1,8 @@
 import type { TagTone } from '@/shared/ui'
 
-export type PantryCategory = 'produce' | 'proteins' | 'grains' | 'dairy' | 'other'
+export type PantryCategory = 'fruits' | 'vegetables' | 'proteins' | 'grains' | 'dairy' | 'fats' | 'other'
+
+export type LegacyPantryCategory = 'produce'
 
 export type PantryUnit = 'g' | 'kg' | 'ml' | 'l' | 'unit'
 
@@ -20,8 +22,9 @@ export interface PantryItem {
   updatedAt: string
 }
 
-export interface StoredPantryItem extends Omit<PantryItem, 'unit'> {
+export interface StoredPantryItem extends Omit<PantryItem, 'unit' | 'category'> {
   unit?: PantryUnit | LegacyPantryUnit
+  category: PantryCategory | LegacyPantryCategory
 }
 
 export interface PantryItemDraft {
