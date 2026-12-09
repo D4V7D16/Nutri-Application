@@ -7,6 +7,7 @@ import { ProfilePage } from '@/features/profile'
 import { ProgressPage } from '@/features/progress'
 import { RoutinePage } from '@/features/routine'
 import { ROUTES } from '@/shared/config/routes'
+import { HomeRedirect } from './guards/HomeRedirect'
 import { AppShell } from './layouts/AppShell'
 import { RootLayout } from './layouts/RootLayout'
 
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
         {
             element: <RequireAuth />,
             children: [
+            { path: ROUTES.root, element: <HomeRedirect /> },
             {
                 element: <AppShell />,
                 children: [

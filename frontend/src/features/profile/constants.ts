@@ -1,7 +1,5 @@
 import type { AlertOption, AlertPreferences } from './types'
 
-export const PROFILE_FIELDS = ['name', 'birthDate', 'sex'] as const
-
 export const ALERT_OPTIONS: readonly AlertOption[] = [
   { key: 'mealReminders', title: 'Recordatorios de comidas', description: 'Recordatorios para mantener tu rutina.' },
   { key: 'expiryAlerts', title: 'Alertas de vencimiento', description: 'Avisos sobre alimentos próximos a vencer.' },

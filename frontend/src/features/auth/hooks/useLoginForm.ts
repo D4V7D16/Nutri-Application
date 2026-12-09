@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { toFieldErrors, type FieldErrors } from '@/shared/api'
 import { useToast } from '@/shared/ui'
-import { AUTH_MESSAGES, SIGNUP_FIELDS } from '../constants'
+import { AUTH_MESSAGES, PERSONAL_DATA_INCOMPLETE_MESSAGE, SIGNUP_FIELDS } from '../constants'
 import { useAuth } from '../context/useAuth'
 import { getAuthErrorMessage } from '../lib/authErrors'
 import { hasFieldErrors, isCredentialsInputValid, validateSignupForm } from '../lib/credentials'
@@ -66,7 +66,7 @@ export function useLoginForm() {
     const data = { name: form.name.trim(), email: form.email.trim(), password: form.password, birthDate: form.birthDate, sex: form.sex }
     void authenticate(async () => {
       const { personalDataSaved } = await signup(data)
-      return personalDataSaved ? AUTH_MESSAGES.signedUp : AUTH_MESSAGES.signedUpWithoutPersonalData
+      return personalDataSaved ? AUTH_MESSAGES.signedUp : PERSONAL_DATA_INCOMPLETE_MESSAGE
     })
   }
 

@@ -7,12 +7,6 @@ export interface Profile {
   sex: Sex | null
 }
 
-export interface ProfileUpdate {
-  name: string
-  birthDate: string
-  sex: Sex
-}
-
 export interface ProfileForm {
   name: string
   birthDate: string

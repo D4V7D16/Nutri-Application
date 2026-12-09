@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ageOn, assertBirthDateIsValid } from "./profile.ts";
+import { ageOn, assertBirthDateIsValid, plausibleAge } from "./profile.ts";
 import { profileSchema } from "./schemas.ts";
 
 const TODAY = "2026-12-08";
@@ -14,6 +14,14 @@ describe("age", () => {
   it("turns a 29 February birthday over on 1 March in common years", () => {
     assert.equal(ageOn("2008-02-29", "2027-02-28"), 18);
     assert.equal(ageOn("2008-02-29", "2027-03-01"), 19);
+  });
+
+  it("treats a saved birth date as plausible only when it is past and at most 120 years ago", () => {
+    assert.equal(plausibleAge("1990-12-09", TODAY), 35);
+    assert.equal(plausibleAge("1906-12-08", TODAY), 120);
+    assert.equal(plausibleAge("1905-12-08", TODAY), null);
+    assert.equal(plausibleAge(TODAY, TODAY), null);
+    assert.equal(plausibleAge("2027-01-01", TODAY), null);
   });
 });
 

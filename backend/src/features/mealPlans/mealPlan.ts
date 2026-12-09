@@ -4,8 +4,9 @@ import { CONDITION_TYPE, type HealthCondition } from "../conditions/types.ts";
 import type { Goal } from "../goals/types.ts";
 import type { Measurement } from "../measurements/types.ts";
 import type { PantryItem } from "../pantry/types.ts";
+import { plausibleAge } from "../profile/profile.ts";
 import type { Profile } from "../profile/types.ts";
-import { dailyKcalTarget, plausibleAge } from "./nutrition.ts";
+import { dailyKcalTarget } from "./nutrition.ts";
 import { restrictedFoodsFor } from "./restrictions.ts";
 import { MEAL_TYPE, type MealPlanContext, type MealPlanDraft, type MealPlanItemDraft, type MealType } from "./types.ts";
 

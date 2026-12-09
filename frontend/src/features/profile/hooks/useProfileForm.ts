@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { clearPendingPersonalData, type PendingPersonalData } from '@/features/auth'
+import { clearPendingPersonalData, PERSONAL_DATA_FIELDS, type PendingPersonalData } from '@/features/auth'
 import { getErrorMessage, invalidateQueries, QUERY_KEYS, setQueryData, toFieldErrors, type FieldErrors } from '@/shared/api'
 import { useToast } from '@/shared/ui'
-import { PROFILE_FIELDS, PROFILE_MESSAGES } from '../constants'
+import { PROFILE_MESSAGES } from '../constants'
 import { isSameProfileForm, toInitialProfileForm, toProfileForm, toProfileUpdate, validateProfileForm } from '../lib/profileForm'
 import { updateProfile } from '../services/profileService'
 import type { Profile, ProfileField, ProfileForm } from '../types'
@@ -41,7 +41,7 @@ export function useProfileForm(profile: Profile, pending: PendingPersonalData | 
       setSavedForm(toProfileForm(saved))
       showToast(PROFILE_MESSAGES.saved)
     } catch (error) {
-      setFieldErrors(toFieldErrors(error, PROFILE_FIELDS))
+      setFieldErrors(toFieldErrors(error, PERSONAL_DATA_FIELDS))
       showToast(getErrorMessage(error))
     } finally {
       setSaving(false)

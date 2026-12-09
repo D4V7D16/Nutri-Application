@@ -10,7 +10,7 @@ async function login(credentials: Credentials): Promise<void> {
   setToken(token)
 }
 
-// A failed save keeps the account; the rejected data is parked so the profile page can show it for correction.
+// A failed save keeps the account; the rejected data is kept in memory to prefill the profile form this session.
 async function trySavePersonalData(data: PersonalData, token: string): Promise<boolean> {
   try {
     await savePersonalData(data, token)
@@ -21,7 +21,7 @@ async function trySavePersonalData(data: PersonalData, token: string): Promise<b
   }
 }
 
-// The token is stored only after the personal data attempt, so the first redirect already knows its outcome.
+// The token is stored only after the personal data attempt, so the first redirect reads the profile as saved.
 async function signup({ birthDate, sex, ...account }: SignupData): Promise<SignupResult> {
   const { token } = await requestSignup(account)
   const personalDataSaved = await trySavePersonalData({ name: account.name, birthDate, sex }, token)

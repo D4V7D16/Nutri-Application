@@ -9,6 +9,12 @@ export function ageOn(birthDate: string, today: string): number {
   return today.slice(5) < birthDate.slice(5) ? years - 1 : years;
 }
 
+// The age of a saved birth date, or null when it is impossible, so a bad row falls back to a neutral estimate.
+export function plausibleAge(birthDate: string, today: string): number | null {
+  const age = ageOn(birthDate, today);
+  return birthDate < today && age <= AGE_LIMITS.max ? age : null;
+}
+
 function birthDateError(message: string): AppError {
   return badRequest(ERROR_CODE.VALIDATION_ERROR, message, [{ field: "birthDate", message }]);
 }

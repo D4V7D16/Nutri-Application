@@ -3,8 +3,8 @@ import { AppError, ERROR_CODE, type ErrorDetail } from "../../shared/http/errors
 import { addDays } from "../../shared/lib/dates.ts";
 import { CONDITION_TYPE, type ConditionType, type HealthCondition } from "../conditions/types.ts";
 import { GOAL_TYPE, type Goal, type GoalType } from "../goals/types.ts";
-import { plausibleAge } from "../mealPlans/nutrition.ts";
 import { ACTIVITY_LEVEL, type ActivityLevel, type Measurement } from "../measurements/types.ts";
+import { plausibleAge } from "../profile/profile.ts";
 import type { Profile } from "../profile/types.ts";
 import { ROUTINE_LEVEL, type ExerciseTemplate, type RoutineContext, type RoutineDraft, type RoutineFacts, type RoutineLevel } from "./types.ts";
 

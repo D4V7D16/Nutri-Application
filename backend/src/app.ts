@@ -31,13 +31,15 @@ export interface AppDependencies {
   jwtSecret: string;
   today: Clock;
   ai: AiClient | null;
+  trustProxy?: boolean | number;
 }
 
 // Authentication is attached per protected route so other features can add public endpoints.
-export function createApp({ database, jwtSecret, today, ai }: AppDependencies): Express {
+export function createApp({ database, jwtSecret, today, ai, trustProxy }: AppDependencies): Express {
   const app = express();
   const authenticate = createAuthMiddleware(database, jwtSecret);
 
+  if (trustProxy !== undefined) app.set("trust proxy", trustProxy);
   app.disable("x-powered-by");
   app.use(express.json());
 

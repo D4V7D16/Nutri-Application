@@ -21,7 +21,13 @@ function createAiClient(env: Env): AiClient | null {
 function startServer(): void {
   const env = loadEnv();
   const database = createDatabase(toPoolOptions(env.DATABASE_URL, env.DATABASE_CA_PATH));
-  const app = createApp({ database, jwtSecret: env.JWT_SECRET, today: createClock(env.APP_TIMEZONE), ai: createAiClient(env) });
+  const app = createApp({
+    database,
+    jwtSecret: env.JWT_SECRET,
+    today: createClock(env.APP_TIMEZONE),
+    ai: createAiClient(env),
+    trustProxy: env.TRUST_PROXY,
+  });
 
   const server = app.listen(env.PORT, (error) => {
     if (error) throw error;

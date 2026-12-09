@@ -115,6 +115,9 @@ Las migraciones se aplican en orden y se pueden ejecutar más de una vez. Al fin
    | `NODE_ENV` | No | `development`, `test` o `production` |
    | `DATABASE_CA_PATH` | No | Certificado CA; con él se verifica el servidor de la base de datos |
    | `APP_TIMEZONE` | No | Zona horaria para validar fechas (`America/Bogota`) |
+   | `TRUST_PROXY` | No | Detrás de un proxy inverso (Render, Railway, balanceador): número de proxies de confianza, normalmente `1`; también `true` o `false`. Sin definir, la IP del cliente es la de la conexión |
+
+   `TRUST_PROXY=true` confía en cualquier `X-Forwarded-For`, así que un cliente podría falsear su IP y saltarse el límite de intentos de autenticación; es preferible indicar el número de proxies.
 
    Sin `ssl-mode` en la URL, la conexión no se cifra. Con `REQUIRED` y sin CA se cifra, pero no se verifica el servidor. Un `JWT_SECRET` se genera con:
 

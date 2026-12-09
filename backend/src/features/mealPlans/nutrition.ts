@@ -41,17 +41,3 @@ export function dailyKcalTarget(facts: EnergyFacts): number {
   const floor = facts.sex ? SAFE_FLOOR_KCAL[facts.sex] : UNKNOWN_SEX_FLOOR_KCAL;
   return Math.round(Math.max(adjusted, floor) / ROUNDING_KCAL) * ROUNDING_KCAL;
 }
-
-const MAX_AGE_YEARS = 120;
-
-// Whole years between a YYYY-MM-DD birth date and today; birthdays not reached this year do not count.
-export function ageOn(birthDate: string, today: string): number {
-  const years = Number(today.slice(0, 4)) - Number(birthDate.slice(0, 4));
-  return today.slice(5) < birthDate.slice(5) ? years - 1 : years;
-}
-
-// The age of a saved birth date, or null when it is impossible, so a bad row falls back to the neutral estimate.
-export function plausibleAge(birthDate: string, today: string): number | null {
-  const age = ageOn(birthDate, today);
-  return birthDate < today && age <= MAX_AGE_YEARS ? age : null;
-}

@@ -20,14 +20,12 @@ export const AUTH_MESSAGES = {
   recoverySent: 'Si el correo existe, recibirás instrucciones (simulación)',
   loggedIn: 'Sesión iniciada',
   signedUp: 'Tu cuenta fue creada',
-  signedUpWithoutPersonalData: 'Tu cuenta fue creada, pero no pudimos guardar tus datos personales. Revísalos en tu perfil.',
   loggedOut: 'Sesión cerrada',
   accountDeleted: 'Tu cuenta y tus datos fueron eliminados',
   sessionLoading: 'Cargando tu sesión…',
 } as const
 
-export const PERSONAL_DATA_PENDING_MESSAGE =
-  'Tu cuenta fue creada, pero no pudimos guardar tus datos personales. Revísalos y guárdalos de nuevo.'
+export const PERSONAL_DATA_INCOMPLETE_MESSAGE = 'Tus datos personales están incompletos. Revísalos y guárdalos para continuar.'
 
 export const AUTH_VALIDATION_MESSAGES = {
   nameRequired: 'Ingresa tu nombre.',

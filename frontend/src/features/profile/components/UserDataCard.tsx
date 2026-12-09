@@ -1,22 +1,26 @@
-import { calculateAge, PERSONAL_DATA_PENDING_MESSAGE, SEX_OPTIONS, usePendingPersonalData } from '@/features/auth'
+import { calculateAge, PERSONAL_DATA_INCOMPLETE_MESSAGE, SEX_OPTIONS, usePendingPersonalData } from '@/features/auth'
 import { FieldError } from '@/shared/api'
 import { todayIsoDate } from '@/shared/lib/date'
 import { Button, Card, CardHeader, InputField, SelectField } from '@/shared/ui'
 import { useProfileForm } from '../hooks/useProfileForm'
+import { isPersonalDataIncomplete } from '../lib/profileForm'
 import type { Profile } from '../types'
 import './UserDataCard.css'
 
+// The signup draft is only used while the saved profile is still incomplete, so it never overrides completed data.
 export function UserDataCard({ profile }: { profile: Profile }) {
-  const pending = usePendingPersonalData()
+  const isIncomplete = isPersonalDataIncomplete(profile)
+  const signupDraft = usePendingPersonalData()
+  const pending = isIncomplete ? signupDraft : null
   const { form, fieldErrors, isSaving, isDirty, setField, cancelChanges, save } = useProfileForm(profile, pending)
   const age = calculateAge(form.birthDate)
 
   return (
     <Card>
       <CardHeader title="◎ Datos personales · HU-05" />
-      {pending && (
+      {isIncomplete && (
         <p className="form-error" role="alert">
-          {PERSONAL_DATA_PENDING_MESSAGE} {pending.message}
+          {PERSONAL_DATA_INCOMPLETE_MESSAGE} {pending?.message}
         </p>
       )}
 

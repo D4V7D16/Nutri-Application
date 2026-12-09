@@ -3,7 +3,8 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, it, mock } from "node:test";
 import { SignJWT, UnsecuredJWT } from "jose";
-import { createApp } from "./app.ts";
+import { type AppDependencies, createApp } from "./app.ts";
+import { AUTH_IP_LIMIT } from "./features/auth/attemptLimit.ts";
 import { signAccessToken } from "./shared/auth/accessToken.ts";
 import type { Database, Queryable } from "./shared/db/database.ts";
 
@@ -29,13 +30,17 @@ let server: Server;
 let baseUrl: string;
 let activeToken: string;
 
+async function listen(trustProxy?: AppDependencies["trustProxy"]): Promise<{ server: Server; baseUrl: string }> {
+  const app = createApp({ database, jwtSecret: SECRET, today: () => "2026-11-25", ai: null, trustProxy });
+  const started = await new Promise<Server>((resolve) => {
+    const listening: Server = app.listen(0, "127.0.0.1", () => resolve(listening));
+  });
+  return { server: started, baseUrl: `http://127.0.0.1:${(started.address() as AddressInfo).port}` };
+}
+
 before(async () => {
   activeToken = await signAccessToken(ACTIVE_USER_ID, SECRET);
-  const app = createApp({ database, jwtSecret: SECRET, today: () => "2026-11-25", ai: null });
-  await new Promise<void>((resolve) => {
-    server = app.listen(0, "127.0.0.1", () => resolve());
-  });
-  baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  ({ server, baseUrl } = await listen());
 });
 
 after(() => {
@@ -151,5 +156,29 @@ describe("request errors", () => {
     log.mock.restore();
     await assertError(result, 500, "INTERNAL_ERROR");
     assert.doesNotMatch(result.text, /Database unavailable/);
+  });
+});
+
+// Fills the per-IP login bucket of one forwarded client, then reports the status a second forwarded client gets.
+async function secondClientStatusAfterFirstIsThrottled(trustProxy?: AppDependencies["trustProxy"]): Promise<number> {
+  const proxied = await listen(trustProxy);
+  const login = (client: string, attempt: number) =>
+    fetch(`${proxied.baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": client },
+      body: JSON.stringify({ email: `user${attempt}@example.com` }),
+    });
+  try {
+    for (let attempt = 0; attempt < AUTH_IP_LIMIT.limit; attempt++) await login("203.0.113.1", attempt);
+    return (await login("203.0.113.2", AUTH_IP_LIMIT.limit)).status;
+  } finally {
+    proxied.server.close();
+  }
+}
+
+describe("trust proxy", () => {
+  it("keys the per-IP limit by the forwarded client only when proxies are trusted", async () => {
+    assert.equal(await secondClientStatusAfterFirstIsThrottled(), 429);
+    assert.equal(await secondClientStatusAfterFirstIsThrottled(1), 400);
   });
 });

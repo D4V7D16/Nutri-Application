@@ -27,12 +27,3 @@ export function addDays(isoDate: string, days: number): string {
   const [year, month, day] = parseIsoDateParts(isoDate)
   return toIsoDate(new Date(year, month, day + days))
 }
-
-export function daysAgoTimestamp(days: number): string {
-  return new Date(Date.now() - days * MS_PER_DAY).toISOString()
-}
-
-// 1-based day counter since a timestamp, so the first day of membership is day 1.
-export function dayNumberSince(timestamp: string, today: string = todayIsoDate()): number {
-  return Math.max(1, daysBetween(toIsoDate(new Date(timestamp)), today) + 1)
-}

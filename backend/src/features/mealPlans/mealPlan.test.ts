@@ -5,7 +5,7 @@ import type { HealthCondition } from "../conditions/types.ts";
 import type { Goal } from "../goals/types.ts";
 import type { Measurement } from "../measurements/types.ts";
 import { toMealPlanContext } from "./mealPlan.ts";
-import { ageOn, dailyKcalTarget } from "./nutrition.ts";
+import { dailyKcalTarget } from "./nutrition.ts";
 import { findRestrictedMentions, restrictedFoodsFor } from "./restrictions.ts";
 import type { EnergyFacts } from "./types.ts";
 
@@ -43,13 +43,6 @@ describe("daily kcal target", () => {
   it("never applies a deficit during pregnancy or lactation", () => {
     const pregnant = energy({ weightKg: 60, heightCm: 165, age: 30, sex: "female", goalType: "lose_weight", pregnantOrLactating: true });
     assert.equal(dailyKcalTarget(pregnant), dailyKcalTarget({ ...pregnant, goalType: "maintain" }));
-  });
-});
-
-describe("age", () => {
-  it("counts whole years and only after the birthday", () => {
-    assert.equal(ageOn("1990-12-09", TODAY), 35);
-    assert.equal(ageOn("1990-12-08", TODAY), 36);
   });
 });
 

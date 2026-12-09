@@ -1,7 +1,12 @@
-import { getBirthDateError, getSexError, type PendingPersonalData } from '@/features/auth'
+import { getBirthDateError, getSexError, type PendingPersonalData, type PersonalData } from '@/features/auth'
 import type { FieldErrors } from '@/shared/api'
 import { NAME_REQUIRED_MESSAGE } from '../constants'
-import type { Profile, ProfileField, ProfileForm, ProfileUpdate } from '../types'
+import type { Profile, ProfileField, ProfileForm } from '../types'
+
+// The server profile is the source of truth: signup leaves birthDate and sex null when saving them failed.
+export function isPersonalDataIncomplete(profile: Profile): boolean {
+  return profile.birthDate === null || profile.sex === null
+}
 
 export function toProfileForm(profile: Profile): ProfileForm {
   return { name: profile.name, birthDate: profile.birthDate ?? '', sex: profile.sex ?? '' }
@@ -25,7 +30,7 @@ export function validateProfileForm(form: ProfileForm): FieldErrors<ProfileField
 }
 
 // Returns null while the form is incomplete, so only a full PUT body is ever sent.
-export function toProfileUpdate(form: ProfileForm): ProfileUpdate | null {
+export function toProfileUpdate(form: ProfileForm): PersonalData | null {
   if (form.sex === '' || form.birthDate === '' || form.name.trim() === '') return null
   return { name: form.name.trim(), birthDate: form.birthDate, sex: form.sex }
 }

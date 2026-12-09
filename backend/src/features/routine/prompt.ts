@@ -43,7 +43,7 @@ const SEVERITY_LABELS: Record<Severity, string> = {
   severe: "severa",
 };
 
-const SEX_LABELS: Record<Sex, string> ={ female: "femenino", male: "masculino" };
+const SEX_LABELS: Record<Sex, string> = { female: "femenino", male: "masculino" };
 
 const SYSTEM_PROMPT = [
   "Eres el asistente de orientación en actividad física de una aplicación colombiana de hábitos saludables.",

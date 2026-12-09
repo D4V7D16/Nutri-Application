@@ -18,6 +18,16 @@ describe("environment", () => {
     assert.throws(() => loadEnv({ JWT_SECRET: REQUIRED.JWT_SECRET }), /DATABASE_URL/);
     assert.throws(() => loadEnv({ ...REQUIRED, APP_TIMEZONE: "Mars/Olympus" }), /APP_TIMEZONE/);
   });
+
+  it("reads TRUST_PROXY as a hop count or a boolean and leaves it unset by default", () => {
+    assert.equal(loadEnv(REQUIRED).TRUST_PROXY, undefined);
+    assert.equal(loadEnv({ ...REQUIRED, TRUST_PROXY: "1" }).TRUST_PROXY, 1);
+    assert.equal(loadEnv({ ...REQUIRED, TRUST_PROXY: " TRUE " }).TRUST_PROXY, true);
+    assert.equal(loadEnv({ ...REQUIRED, TRUST_PROXY: "false" }).TRUST_PROXY, false);
+    for (const invalid of ["-1", "1.5", "yes", "loopback"]) {
+      assert.throws(() => loadEnv({ ...REQUIRED, TRUST_PROXY: invalid }), /TRUST_PROXY/, invalid);
+    }
+  });
 });
 
 describe("connection options", () => {
