@@ -29,13 +29,8 @@ function triedEmail(req: Request): string {
   return typeof email === "string" ? normalizeEmail(email).slice(0, MAX_KEY_EMAIL_LENGTH) : "";
 }
 
-// Keyed by route, client IP and the email being tried.
-export function attemptKey(req: Request): string {
-  return [ipKey(req), triedEmail(req)].join("|");
-}
-
-// Keyed by email alone, so requests from many IPs cannot flood one inbox with recovery emails.
-function recipientKey(req: Request): string {
+// Keyed by route and email only: the IP is left out so rotating it, or a proxy chain that changes req.ip, cannot reset the count.
+function accountKey(req: Request): string {
   return [req.path, triedEmail(req)].join("|");
 }
 
@@ -47,10 +42,10 @@ export function createAuthLimits(now?: () => number): AuthLimits {
   const recoveryPerIp = createRateLimiter({ ...PASSWORD_RECOVERY_IP_LIMIT, now });
   const recoveryPerEmail = createRateLimiter({ ...PASSWORD_RECOVERY_EMAIL_LIMIT, now });
   return {
-    attempts: [rateLimit(perIp, ipKey), rateLimit(perAccount, attemptKey)],
-    clearAttempts: (req) => perAccount.reset(attemptKey(req)),
+    attempts: [rateLimit(perIp, ipKey), rateLimit(perAccount, accountKey)],
+    clearAttempts: (req) => perAccount.reset(accountKey(req)),
     accountDeletion: rateLimit(deletions, (_req, res) => String(currentUserId(res))),
-    passwordForgot: [rateLimit(recoveryPerIp, ipKey), rateLimit(recoveryPerEmail, recipientKey)],
+    passwordForgot: [rateLimit(recoveryPerIp, ipKey), rateLimit(recoveryPerEmail, accountKey)],
     passwordReset: rateLimit(recoveryPerIp, ipKey),
   };
 }

@@ -1,5 +1,12 @@
 import { CONDITION_TYPE_OPTIONS, PROFESSIONAL_SUMMARY, TYPES_WITH_SEVERITY, TYPES_WITH_TREATMENT } from '../constants'
-import type { ConditionFormError, HealthCondition, HealthConditionDraft, HealthConditionInput, HealthConditionType } from '../types'
+import type {
+  ConditionFormError,
+  HealthCondition,
+  HealthConditionDraft,
+  HealthConditionInput,
+  HealthConditionList,
+  HealthConditionType,
+} from '../types'
 
 export function requiresSeverity(type: HealthConditionType | ''): boolean {
   return type !== '' && TYPES_WITH_SEVERITY.includes(type)
@@ -44,6 +51,27 @@ export function toConditionDraft(condition: HealthCondition): HealthConditionDra
     underTreatment: condition.underTreatment === null ? '' : condition.underTreatment ? 'yes' : 'no',
     notes: condition.notes,
   }
+}
+
+// Saving any condition clears the "no conditions" declaration on the backend; the cache mirrors that.
+export function upsertCondition(list: HealthConditionList | undefined, saved: HealthCondition): HealthConditionList {
+  const conditions = list?.conditions ?? []
+  const exists = conditions.some((condition) => condition.id === saved.id)
+  return {
+    conditions: exists ? conditions.map((condition) => (condition.id === saved.id ? saved : condition)) : [...conditions, saved],
+    noConditionsDeclared: false,
+  }
+}
+
+export function removeCondition(list: HealthConditionList | undefined, conditionId: string): HealthConditionList {
+  return {
+    conditions: (list?.conditions ?? []).filter((condition) => condition.id !== conditionId),
+    noConditionsDeclared: list?.noConditionsDeclared ?? false,
+  }
+}
+
+export function withNoConditionsDeclared(list: HealthConditionList | undefined, noConditionsDeclared: boolean): HealthConditionList {
+  return { conditions: list?.conditions ?? [], noConditionsDeclared }
 }
 
 export function describeCondition(condition: HealthCondition): string {
