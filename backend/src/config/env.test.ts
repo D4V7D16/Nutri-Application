@@ -30,10 +30,11 @@ describe("environment", () => {
     }
   });
 
-  it("defaults APP_URL outside production, requires it in production and drops trailing slashes", () => {
+  it("defaults APP_URL outside production, requires it in production and keeps only its origin", () => {
     assert.equal(loadEnv(REQUIRED).APP_URL, "http://localhost:5173");
     assert.throws(() => loadEnv({ ...REQUIRED, NODE_ENV: "production" }), /APP_URL is required in production/);
-    assert.equal(loadEnv({ ...REQUIRED, NODE_ENV: "production", APP_URL: "https://nutri.example/app/" }).APP_URL, "https://nutri.example/app");
+    assert.equal(loadEnv({ ...REQUIRED, NODE_ENV: "production", APP_URL: "https://nutri.example/app/" }).APP_URL, "https://nutri.example");
+    assert.equal(loadEnv({ ...REQUIRED, APP_URL: "https://nutri.example/" }).APP_URL, "https://nutri.example");
     for (const invalid of ["not a url", "javascript:alert(1)", "ftp://nutri.example"]) {
       assert.throws(() => loadEnv({ ...REQUIRED, APP_URL: invalid }), /APP_URL/, invalid);
     }

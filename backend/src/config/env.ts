@@ -8,7 +8,6 @@ const DEFAULT_APP_URL = "http://localhost:5173";
 const DEFAULT_SMTP_PORT = 587;
 const MIN_SECRET_LENGTH = 32;
 const TRUST_PROXY_VALUE = /^(?:true|false|\d+)$/;
-const TRAILING_SLASHES = /\/+$/;
 const SMTP_REQUIRED_KEYS = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS", "MAIL_FROM"] as const;
 
 export const NODE_ENV = {
@@ -57,7 +56,7 @@ const envSchema = z.object({
     .optional(),
   APP_URL: z
     .url({ protocol: /^https?$/, error: "APP_URL must be an http or https URL" })
-    .transform((url) => url.replace(TRAILING_SLASHES, ""))
+    .transform((url) => new URL(url).origin)
     .optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(DEFAULT_SMTP_PORT),

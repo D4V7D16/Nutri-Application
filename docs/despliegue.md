@@ -20,7 +20,7 @@ Navegador ──► Render (proxy ──► backend Docker) ──► Aiven MySQ
 | URI de conexión de Aiven (`mysql://...?ssl-mode=REQUIRED`) | Consola de Aiven > servicio MySQL > *Overview* > *Service URI*. |
 | Certificado CA de Aiven (`ca.pem`) | Consola de Aiven > servicio MySQL > *Overview* > *CA certificate* > *Download*. |
 | Dominio público del frontend (por ejemplo, `https://nutri.vercel.app`) | Proyecto de Vercel > *Domains*. |
-| Migraciones aplicadas en Aiven, incluida la migración 005 | Carpeta `backend/db/migrations/`. Sin la migración 005 la recuperación de contraseña falla. |
+| Migraciones aplicadas en Aiven, incluida la migración 005, **antes** de desplegar el backend | Carpeta `backend/db/migrations/`. Sin la migración 005 fallan con error 500 todas las rutas que requieren sesión, no solo la recuperación de contraseña. |
 | Proveedor SMTP que acepte el puerto 2525 (opcional) | Ver [Correo en el plan gratuito](#correo-en-el-plan-gratuito). |
 
 ## Paso a paso
@@ -94,7 +94,7 @@ Render bloquea en los servicios gratuitos el tráfico saliente por los puertos `
 
 - Usar un proveedor que ofrezca SMTP en el puerto 2525 (por ejemplo, Brevo, Mailgun, SendGrid o Mailjet).
 - Gmail no ofrece el puerto 2525: no funciona desde Render gratuito.
-- Antes de usar la recuperación de contraseña, aplicar la migración 005 en Aiven.
+- La migración 005 debe estar aplicada en Aiven antes de desplegar: el backend la usa en cada petición autenticada.
 
 ## TRUST_PROXY
 
