@@ -14,10 +14,10 @@ describe("register schema", () => {
   });
 
   it("applies the password rules of the registration form", () => {
-    assert.equal(firstMessage({ ...VALID, password: "secret#12" }), undefined);
-    assert.equal(firstMessage({ ...VALID, password: "secre#12" }), "La contraseña debe tener mínimo 9 caracteres");
-    assert.equal(firstMessage({ ...VALID, password: "secretaa#" }), "La contraseña debe incluir al menos un número");
-    assert.equal(firstMessage({ ...VALID, password: "secretaa1" }), "La contraseña debe incluir al menos un carácter especial");
+    assert.equal(firstMessage({ ...VALID, password: "secre#12" }), undefined);
+    assert.equal(firstMessage({ ...VALID, password: "secr#12" }), "La contraseña debe tener mínimo 8 caracteres");
+    assert.equal(firstMessage({ ...VALID, password: "secreta#" }), "La contraseña debe incluir al menos un número");
+    assert.equal(firstMessage({ ...VALID, password: "secreta1" }), "La contraseña debe incluir al menos un carácter especial");
     assert.equal(firstMessage({ ...VALID, password: "secretaa 1" }), "La contraseña debe incluir al menos un carácter especial");
     assert.equal(firstMessage({ ...VALID, password: `#1${"a".repeat(127)}` }), "La contraseña admite máximo 128 caracteres");
   });
@@ -63,7 +63,8 @@ describe("password recovery schemas", () => {
 
   it("applies the registration password rules to the new password", () => {
     const message = (password: string) => resetPasswordSchema.safeParse({ token: "abc", password }).error?.issues[0]?.message;
-    assert.equal(message("secret#12"), undefined);
+    assert.equal(message("secre#12"), undefined);
+    assert.equal(message("secr#12"), "La contraseña debe tener mínimo 8 caracteres");
     assert.equal(message("secretaa1"), "La contraseña debe incluir al menos un carácter especial");
     assert.equal(resetPasswordSchema.safeParse({ token: " ", password: "secret#12" }).success, false);
   });
