@@ -1,27 +1,29 @@
-import { useNavigate } from 'react-router'
-import { ROUTES } from '@/shared/config/routes'
-import { Button, Card, CardHeader } from '@/shared/ui'
+import { Link } from 'react-router'
+import type { ApiErrorDetail } from '@/shared/api'
+import { DEFAULT_PREREQUISITE_LINK, PREREQUISITE_LINKS } from '@/shared/config/prerequisites'
+import { Card, CardHeader } from '@/shared/ui'
+import { ROUTINE_MESSAGES } from '../constants'
 
-// Same prerequisites as the weekly plan (HU-11): profile, a measurement and an active goal.
-export function RoutinePrerequisitesCard({ missing }: { missing: readonly string[] }) {
-  const navigate = useNavigate()
-
+// Lists each prerequisite the API reported as missing, with a link to the screen that fixes it.
+export function RoutinePrerequisitesCard({ missing }: { missing: readonly ApiErrorDetail[] }) {
   return (
     <Card>
-      <CardHeader title="Completa tus datos para generar la rutina" />
-      <p className="muted" style={{ marginBottom: '0.75rem' }}>
-        Para personalizar tu rutina con IA necesitamos los siguientes datos:
-      </p>
-      <ul style={{ paddingLeft: '1.25rem', marginBottom: '1rem' }}>
-        {missing.map((message) => (
-          <li key={message} style={{ marginBottom: '0.25rem', fontSize: '0.9rem' }}>
-            {message}
-          </li>
-        ))}
-      </ul>
-      <Button fullWidth onClick={() => void navigate(ROUTES.diagnosis)}>
-        Ir al diagnóstico →
-      </Button>
+      <div role="alert">
+        <CardHeader title={ROUTINE_MESSAGES.prerequisitesTitle} />
+        <ul className="prerequisite-list">
+          {missing.map((item) => {
+            const link = PREREQUISITE_LINKS[item.field] ?? DEFAULT_PREREQUISITE_LINK
+            return (
+              <li key={item.field}>
+                <span>{item.message}</span>
+                <Link className="btn secondary compact" to={link.path}>
+                  {link.label} →
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </Card>
   )
 }

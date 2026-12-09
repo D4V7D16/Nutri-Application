@@ -1,10 +1,11 @@
 import { useNavigate } from 'react-router'
-import { useRequiredUser } from '@/features/auth'
+import { QueryFallback } from '@/shared/api'
 import { ROUTES } from '@/shared/config/routes'
 import { cx } from '@/shared/lib/classNames'
 import { PageHeader, Pill, TabPanel, Tabs, type TabItem } from '@/shared/ui'
-import { SETUP_TAB_LABELS, SETUP_TAB_ORDER, SETUP_TABS_ID_PREFIX } from '../constants'
+import { DIAGNOSIS_MESSAGES, SETUP_TAB_LABELS, SETUP_TAB_ORDER, SETUP_TABS_ID_PREFIX } from '../constants'
 import { useSetupFlow } from '../hooks/useSetupFlow'
+import { useSetupStatus } from '../hooks/useSetupStatus'
 import type { SetupStatus, SetupTab } from '../types'
 import { SetupCompleteCard } from './SetupCompleteCard'
 import { SetupTabPanel } from './SetupTabPanel'
@@ -24,20 +25,25 @@ function buildTabItems(status: SetupStatus): TabItem<SetupTab>[] {
   return SETUP_TAB_ORDER.map((tab) => ({ id: tab, label: SETUP_TAB_LABELS[tab], status: <StepStatus complete={status[tab]} /> }))
 }
 
-export function DiagnosisPage() {
-  const user = useRequiredUser()
-  const flow = useSetupFlow()
+function DiagnosisHeader({ status }: { status: SetupStatus | undefined }) {
+  const completedCount = status ? SETUP_TAB_ORDER.filter((tab) => status[tab]).length : null
+  return (
+    <PageHeader
+      eyebrow="Configuración inicial"
+      title="Mi diagnóstico"
+      subtitle="Cuéntanos sobre tu salud, tus medidas y tu objetivo para adaptar tus recomendaciones."
+      aside={completedCount !== null && <Pill>{`${completedCount} de ${SETUP_TAB_ORDER.length} completos`}</Pill>}
+    />
+  )
+}
+
+// Mounted once the status is loaded, so the flow can start on the first incomplete tab.
+function SetupWizard({ status }: { status: SetupStatus }) {
+  const flow = useSetupFlow(status)
   const navigate = useNavigate()
-  const completedCount = SETUP_TAB_ORDER.filter((tab) => flow.status[tab]).length
 
   return (
-    <section>
-      <PageHeader
-        eyebrow="Configuración inicial"
-        title="Mi diagnóstico"
-        subtitle="Cuéntanos sobre tu salud, tus medidas y tu objetivo para adaptar tus recomendaciones."
-        aside={<Pill>{`${completedCount} de ${SETUP_TAB_ORDER.length} completos`}</Pill>}
-      />
+    <>
       <Tabs
         idPrefix={SETUP_TABS_ID_PREFIX}
         label="Secciones del diagnóstico"
@@ -49,9 +55,24 @@ export function DiagnosisPage() {
         {flow.showSuccess ? (
           <SetupCompleteCard onGoToPlan={() => void navigate(ROUTES.plan)} />
         ) : (
-          <SetupTabPanel key={flow.activeTab} userId={user.id} flow={flow} />
+          <SetupTabPanel key={flow.activeTab} flow={flow} />
         )}
       </TabPanel>
+    </>
+  )
+}
+
+export function DiagnosisPage() {
+  const setupStatus = useSetupStatus()
+
+  return (
+    <section>
+      <DiagnosisHeader status={setupStatus.data} />
+      {setupStatus.data ? (
+        <SetupWizard status={setupStatus.data} />
+      ) : (
+        <QueryFallback queries={[setupStatus]} loadingLabel={DIAGNOSIS_MESSAGES.loadingSetup} />
+      )}
     </section>
   )
 }

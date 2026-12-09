@@ -6,10 +6,11 @@ import type { Warning } from '../types'
 
 interface WarningItemProps {
   warning: Warning
+  isSaving: boolean
   onMarkRead: (warningId: string) => void
 }
 
-export function WarningItem({ warning, onMarkRead }: WarningItemProps) {
+export function WarningItem({ warning, isSaving, onMarkRead }: WarningItemProps) {
   const unread = isUnread(warning)
 
   return (
@@ -18,7 +19,7 @@ export function WarningItem({ warning, onMarkRead }: WarningItemProps) {
       <div className="split small muted">
         <span>{formatShortDate(new Date(warning.createdAt))}</span>
         {unread && (
-          <button type="button" className="text-link" onClick={() => onMarkRead(warning.id)}>
+          <button type="button" className="text-link" disabled={isSaving} onClick={() => onMarkRead(warning.id)}>
             {WARNINGS_COPY.markRead}
           </button>
         )}

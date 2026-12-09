@@ -1,0 +1,13 @@
+.field-error {
+  margin: -6px 0 12px;
+  color: #a52828;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.query-fallback {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}

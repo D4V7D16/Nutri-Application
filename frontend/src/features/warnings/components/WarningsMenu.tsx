@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useDismissableLayer } from '@/shared/hooks/useDismissableLayer'
 import { WARNINGS_COPY, WARNINGS_PANEL_ID } from '../constants'
 import { useWarnings } from '../hooks/useWarnings'
@@ -6,9 +6,13 @@ import { WarningsPanel } from './WarningsPanel'
 
 const MAX_BADGE_COUNT = 9
 
-// Topbar bell with unread badge; the panel closes on outside click or Escape and returns focus to the bell.
-export function WarningsMenu({ userId }: { userId: string }) {
-  const { warnings, unreadCount, markAsRead, markAllAsRead } = useWarnings(userId)
+interface WarningsMenuProps {
+  userId?: string
+}
+
+// Topbar bell with unread badge; userId is kept only for existing callers, warnings belong to the token's user.
+export const WarningsMenu: (props: WarningsMenuProps) => ReactNode = () => {
+  const { query, warnings, unreadCount, isSaving, markAsRead, markAllAsRead } = useWarnings()
   const [isOpen, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -49,8 +53,10 @@ export function WarningsMenu({ userId }: { userId: string }) {
       {isOpen && (
         <WarningsPanel
           ref={panelRef}
+          query={query}
           warnings={warnings}
           unreadCount={unreadCount}
+          isSaving={isSaving}
           onMarkRead={markAsRead}
           onMarkAllRead={markAllAsRead}
         />

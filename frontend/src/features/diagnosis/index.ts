@@ -1,6 +1,5 @@
 export { DiagnosisPage } from './components/DiagnosisPage'
+export { useGoals } from './hooks/useGoals'
 export { useSetupStatus } from './hooks/useSetupStatus'
-export { getHealthConditions } from './services/conditionsService'
-export { getActiveGoal } from './services/goalsService'
-export { seedDemoHealthSetup } from './services/demoSeed'
+export { getActiveGoal, getHealthConditions, seedDemoHealthSetup } from './services/legacyDiagnosisStorage'
 export type { Goal, GoalType, HealthCondition, HealthConditionType, SetupStatus } from './types'

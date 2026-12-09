@@ -4,11 +4,12 @@ import type { Goal, GoalOutcome } from '../../types'
 
 interface ReplaceGoalModalProps {
   previous: Goal
+  isSaving: boolean
   onResolve: (outcome: GoalOutcome) => void
   onCancel: () => void
 }
 
-export function ReplaceGoalModal({ previous, onResolve, onCancel }: ReplaceGoalModalProps) {
+export function ReplaceGoalModal({ previous, isSaving, onResolve, onCancel }: ReplaceGoalModalProps) {
   return (
     <Modal
       title="¿Qué pasó con tu objetivo anterior?"
@@ -16,11 +17,13 @@ export function ReplaceGoalModal({ previous, onResolve, onCancel }: ReplaceGoalM
       onClose={onCancel}
     >
       <div className="btnrow">
-        <Button onClick={() => onResolve('achieved')}>Lo cumplí</Button>
-        <Button variant="secondary" onClick={() => onResolve('abandoned')}>
+        <Button disabled={isSaving} onClick={() => onResolve('achieved')}>
+          Lo cumplí
+        </Button>
+        <Button variant="secondary" disabled={isSaving} onClick={() => onResolve('abandoned')}>
           Lo dejé
         </Button>
-        <Button variant="secondary" onClick={onCancel}>
+        <Button variant="secondary" disabled={isSaving} onClick={onCancel}>
           Cancelar
         </Button>
       </div>

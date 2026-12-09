@@ -4,11 +4,6 @@ export const STORAGE_ENTITIES = {
   schemaVersion: 'schema_version',
   users: 'users',
   session: 'session',
-  healthConditions: 'health_conditions',
-  healthSetup: 'health_setup',
-  measurements: 'measurements',
-  goals: 'goals',
-  warnings: 'warnings',
   pantryItems: 'pantry_items',
   mealPlans: 'meal_plans',
   mealPlanHistory: 'meal_plan_history',
@@ -19,6 +14,11 @@ export const STORAGE_ENTITIES = {
 
 export const LEGACY_STORAGE_ENTITIES = {
   diagnoses: 'diagnoses',
+  healthConditions: 'health_conditions',
+  healthSetup: 'health_setup',
+  measurements: 'measurements',
+  goals: 'goals',
+  warnings: 'warnings',
 } as const
 
 export type StorageEntity =

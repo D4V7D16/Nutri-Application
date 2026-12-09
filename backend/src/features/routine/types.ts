@@ -1,4 +1,5 @@
-import type { ConditionType } from "../conditions/types.ts";
+import type { GenerationMode } from "../../shared/ai/aiClient.ts";
+import type { ConditionType, HealthCondition } from "../conditions/types.ts";
 import type { GoalType } from "../goals/types.ts";
 import type { ActivityLevel } from "../measurements/types.ts";
 
@@ -26,10 +27,12 @@ export interface RoutineDraft {
   level: RoutineLevel;
   startDate: string;
   endDate: string;
+  generationMode: GenerationMode;
+  aiModel: string | null;
   exercises: ExerciseTemplate[];
 }
 
-export interface Routine extends Omit<RoutineDraft, "exercises"> {
+export interface Routine extends Omit<RoutineDraft, "exercises" | "aiModel"> {
   id: string;
   createdAt: string;
   exercises: RoutineExercise[];
@@ -39,4 +42,14 @@ export interface RoutineFacts {
   activityLevel: ActivityLevel;
   goalType: GoalType;
   conditionTypes: ConditionType[];
+}
+
+export interface RoutineContext {
+  facts: RoutineFacts;
+  level: RoutineLevel;
+  lowImpact: boolean;
+  weightKg: number;
+  heightCm: number;
+  targetWeightKg: number | null;
+  conditions: HealthCondition[];
 }

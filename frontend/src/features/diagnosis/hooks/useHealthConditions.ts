@@ -1,22 +1,11 @@
-import { useRepositoryValue } from '@/shared/storage'
-import {
-  conditionsRepository,
-  deleteCondition,
-  healthSetupRepository,
-  saveCondition,
-  setNoConditionsDeclared,
-} from '../services/conditionsService'
-import type { HealthCondition } from '../types'
+import { QUERY_KEYS, useApiQuery } from '@/shared/api'
+import { fetchHealthConditions } from '../services/conditionsService'
 
-export function useHealthConditions(userId: string) {
-  const conditions = useRepositoryValue(conditionsRepository(userId))
-  const { noConditionsDeclared } = useRepositoryValue(healthSetupRepository(userId))
-
+export function useHealthConditions() {
+  const query = useApiQuery(QUERY_KEYS.healthConditions, fetchHealthConditions)
   return {
-    conditions,
-    noConditionsDeclared,
-    saveCondition: (condition: HealthCondition) => saveCondition(userId, condition),
-    deleteCondition: (conditionId: string) => deleteCondition(userId, conditionId),
-    setNoConditionsDeclared: (value: boolean) => setNoConditionsDeclared(userId, value),
+    query,
+    conditions: query.data?.conditions ?? [],
+    noConditionsDeclared: query.data?.noConditionsDeclared ?? false,
   }
 }
