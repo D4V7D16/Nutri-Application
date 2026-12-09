@@ -1,6 +1,9 @@
 import type { SelectOption } from '@/shared/ui'
 import type { LoginMode, LoginModeCopy, Sex } from './types'
 
+// When false, the "forgot password" link, mode and reset route are hidden; the recovery code stays in place.
+export const PASSWORD_RECOVERY_ENABLED: boolean = false
+
 export const PASSWORD_MIN_LENGTH = 9
 export const PASSWORD_MAX_LENGTH = 128
 export const MIN_AGE = 13

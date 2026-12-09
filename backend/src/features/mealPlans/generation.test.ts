@@ -155,6 +155,13 @@ describe("AI meal plan generation", () => {
     assert.equal((await draftMealPlan(fakeAi(new AiUnavailableError("refusal")), context(), TODAY)).generationMode, "fallback");
     assert.equal((await draftMealPlan(fakeAi(new Error("network down")), context(), TODAY)).generationMode, "fallback");
   });
+
+  it("uses the fallback without calling the AI when the time budget is spent", async () => {
+    const ai = fakeAi(week(context().dailyKcalTarget));
+    const draft = await draftMealPlan(ai, context(), TODAY, { remainingMs: () => 0 });
+    assert.deepEqual(draft, buildFallbackMealPlan(context(), TODAY));
+    assert.equal(ai.requests.length, 0);
+  });
 });
 
 describe("fallback meal plan", () => {

@@ -23,6 +23,17 @@ export function daysBetween(fromIsoDate: string, toIsoDateValue: string): number
   return Math.round((Date.UTC(...parseIsoDateParts(toIsoDateValue)) - Date.UTC(...parseIsoDateParts(fromIsoDate))) / MS_PER_DAY)
 }
 
+// Noon avoids the UTC parse shifting YYYY-MM-DD to the previous day.
+export function toLocalDate(isoDate: string): Date {
+  return new Date(`${isoDate}T12:00:00`)
+}
+
+// Calendar days from start to end, both included; malformed ranges fall back to the given length.
+export function inclusiveDayCount(startIsoDate: string, endIsoDate: string, fallback: number): number {
+  const length = daysBetween(startIsoDate, endIsoDate) + 1
+  return Number.isFinite(length) && length > 0 ? length : fallback
+}
+
 export function addDays(isoDate: string, days: number): string {
   const [year, month, day] = parseIsoDateParts(isoDate)
   return toIsoDate(new Date(year, month, day + days))

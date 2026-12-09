@@ -1,6 +1,7 @@
+import { PASSWORD_RECOVERY_ENABLED } from '../constants'
 import type { LoginLocationState, LoginMode } from '../types'
 
-const LOGIN_MODES: readonly LoginMode[] = ['login', 'signup', 'forgot']
+const LOGIN_MODES: readonly LoginMode[] = PASSWORD_RECOVERY_ENABLED ? ['login', 'signup', 'forgot'] : ['login', 'signup']
 
 // Router state is untyped and survives reloads, so only well-formed values are used.
 export function readLoginLocationState(state: unknown): LoginLocationState {

@@ -2,7 +2,7 @@ import type { SubmitEvent } from 'react'
 import { FieldError } from '@/shared/api'
 import { todayIsoDate } from '@/shared/lib/date'
 import { Button, FieldShell, InputField, SelectField } from '@/shared/ui'
-import { AUTH_MESSAGES, LOGIN_MODE_COPY, SEX_OPTIONS, TERMS_LABEL } from '../constants'
+import { AUTH_MESSAGES, LOGIN_MODE_COPY, PASSWORD_RECOVERY_ENABLED, SEX_OPTIONS, TERMS_LABEL } from '../constants'
 import type { LoginFormController } from '../hooks/useLoginForm'
 import { calculateAge } from '../lib/personalData'
 import { AuthAlert, AuthNotice } from './AuthFeedback'
@@ -60,7 +60,7 @@ export function LoginForm({ form }: { form: LoginFormController }) {
             autoComplete={isSignup ? 'new-password' : 'current-password'}
             onValueChange={(value) => form.setField('password', value)}
             onToggleVisibility={form.togglePasswordVisibility}
-            onForgot={mode === 'login' ? () => form.changeMode('forgot') : undefined}
+            onForgot={mode === 'login' && PASSWORD_RECOVERY_ENABLED ? () => form.changeMode('forgot') : undefined}
           />
           <FieldError message={fieldErrors.password} />
         </>

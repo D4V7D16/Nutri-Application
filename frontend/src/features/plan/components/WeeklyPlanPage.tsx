@@ -1,13 +1,12 @@
 import { QueryFallback } from '@/shared/api'
 import { HEALTH_DISCLAIMER } from '@/shared/config/app'
+import { GenerationFeedbackPanel } from '@/shared/generation'
 import { formatNumber } from '@/shared/lib/format'
 import { Button, Card, PageHeader, Pill } from '@/shared/ui'
 import { WEEKLY_PLAN_MESSAGES } from '../constants'
 import { useWeeklyPlan, type WeeklyPlanController } from '../hooks/useWeeklyPlan'
 import { groupPlanByDay } from '../lib/planDays'
-import { GenerationStatus } from './GenerationStatus'
 import { MealPlanHistory } from './MealPlanHistory'
-import { PlanPrerequisitesCard } from './PlanPrerequisitesCard'
 import { ReplacePlanModal } from './ReplacePlanModal'
 import { WeeklyDayCard } from './WeeklyDayCard'
 import { WeeklyPlanSummaryCard } from './WeeklyPlanSummaryCard'
@@ -58,20 +57,7 @@ export function WeeklyPlanPage() {
       <p className="notice routine-disclaimer" role="note">
         {HEALTH_DISCLAIMER}
       </p>
-      <div className="routine-feedback">
-        {isGenerating && <GenerationStatus />}
-        {feedback.missing.length > 0 && <PlanPrerequisitesCard missing={feedback.missing} />}
-        {feedback.error && (
-          <p className="form-error" role="alert">
-            {feedback.error}
-          </p>
-        )}
-        {feedback.notice && (
-          <p className="form-success" role="status">
-            {feedback.notice}
-          </p>
-        )}
-      </div>
+      <GenerationFeedbackPanel isGenerating={isGenerating} feedback={feedback} copy={WEEKLY_PLAN_MESSAGES} />
       <CurrentPlan weekly={weekly} />
       {query.data !== undefined && (
         <div className="weekly-plan-wrap">

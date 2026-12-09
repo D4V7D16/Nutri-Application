@@ -22,6 +22,7 @@ import { createWarningsRouter } from "./features/warnings/routes.ts";
 import { createWarningsService } from "./features/warnings/service.ts";
 import { createAuthMiddleware } from "./shared/auth/authMiddleware.ts";
 import type { AiClient } from "./shared/ai/aiClient.ts";
+import { createGenerationLimit } from "./shared/ai/generationLimit.ts";
 import type { Database } from "./shared/db/database.ts";
 import { createCors } from "./shared/http/cors.ts";
 import { handleErrors, handleUnknownRoute } from "./shared/http/errorMiddleware.ts";
@@ -59,9 +60,9 @@ export function createApp({ database, jwtSecret, today, ai, mailer, appUrl, trus
   app.use("/api/goals", authenticate, createGoalsRouter(createGoalsService(database, today)));
   app.use("/api/setup-status", authenticate, createSetupRouter(createSetupService(database)));
   app.use("/api/warnings", authenticate, createWarningsRouter(createWarningsService(database)));
-  app.use("/api/routine", authenticate, createRoutineRouter(createRoutineService(database, today, ai)));
+  app.use("/api/routine", authenticate, createRoutineRouter(createRoutineService(database, today, ai), createGenerationLimit()));
   app.use("/api/pantry", authenticate, createPantryRouter(createPantryService(database)));
-  app.use("/api/meal-plans", authenticate, createMealPlansRouter(createMealPlansService(database, today, ai)));
+  app.use("/api/meal-plans", authenticate, createMealPlansRouter(createMealPlansService(database, today, ai), createGenerationLimit()));
 
   app.use(handleUnknownRoute);
   app.use(handleErrors);

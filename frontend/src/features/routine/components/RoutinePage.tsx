@@ -1,12 +1,11 @@
 import { QueryFallback } from '@/shared/api'
 import { HEALTH_DISCLAIMER } from '@/shared/config/app'
+import { GenerationFeedbackPanel } from '@/shared/generation'
 import { Button, Card, PageHeader, Pill } from '@/shared/ui'
 import { ROUTINE_LEVEL_LABELS, ROUTINE_MESSAGES } from '../constants'
 import { useRoutine } from '../hooks/useRoutine'
 import { groupRoutineByDay } from '../lib/routineDays'
 import { DayRoutineCard } from './DayRoutineCard'
-import { GenerationStatus } from './GenerationStatus'
-import { RoutinePrerequisitesCard } from './RoutinePrerequisitesCard'
 import { RoutineSummaryCard } from './RoutineSummaryCard'
 
 type RoutineController = ReturnType<typeof useRoutine>
@@ -53,15 +52,7 @@ export function RoutinePage() {
       <p className="notice routine-disclaimer" role="note">
         {HEALTH_DISCLAIMER}
       </p>
-      <div className="routine-feedback">
-        {isGenerating && <GenerationStatus />}
-        {feedback.missing.length > 0 && <RoutinePrerequisitesCard missing={feedback.missing} />}
-        {feedback.error && (
-          <p className="form-error" role="alert">
-            {feedback.error}
-          </p>
-        )}
-      </div>
+      <GenerationFeedbackPanel isGenerating={isGenerating} feedback={feedback} copy={ROUTINE_MESSAGES} />
       <RoutineBody controller={controller} />
     </section>
   )

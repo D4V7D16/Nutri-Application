@@ -92,6 +92,13 @@ describe("AI routine generation", () => {
     assert.equal((await draftRoutine(fakeAi(new AiUnavailableError("refusal")), context(), TODAY)).generationMode, "fallback");
     assert.equal((await draftRoutine(fakeAi(new Error("network down")), context(), TODAY)).generationMode, "fallback");
   });
+
+  it("uses the template without calling the AI when the time budget is spent", async () => {
+    const ai = fakeAi(VALID_OUTPUT);
+    const draft = await draftRoutine(ai, context(), TODAY, { remainingMs: () => 0 });
+    assert.equal(draft.generationMode, "fallback");
+    assert.equal(ai.requests.length, 0);
+  });
 });
 
 describe("routine prompt", () => {

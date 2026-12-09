@@ -29,13 +29,15 @@ export class ApiError extends Error {
   status: number
   code: string
   details: ApiErrorDetail[]
+  retryAfterSeconds?: number
 
-  constructor(status: number, code: string, message: string, details: ApiErrorDetail[] = []) {
+  constructor(status: number, code: string, message: string, details: ApiErrorDetail[] = [], retryAfterSeconds?: number) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.details = details
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 
@@ -76,10 +78,16 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-function toApiError(status: number, body: unknown): ApiError {
-  if (!isErrorEnvelope(body)) return new ApiError(status, FALLBACK_ERRORS.unexpected.code, FALLBACK_ERRORS.unexpected.message)
+// Only the delay-seconds form of Retry-After is read, the one the backend sends.
+function readRetryAfterSeconds(headers: Headers): number | undefined {
+  const seconds = Number.parseInt(headers.get('Retry-After') ?? '', 10)
+  return Number.isNaN(seconds) || seconds < 0 ? undefined : seconds
+}
+
+function toApiError(response: Response, body: unknown): ApiError {
+  if (!isErrorEnvelope(body)) return new ApiError(response.status, FALLBACK_ERRORS.unexpected.code, FALLBACK_ERRORS.unexpected.message)
   const { code, message, details } = body.error
-  return new ApiError(status, code, message, details ?? [])
+  return new ApiError(response.status, code, message, details ?? [], readRetryAfterSeconds(response.headers))
 }
 
 function isSessionRejected(error: ApiError): boolean {
@@ -94,7 +102,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
   if (response.status === 204) return undefined as T
   const body = await readJson(response)
   if (response.ok) return body as T
-  const error = toApiError(response.status, body)
+  const error = toApiError(response, body)
   if (usesStoredToken && token && isSessionRejected(error)) clearToken()
   throw error
 }

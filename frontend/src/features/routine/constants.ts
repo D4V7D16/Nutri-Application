@@ -2,8 +2,6 @@ import type { RoutineLevel } from './types'
 
 export const ROUTINE_QUERY_KEY = 'routine'
 
-export const PREREQUISITES_MISSING_CODE = 'PREREQUISITES_MISSING'
-
 export const DEFAULT_ROUTINE_LENGTH_DAYS = 7
 
 export const ROUTINE_LEVEL_LABELS: Record<RoutineLevel, string> = {

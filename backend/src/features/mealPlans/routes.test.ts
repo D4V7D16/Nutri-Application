@@ -3,6 +3,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, beforeEach, describe, it } from "node:test";
 import { createApp } from "../../app.ts";
+import { AI_GENERATION_LIMIT } from "../../shared/ai/generationLimit.ts";
 import { signAccessToken } from "../../shared/auth/accessToken.ts";
 import { mentionsKeyword } from "../../shared/ai/textMatching.ts";
 import type { Database, Queryable } from "../../shared/db/database.ts";
@@ -83,13 +84,18 @@ let server: Server;
 let baseUrl: string;
 let token: string;
 
+// Each app has its own generation limits, so a test that exhausts them does not affect the others.
+async function listen(): Promise<{ server: Server; baseUrl: string }> {
+  const app = createApp({ database, jwtSecret: SECRET, today: () => TODAY, ai: null, mailer: { send: async () => {} }, appUrl: "http://localhost:5173" });
+  const started = await new Promise<Server>((resolve) => {
+    const listening: Server = app.listen(0, "127.0.0.1", () => resolve(listening));
+  });
+  return { server: started, baseUrl: `http://127.0.0.1:${(started.address() as AddressInfo).port}` };
+}
+
 before(async () => {
   token = await signAccessToken(USER_ID, SECRET);
-  const app = createApp({ database, jwtSecret: SECRET, today: () => TODAY, ai: null, mailer: { send: async () => {} }, appUrl: "http://localhost:5173" });
-  await new Promise<void>((resolve) => {
-    server = app.listen(0, "127.0.0.1", () => resolve());
-  });
-  baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  ({ server, baseUrl } = await listen());
 });
 
 after(() => {
@@ -165,5 +171,43 @@ describe("meal plan generation route", () => {
     hasProfile = false;
     const neutral = await send<{ plan: MealPlan }>("POST", "/api/meal-plans/generate");
     assert.equal(neutral.body.plan.dailyKcalTarget, 1610);
+  });
+});
+
+describe("AI generation limit", () => {
+  let limited: { server: Server; baseUrl: string };
+
+  before(async () => {
+    limited = await listen();
+  });
+
+  after(() => {
+    limited.server.close();
+  });
+
+  async function generate(path: string): Promise<{ status: number; retryAfter: string | null }> {
+    const response = await fetch(limited.baseUrl + path, { method: "POST", headers: { authorization: `Bearer ${token}` } });
+    await response.body?.cancel();
+    return { status: response.status, retryAfter: response.headers.get("retry-after") };
+  }
+
+  async function exhaust(path: string, expectedStatus: number): Promise<void> {
+    for (let request = 1; request <= AI_GENERATION_LIMIT.limit; request++) {
+      assert.equal((await generate(path)).status, expectedStatus, `request ${request}`);
+    }
+  }
+
+  it("answers 429 with Retry-After after six meal plan generations in the hour", async () => {
+    await exhaust("/api/meal-plans/generate", 201);
+    const blocked = await generate("/api/meal-plans/generate");
+    assert.equal(blocked.status, 429);
+    const retryAfter = Number(blocked.retryAfter);
+    assert.ok(retryAfter > 0 && retryAfter <= AI_GENERATION_LIMIT.windowMs / 1000, `Retry-After ${blocked.retryAfter}`);
+  });
+
+  it("keeps routines in a separate bucket that also counts requests that fail", async () => {
+    hasPrerequisites = false;
+    await exhaust("/api/routine/generate", 409);
+    assert.equal((await generate("/api/routine/generate")).status, 429);
   });
 });

@@ -6,8 +6,6 @@ export const DAILY_MOVEMENT_MINUTES = 30
 
 export const DEFAULT_MEAL_PLAN_LENGTH_DAYS = 7
 
-export const PREREQUISITES_MISSING_CODE = 'PREREQUISITES_MISSING'
-
 export const MEAL_TYPE_LABELS: Record<MealType, string> = {
   breakfast: 'DESAYUNO',
   lunch: 'ALMUERZO',

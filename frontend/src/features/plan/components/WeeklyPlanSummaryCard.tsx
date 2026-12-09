@@ -1,6 +1,5 @@
-import { formatNumber } from '@/shared/lib/format'
+import { formatDateRange, formatNumber } from '@/shared/lib/format'
 import { Button, Card, CardHeader } from '@/shared/ui'
-import { formatDateRange } from '../lib/planDays'
 import type { MealPlan } from '../types'
 import { FallbackNotice, GenerationModeTag } from './GenerationMode'
 

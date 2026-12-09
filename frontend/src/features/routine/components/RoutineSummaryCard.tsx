@@ -1,6 +1,6 @@
+import { formatDateRange } from '@/shared/lib/format'
 import { Button, Card, CardHeader, Tag } from '@/shared/ui'
 import { ROUTINE_LEVEL_LABELS, ROUTINE_MESSAGES } from '../constants'
-import { formatDateRange } from '../lib/routineDays'
 import type { Routine } from '../types'
 
 interface RoutineSummaryCardProps {

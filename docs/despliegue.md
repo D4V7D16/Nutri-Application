@@ -20,13 +20,14 @@ Navegador ──► Render (proxy ──► backend Docker) ──► Aiven MySQ
 | URI de conexión de Aiven (`mysql://...?ssl-mode=REQUIRED`) | Consola de Aiven > servicio MySQL > *Overview* > *Service URI*. |
 | Certificado CA de Aiven (`ca.pem`) | Consola de Aiven > servicio MySQL > *Overview* > *CA certificate* > *Download*. |
 | Dominio público del frontend (por ejemplo, `https://nutri.vercel.app`) | Proyecto de Vercel > *Domains*. |
-| Migraciones aplicadas en Aiven, incluida la migración 005, **antes** de desplegar el backend | Carpeta `backend/db/migrations/`. Sin la migración 005 fallan con error 500 todas las rutas que requieren sesión, no solo la recuperación de contraseña. |
-| Proveedor SMTP que acepte el puerto 2525 (opcional) | Ver [Correo en el plan gratuito](#correo-en-el-plan-gratuito). |
+| Migraciones aplicadas en Aiven, incluida la migración 005, **antes** de desplegar el backend | Carpeta `backend/db/migrations/`. La migración 005 es obligatoria aunque no se use la recuperación de contraseña: el middleware de autenticación lee `users.password_changed_at` en cada petición con sesión. Sin ella, todas esas rutas fallan con error 500. |
+
+No hace falta un proveedor de correo: la recuperación de contraseña está oculta en el frontend por ahora. Ver [Correo (opcional)](#correo-opcional).
 
 ## Paso a paso
 
 1. **Elegir la rama de despliegue.** Render despliega la rama desde la que se crea el Blueprint y vuelve a desplegar con cada commit en ella (`autoDeployTrigger: commit`). Se recomienda `main`. Solo los cambios dentro de `backend/` disparan un nuevo despliegue.
-2. **Crear el servicio desde el Blueprint.** En Render: *New* > *Blueprint* > conectar el repositorio > elegir la rama. Render lee `render.yaml` y pide los valores marcados como secretos (tabla de [variables](#variables-de-entorno)). Escribirlos y pulsar *Apply*.
+2. **Crear el servicio desde el Blueprint.** En Render: *New* > *Blueprint* > conectar el repositorio > elegir la rama. Render lee `render.yaml` y pide los valores marcados como secretos: `DATABASE_URL`, `APP_URL` y `API_KEY` (tabla de [variables](#variables-de-entorno)). Escribirlos y pulsar *Apply*.
 3. **Subir el certificado de Aiven como secret file.** Servicio `nutri-backend` > *Environment* > *Secret Files* > *Add file*:
    - *File name*: `aiven-ca.pem` (debe coincidir exactamente; `DATABASE_CA_PATH=/etc/secrets/aiven-ca.pem`).
    - *Contents*: pegar el contenido completo de `ca.pem`, incluidas las líneas `BEGIN/END CERTIFICATE`.
@@ -57,11 +58,11 @@ Las variables con valor fijo ya vienen en `render.yaml`. Las marcadas como secre
 | `JWT_SECRET` | Sí | La genera Render (valor aleatorio de 256 bits, 44 caracteres). No cambiarla: invalida todas las sesiones. Si se define a mano, mínimo 32 caracteres. |
 | `APP_URL` | Sí, en producción | Dominio público de Vercel, por ejemplo `https://nutri.vercel.app`. Base de los enlaces de recuperación y único origen admitido por CORS. Sin ella el backend no arranca. |
 | `API_KEY` | No | Clave de la API de Anthropic. Sin ella, planes y rutinas se generan con los generadores deterministas. |
-| `SMTP_HOST` | No* | Servidor SMTP del proveedor. |
-| `SMTP_USER` | No* | Usuario SMTP del proveedor. |
-| `SMTP_PASS` | No* | Contraseña o clave SMTP del proveedor. |
-| `MAIL_FROM` | No* | Remitente, por ejemplo `Nutri <no-reply@dominio.com>`. Debe estar verificado en el proveedor. |
-| `SMTP_PORT` | Fija | `2525` (ver [Correo en el plan gratuito](#correo-en-el-plan-gratuito)). |
+| `SMTP_HOST` | No* | Servidor SMTP del proveedor. No está en `render.yaml`. |
+| `SMTP_USER` | No* | Usuario SMTP del proveedor. No está en `render.yaml`. |
+| `SMTP_PASS` | No* | Contraseña o clave SMTP del proveedor. No está en `render.yaml`. |
+| `MAIL_FROM` | No* | Remitente, por ejemplo `Nutri <no-reply@dominio.com>`. Debe estar verificado en el proveedor. No está en `render.yaml`. |
+| `SMTP_PORT` | Fija | `2525` (ver [Correo (opcional)](#correo-opcional)). Sin efecto mientras no haya SMTP. |
 | `SMTP_SECURE` | Fija | `false` (STARTTLS en el puerto 2525). Usar `true` solo con el puerto 465, que Render gratuito bloquea. |
 | `DATABASE_CA_PATH` | Fija | `/etc/secrets/aiven-ca.pem`. |
 | `TRUST_PROXY` | Fija | `1` (ver [TRUST_PROXY](#trust_proxy)). |
@@ -69,7 +70,7 @@ Las variables con valor fijo ya vienen en `render.yaml`. Las marcadas como secre
 | `APP_TIMEZONE` | Fija | `America/Bogota`. |
 | `PORT` | No definir | Render la inyecta (por defecto `10000`) y el backend la usa. |
 
-\* `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` y `MAIL_FROM` van juntas: o las cuatro o ninguna. Con ninguna, el backend arranca pero no envía correos y la recuperación de contraseña no llega al usuario.
+\* No se usan por ahora: la recuperación de contraseña está oculta en el frontend. Si se activa, `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` y `MAIL_FROM` van juntas (o las cuatro o ninguna) y se añaden a mano en *Environment* del servicio. Con ninguna, el backend arranca y no envía correos.
 
 ### Frontend (Vercel)
 
@@ -88,13 +89,16 @@ Las variables con valor fijo ya vienen en `render.yaml`. Las marcadas como secre
 | `VERIFY_CA` | Cifra y verifica la cadena con el CA. | Sí, con el CA. |
 | `VERIFY_IDENTITY` | Además verifica que el host coincida con el certificado. | Sí, con el CA. |
 
-## Correo en el plan gratuito
+## Correo (opcional)
 
-Render bloquea en los servicios gratuitos el tráfico saliente por los puertos `25`, `465` y `587` ([documentación](https://render.com/docs/free#other-limitations)). Por eso `render.yaml` fija `SMTP_PORT=2525`.
+El correo solo sirve para la recuperación de contraseña, que el frontend no muestra por ahora; los endpoints del backend siguen disponibles. No hace falta configurar SMTP para desplegar.
+
+Si en el futuro se activa, tener en cuenta que Render bloquea en los servicios gratuitos el tráfico saliente por los puertos `25`, `465` y `587` ([documentación](https://render.com/docs/free#other-limitations)). Por eso `render.yaml` fija `SMTP_PORT=2525`.
 
 - Usar un proveedor que ofrezca SMTP en el puerto 2525 (por ejemplo, Brevo, Mailgun, SendGrid o Mailjet).
 - Gmail no ofrece el puerto 2525: no funciona desde Render gratuito.
-- La migración 005 debe estar aplicada en Aiven antes de desplegar: el backend la usa en cada petición autenticada.
+
+La migración 005 sigue siendo obligatoria aunque no se configure el correo: el backend la usa en cada petición autenticada.
 
 ## TRUST_PROXY
 
@@ -125,11 +129,12 @@ Las IP fijas dedicadas solo existen en planes de pago de Render.
 
 - El servicio se **suspende tras 15 minutos sin tráfico**. La primera petición después tarda alrededor de un minuto en responder; si falla, recargar.
 - Render puede reiniciar el servicio en cualquier momento. El backend no guarda archivos locales, así que no se pierde información.
+- Los límites de peticiones (intentos de autenticación y 6 generaciones con IA por hora y usuario, contadas aparte para planes y rutinas) viven en la memoria del proceso: se reinician cuando el servicio se suspende o se reinicia.
 - La región (`virginia`) no se puede cambiar después de crear el servicio. Si el servicio de Aiven está en otra región, la latencia aumenta.
 
 ## Lista de verificación
 
-- [ ] `backend/db/schema.sql` y todas las migraciones, incluida la 005, aplicadas en Aiven.
+- [ ] `backend/db/schema.sql` y todas las migraciones, incluida la 005 (obligatoria aunque no se use el correo), aplicadas en Aiven.
 - [ ] Servicio `nutri-backend` en estado *Live* en Render.
 - [ ] Secret file `aiven-ca.pem` subido.
 - [ ] `APP_URL` igual al dominio de Vercel (esquema y host, sin barra final).
